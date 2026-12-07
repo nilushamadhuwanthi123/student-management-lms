@@ -209,6 +209,69 @@ final class PublicSite
      *
      * @return list<array<string, mixed>>
      */
+    /**
+     * Every seminar the office chose to show on the website, for the
+     * Events page: the ones still to come, then the ones already held.
+     *
+     * Deliberately looser than upcomingSeminars(). That one is the home
+     * page's short teaser and filters hard by branch visibility, which
+     * is how two seminars ended up listed on the home page and missing
+     * from the Events page -- the page whose whole job is to list them.
+     * A seminar the office published and ticked "show on the website"
+     * belongs on the Events page; that tick is the decision, and
+     * second-guessing it here only loses events nobody can find again.
+     *
+     * Past events are kept, as a gallery: a parent deciding whether to
+     * send their child learns more from the seminars that have already
+     * run than from an empty "nothing coming up" line.
+     *
+     * @return array{upcoming: array<int, array<string, mixed>>, past: array<int, array<string, mixed>>}
+     */
+    public static function allSeminars(int $pastLimit = 24): array
+    {
+        if (!array_key_exists('all_seminars', self::$cache)) {
+            self::$cache['all_seminars'] = ['upcoming' => [], 'past' => []];
+            $db = self::db();
+            if ($db) {
+                try {
+                    $today = (new \DateTime('now', new \DateTimeZone('Asia/Colombo')))->format('Y-m-d');
+                    $stmt = $db->prepare(
+                        "SELECT s.id, s.title, s.description, s.cover_image_url, s.event_date,
+                                s.start_time, s.end_time, s.venue, s.registration_required,
+                                COALESCE(i1.name, i2.name) AS branch_name
+                           FROM seminars s
+                      LEFT JOIN institutes i1 ON i1.id = s.institute_id
+                      LEFT JOIN classes c ON c.id = s.class_id
+                      LEFT JOIN institutes i2 ON i2.id = c.institute_id
+                          WHERE s.status = 'published' AND s.show_on_website = 1
+                       ORDER BY s.event_date DESC, s.start_time IS NULL, s.start_time DESC"
+                    );
+                    $stmt->execute();
+                    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+                    $upcoming = [];
+                    $past = [];
+                    foreach ($rows as $row) {
+                        if ((string) $row['event_date'] >= $today) {
+                            $upcoming[] = $row;
+                        } elseif (count($past) < max(1, $pastLimit)) {
+                            $past[] = $row;
+                        }
+                    }
+                    // Soonest first for what is still to come; most
+                    // recent first for what has already happened.
+                    usort($upcoming, static fn (array $a, array $b): int => [$a['event_date'], $a['start_time'] ?? ''] <=> [$b['event_date'], $b['start_time'] ?? '']);
+
+                    self::$cache['all_seminars'] = ['upcoming' => $upcoming, 'past' => $past];
+                } catch (\Throwable $e) {
+                    error_log('Public seminars unavailable: ' . $e->getMessage());
+                }
+            }
+        }
+
+        return self::$cache['all_seminars'];
+    }
+
     public static function upcomingSeminars(int $limit = 6): array
     {
         if (!array_key_exists('seminars', self::$cache)) {

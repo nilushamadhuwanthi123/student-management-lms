@@ -129,26 +129,27 @@ a.ts-poster:hover, a.ts-poster:focus-visible { transform: translateY(-4px); box-
 .ts-branch-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(190px, 1fr); gap: 2.2rem; align-items: center; }
 @media (max-width: 880px) { .ts-branch-row { grid-template-columns: 1fr; gap: 1.1rem; } }
 .ts-branch-photo { position: relative; padding: 0; overflow: hidden; }
-/* Kept short on purpose: a tall banner can fill the whole first screen
-   and hide the branches listed below it. A wider, shorter strip lets
-   more than one branch show at once without scrolling. */
-/* width:100% is pinned on purpose: with only aspect-ratio + max-height
-   set, a browser derives width from the ratio too once max-height
-   clamps the height, which left a blank gap down one side of the card
-   instead of the photo/placeholder filling it. Pinning width keeps the
-   box always full-width and lets height be the only dimension the
-   ratio and the clamp are allowed to adjust. */
-.ts-branch-media { width: 100%; aspect-ratio: 16 / 7; max-height: 230px; overflow: hidden; background: rgba(var(--primary-rgb), .08); }
+/* 16:9, the shape a phone and a camera both take a photo in. It was
+   16:7 with the height clamped to 230px, which is a letterbox: a
+   photo of a classroom lost its top and bottom to the crop and the
+   box read as a wide empty strip. The ratio is what sets the height
+   now, so the whole picture is in frame.
+   width:100% is pinned on purpose: with only aspect-ratio set, a
+   browser derives width from the ratio too once a max-height clamps
+   the height, which left a blank gap down one side of the card
+   instead of the photo filling it. */
+.ts-branch-media { width: 100%; aspect-ratio: 16 / 9; max-height: 420px; overflow: hidden; background: rgba(var(--primary-rgb), .08); }
 .ts-branch-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-@media (max-width: 880px) { .ts-branch-media { aspect-ratio: 16 / 8; max-height: 200px; } }
-@media (max-width: 480px) { .ts-branch-media { aspect-ratio: 16 / 9; max-height: 180px; } }
-/* CMS-controlled override (Institutes > Edit > "Photo/video banner
-   size"): small/large tweak the same short-banner idea up or down a
-   little, without ever going back to the old full-screen-tall photo. */
-.ts-branch-media--small { max-height: 160px; }
-.ts-branch-media--large { max-height: 320px; }
-@media (max-width: 880px) { .ts-branch-media--small { max-height: 150px; } .ts-branch-media--large { max-height: 260px; } }
-@media (max-width: 480px) { .ts-branch-media--small { max-height: 130px; } .ts-branch-media--large { max-height: 220px; } }
+/* CMS-controlled (Institutes > Edit > "Photo/video banner size"):
+   small keeps 16:9 in a smaller box, large switches to 4:3 for a
+   portrait-ish photo that needs the height. */
+.ts-branch-media--small { aspect-ratio: 16 / 9; max-height: 240px; }
+.ts-branch-media--large { aspect-ratio: 4 / 3; max-height: 560px; }
+@media (max-width: 880px) {
+    .ts-branch-media { max-height: 340px; }
+    .ts-branch-media--small { max-height: 220px; }
+    .ts-branch-media--large { max-height: 420px; }
+}
 .ts-branch-num { position: absolute; top: .8rem; left: .8rem; z-index: 2; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ts-nav-bg); font-weight: 800; font-size: .85rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(2,6,23,.18); }
 .ts-branch-video { position: absolute; top: .8rem; right: .8rem; z-index: 2; display: flex; align-items: center; gap: .3rem; background: rgba(10,20,50,.6); backdrop-filter: blur(6px); color: #fff !important; font-size: .72rem; font-weight: 600; padding: .3rem .6rem; border-radius: 999px; text-decoration: none; }
 @media (max-width: 880px) { .ts-branch-row .ts-branch-photo { min-width: 0; } }

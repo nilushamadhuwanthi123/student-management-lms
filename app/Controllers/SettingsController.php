@@ -940,6 +940,27 @@ class SettingsController extends BaseController
         ]);
     }
 
+    /**
+     * Turn a thrown database error into something the person reading it
+     * can act on.
+     *
+     * "Failed to create the ad." is a dead end: it is the same sentence
+     * whether the title was empty, the disk was full, or -- as actually
+     * happened -- the server was running code newer than its database,
+     * so the ad designer's columns did not exist yet. Naming that case
+     * turns an afternoon of guessing into one command.
+     */
+    private function dbFailureMessage(\Throwable $e, string $fallback): string
+    {
+        $text = $e->getMessage();
+
+        if (str_contains($text, 'Unknown column') || str_contains($text, "doesn't exist")) {
+            return t('The database is missing a column this feature needs, so the site is running newer code than its database. Run the migrations on the server (php bin/migrate.php) and try again.');
+        }
+
+        return $fallback;
+    }
+
     public function storeAd(): void
     {
         AuthMiddleware::requireAuth();
@@ -984,7 +1005,7 @@ class SettingsController extends BaseController
             $this->flash('error', $e->getMessage());
         } catch (\Throwable $e) {
             error_log('Site ad create error: ' . $e->getMessage());
-            $this->flash('error', 'Failed to create the ad.');
+            $this->flash('error', $this->dbFailureMessage($e, t('Failed to create the ad.')));
         }
 
         $this->redirect(BASE_URL . '/settings/ads');
@@ -1034,7 +1055,7 @@ class SettingsController extends BaseController
             $this->flash('error', $e->getMessage());
         } catch (\Throwable $e) {
             error_log('Site ad update error: ' . $e->getMessage());
-            $this->flash('error', 'Failed to update the ad.');
+            $this->flash('error', $this->dbFailureMessage($e, t('Failed to update the ad.')));
         }
 
         $this->redirect(BASE_URL . '/settings/ads');

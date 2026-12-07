@@ -3094,4 +3094,15 @@ return [
     'e.g. Plants take in carbon dioxide and give out oxygen.' => 'උදා: ශාක කාබන් ඩයොක්සයිඩ් ගෙන ඔක්සිජන් පිට කරයි.',
     'The student sees this beside the right answer once the quiz closes. Worth writing for the questions the class usually gets wrong.' => 'ප්‍රශ්න පත්‍රය වැසුණාට පස්සේ හරි උත්තරය ළඟ ළමයාට මේක පේනවා. පන්තිය බොහෝවිට වැරදි කරන ප්‍රශ්නවලට ලියන එක වටිනවා.',
     'No marking note -- a student who gets this wrong will only learn that they were wrong.' => 'ලකුණු දීමේ සටහනක් නැහැ -- මේක වැරදුණු ළමයාට දැනගන්න ලැබෙන්නේ වැරදුණු බව විතරයි.',
+
+    // Events page: upcoming, and the gallery of what has already run.
+    'Coming up' => 'ඉදිරියේදී',
+    'Past events' => 'පැවැත්වූ අවස්ථා',
+    'Seminars and workshops we have already held.' => 'අප මේ වන විට පවත්වා ඇති සම්මන්ත්‍රණ සහ වැඩමුළු.',
+    'Held' => 'පවත්වා අවසන්',
+
+    // When the site is running newer code than its database.
+    'The database is missing a column this feature needs, so the site is running newer code than its database. Run the migrations on the server (php bin/migrate.php) and try again.' => 'මේ විශේෂාංගයට අවශ්‍ය තීරුවක් දත්ත ගබඩාවේ නැත -- එනම් වෙබ් අඩවිය දත්ත ගබඩාවට වඩා අලුත් කේතයක් මත ධාවනය වෙමින් තිබේ. සර්වරයේ migrations ධාවනය කර (php bin/migrate.php) නැවත උත්සාහ කරන්න.',
+    'Failed to create the ad.' => 'දැන්වීම සෑදීමට නොහැකි විය.',
+    'Failed to update the ad.' => 'දැන්වීම යාවත්කාලීන කිරීමට නොහැකි විය.',
 ];

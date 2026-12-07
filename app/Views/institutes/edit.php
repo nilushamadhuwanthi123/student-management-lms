@@ -54,7 +54,7 @@ $coordinators = $coordinators ?? [];
 
             <div class="form-group">
                 <label class="form-label" for="sort_order"><?= te('Display order on website') ?></label>
-                <input type="number" id="sort_order" name="sort_order" class="form-control" value="<?= (int) ($institute['sort_order'] ?? 0) ?>" step="10">
+                <input type="number" id="sort_order" name="sort_order" class="form-control" value="<?= (int) ($institute['sort_order'] ?? 0) ?>" min="0" step="1">
                 <div class="form-hint text-xs"><?= te('Lower numbers show first on the public Classes page, the home page and the footer.') ?></div>
             </div>
 

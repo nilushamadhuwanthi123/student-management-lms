@@ -10,7 +10,7 @@ class Institute extends BaseModel
     protected string $table = 'institutes';
     protected string $primaryKey = 'id';
     protected array $fillable = [
-        'name', 'coordinator_id', 'location', 'phone1', 'phone2',
+        'name', 'coordinator_id', 'location', 'map_url', 'phone1', 'phone2',
         'notes', 'status', 'created_at', 'updated_at',
         'is_public', 'public_show_fees', 'public_description', 'video_url',
         'sort_order', 'banner_size',

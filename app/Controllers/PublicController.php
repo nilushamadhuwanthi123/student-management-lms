@@ -69,7 +69,11 @@ class PublicController extends BaseController
             'pageTitle'       => t('Events') . ' | ' . t('Science classes') . ' ' . t('Grades {r}', ['r' => \App\Services\PublicSite::gradeRange()]),
             'metaDescription' => 'Upcoming seminars and events for Science class students, Grades 6 to 11.',
             'activePage'      => 'events',
-            'events'          => \App\Services\PublicSite::upcomingSeminars(60),
+            // Both halves: what is still to come, and a gallery of
+            // what has already run. See PublicSite::allSeminars() for
+            // why this page does not use the home page's filter.
+            'events'          => \App\Services\PublicSite::allSeminars()['upcoming'],
+            'pastEvents'      => \App\Services\PublicSite::allSeminars()['past'],
         ], 'layouts/public');
     }
 
@@ -157,7 +161,15 @@ class PublicController extends BaseController
         }
         try {
             return $this->db->query(
-                "SELECT i.id, i.name, i.location, i.phone1, i.phone2, i.public_show_fees, i.banner_size,
+                // photo, video_url, public_description and map_url are
+                // read by every view this feeds -- the Classes page draws
+                // the branch photo, the video button and the description
+                // from them. Without them in the SELECT the page fell
+                // back to a coloured box with the branch name in it, and
+                // an uploaded photo looked like it had not saved.
+                "SELECT i.id, i.name, i.location, i.map_url, i.phone1, i.phone2,
+                        i.public_show_fees, i.banner_size,
+                        i.photo, i.public_description, i.video_url,
                         (SELECT COUNT(*) FROM classes c WHERE c.institute_id = i.id AND c.status = 'active') AS class_count
                    FROM institutes i
                   WHERE i.status = 'active' AND i.is_public = 1

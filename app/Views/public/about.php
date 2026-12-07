@@ -81,14 +81,25 @@ require __DIR__ . '/_site.php';
         <h2><?= te('Our branches') ?></h2>
         <div class="ts-grid" style="margin-top:1rem;">
             <?php foreach ($branches as $b): ?>
-                <a class="ts-card ts-reveal" style="position:relative; text-decoration:none; padding:0; overflow:hidden;" href="<?= BASE_URL ?>/branches/<?= (int) $b['id'] ?>">
-                    <?php $__aboutVideo = \Institute::videoHref($b['video_url'] ?? null); ?>
-                    <?php if ($__aboutVideo !== ''): ?>
-                        <span style="position:absolute; top:.7rem; right:.7rem; z-index:2; display:flex; align-items:center; gap:.3rem; background:rgba(10,20,50,.6); backdrop-filter:blur(6px); color:#fff; font-size:.72rem; font-weight:600; padding:.3rem .6rem; border-radius:999px;">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                            <?= te('Watch video') ?>
-                        </span>
-                    <?php endif; ?>
+                <?php /*
+                 * The video badge was a <span> inside the card's own
+                 * link, so clicking it opened the branch page and the
+                 * video never played -- it looked like a broken button.
+                 * It is a real link now. It cannot live inside the card
+                 * link (a link inside a link is not allowed and
+                 * browsers drop it), so the card is wrapped and the
+                 * badge sits over it as a sibling.
+                 */ ?>
+                <?php $__aboutVideo = \Institute::videoHref($b['video_url'] ?? null); ?>
+                <div style="position:relative;">
+                <?php if ($__aboutVideo !== ''): ?>
+                    <a href="<?= $e($__aboutVideo) ?>" target="_blank" rel="noopener"
+                       style="position:absolute; top:.7rem; right:.7rem; z-index:3; display:flex; align-items:center; gap:.3rem; background:rgba(10,20,50,.72); backdrop-filter:blur(6px); color:#fff; font-size:.72rem; font-weight:600; padding:.35rem .65rem; border-radius:999px; text-decoration:none;">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        <?= te('Watch video') ?>
+                    </a>
+                <?php endif; ?>
+                <a class="ts-card ts-reveal" style="position:relative; text-decoration:none; padding:0; overflow:hidden; display:block;" href="<?= BASE_URL ?>/branches/<?= (int) $b['id'] ?>">
                     <?php if (!empty($b['photo'])): ?>
                         <div style="aspect-ratio:16/9; overflow:hidden; background:#EFF6FF;">
                             <img src="<?= BASE_URL . $e($b['photo']) ?>" alt="<?= te($b['name']) ?>" loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;">
@@ -101,6 +112,7 @@ require __DIR__ . '/_site.php';
                         <div class="ts-muted" style="margin-top:.35rem;"><?= te('{n} classes', ['n' => (int) $b['class_count']]) ?> &rarr;</div>
                     </div>
                 </a>
+                </div>
             <?php endforeach; ?>
         </div>
     </div>
