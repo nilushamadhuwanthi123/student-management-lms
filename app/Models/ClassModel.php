@@ -128,6 +128,25 @@ class ClassModel extends BaseModel
     }
 
     /**
+     * How many students are actively enrolled in this class.
+     *
+     * ClassController::delete() has always called this before letting
+     * a class go, so that a class thirty children are sitting in
+     * cannot be removed by one stray click. The method it called did
+     * not exist, so pressing Delete returned a 500 and the class
+     * stayed -- the guard and the delete both failed at once, and the
+     * page gave no clue which.
+     */
+    public function getStudentCount(int $classId): int
+    {
+        return (int) $this->query(
+            "SELECT COUNT(*) FROM enrollments
+              WHERE class_id = :id AND enrollment_status = 'active'",
+            [':id' => $classId]
+        )->fetchColumn();
+    }
+
+    /**
      * Toggle class status.
      */
     public function toggleStatus(int $id): string
