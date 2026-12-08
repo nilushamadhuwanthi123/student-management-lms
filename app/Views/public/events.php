@@ -21,12 +21,12 @@ $card = static function (array $ev, bool $past) use (&$e): void {
        style="display:block; padding:0; overflow:hidden; text-decoration:none; color:inherit;<?= $past ? ' opacity:.92;' : '' ?>">
         <div style="position:relative;">
             <?php if ($poster !== ''): ?>
-                <div style="aspect-ratio:4/3; overflow:hidden; background:#EFF6FF;">
+                <div style="aspect-ratio:4/3; max-height:260px; overflow:hidden; background:#EFF6FF;">
                     <img src="<?= $e($poster) ?>" alt="<?= $e($ev['title']) ?>" loading="lazy"
                          style="width:100%; height:100%; object-fit:cover; display:block;">
                 </div>
             <?php else: ?>
-                <div style="aspect-ratio:4/3; background:linear-gradient(135deg,#0A2A6B,#1D4ED8); display:flex; align-items:center; justify-content:center; padding:1rem;">
+                <div style="aspect-ratio:4/3; max-height:260px; background:linear-gradient(135deg,#0A2A6B,#1D4ED8); display:flex; align-items:center; justify-content:center; padding:1rem;">
                     <span style="color:#fff; font-weight:700; font-size:1.05rem; text-align:center;"><?= $e($ev['title']) ?></span>
                 </div>
             <?php endif; ?>
@@ -79,7 +79,11 @@ require __DIR__ . '/_site.php';
 
         <?php if ($events !== []): ?>
             <div class="ts-kicker"><?= te('Coming up') ?></div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1.6rem; margin-top:1rem;">
+            <?php /* auto-fill, not auto-fit: with one event, auto-fit
+                     collapses the empty tracks and stretches that card
+                     across the whole page, which turned a single card
+                     into a screen-high blue block. */ ?>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:1.6rem; margin-top:1rem;">
                 <?php foreach ($events as $ev) { $card($ev, false); } ?>
             </div>
         <?php endif; ?>
@@ -93,7 +97,7 @@ require __DIR__ . '/_site.php';
              */ ?>
             <div class="ts-kicker" style="margin-top:<?= $events !== [] ? '3rem' : '0' ?>;"><?= te('Past events') ?></div>
             <p class="ts-muted" style="margin:.3rem 0 0;"><?= te('Seminars and workshops we have already held.') ?></p>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.4rem; margin-top:1rem;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:1.4rem; margin-top:1rem;">
                 <?php foreach ($pastEvents as $ev) { $card($ev, true); } ?>
             </div>
         <?php endif; ?>
