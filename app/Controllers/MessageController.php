@@ -82,7 +82,9 @@ class MessageController extends BaseController
         verifyCsrfToken();
 
         $userId = (int) session_get('user_id');
-        $this->notificationModel->markAsRead((int) $id, $userId);
+        $role = (string) session_get('user_role');
+        $userType = in_array($role, ['student', 'parent'], true) ? $role : 'user';
+        $this->notificationModel->markAsRead((int) $id, $userId, $userType);
 
         if ($this->isAjax()) {
             $this->json(['success' => true]);

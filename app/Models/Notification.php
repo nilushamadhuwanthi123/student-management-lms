@@ -111,10 +111,15 @@ class Notification extends BaseModel
     /**
      * Mark single notification as read
      */
-    public function markAsRead(int $id, int $recipientId): bool
+    public function markAsRead(int $id, int $recipientId, string $recipientType = 'user'): bool
     {
-        $sql = "UPDATE {$this->table} SET is_read = 1 WHERE id = :id AND recipient_id = :rid";
-        $stmt = $this->query($sql, [':id' => $id, ':rid' => $recipientId]);
+        // The id alone does not say whose message this is: a student,
+        // a parent and a staff account can all hold the same number,
+        // and matching on recipient_id only let one of them mark
+        // another's message read. The type is half of the key.
+        $sql = "UPDATE {$this->table} SET is_read = 1
+                 WHERE id = :id AND recipient_id = :rid AND recipient_type = :rtype";
+        $stmt = $this->query($sql, [':id' => $id, ':rid' => $recipientId, ':rtype' => $recipientType]);
         return $stmt->rowCount() > 0;
     }
 
