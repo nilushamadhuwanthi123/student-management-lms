@@ -263,6 +263,13 @@ if ($target === false) {
         if (is_file($slipOnDisk)) {
             @unlink($slipOnDisk);
         }
+        // The request raised a notification for the office; deleting
+        // the request alone left that behind, pointing at nothing,
+        // with a ZZ name in it -- a row the office would see in their
+        // bell.
+        $db->prepare(
+            "DELETE FROM notifications WHERE related_entity_type = 'enrollment_request' AND related_entity_id = :i"
+        )->execute([':i' => (int) $row['id']]);
         $db->prepare("DELETE FROM enrollment_requests WHERE id = :i")->execute([':i' => (int) $row['id']]);
     }
 

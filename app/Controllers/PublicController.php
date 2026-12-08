@@ -147,10 +147,77 @@ class PublicController extends BaseController
             ':s' => 'Enrolment inquiry - Grade ' . $data['grade'],
             ':m' => $data['message'] !== '' ? $data['message'] : '-',
         ]);
+        $inquiryId = (int) $this->db->lastInsertId();
         $_SESSION['inquiry_times'] = array_merge($recent, [time()]);
+
+        $this->tellTheOffice($inquiryId, $branchId, $data);
 
         $this->flash('success', t('Thank you! The branch office will contact you soon.'));
         $this->redirect($back);
+    }
+
+    /**
+     * Tell the branch office that someone has asked to join.
+     *
+     * The inquiry already shows as a number on the dashboard and a row
+     * under Inquiries, but a number is only seen by whoever happens to
+     * look that day. A parent who writes on Friday evening and hears
+     * nothing until Tuesday has usually phoned somewhere else by then,
+     * so this puts it in the bell with the name and the phone number
+     * already in it.
+     *
+     * @param array<string, string> $data
+     */
+    private function tellTheOffice(int $inquiryId, int $branchId, array $data): void
+    {
+        try {
+            $stmt = $this->db->prepare(
+                "SELECT DISTINCT u.id
+                   FROM users u
+                   JOIN user_institutes ui ON ui.user_id = u.id
+                  WHERE ui.institute_id = :i AND u.status = 'active'
+                    AND u.role IN ('admin', 'coordinator', 'staff')"
+            );
+            $stmt->execute([':i' => $branchId]);
+            $ids = array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+
+            // The owner hears about every inquiry, whichever branch it
+            // is for; a branch with nobody attached would otherwise be
+            // a lead nobody is told about at all.
+            foreach ($this->db->query(
+                "SELECT id FROM users WHERE role = 'super_admin' AND status = 'active'"
+            )->fetchAll(\PDO::FETCH_COLUMN) as $id) {
+                $ids[] = (int) $id;
+            }
+            $ids = array_values(array_unique($ids));
+            if ($ids === []) {
+                return;
+            }
+
+            $branch = $this->db->prepare("SELECT name FROM institutes WHERE id = :i");
+            $branch->execute([':i' => $branchId]);
+            $branchName = (string) ($branch->fetchColumn() ?: '');
+
+            $who = $data['parent_name'] . ' - ' . $data['phone'];
+            if ($data['student_name'] !== '') {
+                $who .= ' (for ' . $data['student_name'] . ')';
+            }
+            if ($branchName !== '') {
+                $who .= ' - ' . $branchName;
+            }
+
+            (new \App\Services\AnnouncementService())->notifyAll(
+                array_map(static fn (int $id): array => ['type' => 'user', 'id' => $id], $ids),
+                'New enrolment inquiry - Grade ' . $data['grade'],
+                $who . '. Open Inquiries to reply.',
+                'inquiry',
+                $inquiryId
+            );
+        } catch (\Throwable $e) {
+            // The family's inquiry is already saved. A notification that
+            // fails must never turn that into an error on their screen.
+            error_log('Inquiry notification failed: ' . $e->getMessage());
+        }
     }
 
     /** @return array<int, array<string, mixed>> */

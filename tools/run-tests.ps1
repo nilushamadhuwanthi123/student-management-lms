@@ -32,6 +32,8 @@ Band 'branch form + public pages'
 & $php tests\branch_public.php 2>&1 | Select-Object -Last 2
 Band 'uploads + a visitor enrolling'
 & $php tests\visitor_and_uploads.php 2>&1 | Select-Object -Last 2
+Band 'a parent asks to join, and the office is told'
+& $php tests\inquiry_reaches_office.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'register + fees'
 & $php tests\register_and_fees.php 2>&1 | Select-Object -Last 2
 Band 'quiz flow'
