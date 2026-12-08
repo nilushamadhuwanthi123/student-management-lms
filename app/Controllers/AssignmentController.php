@@ -371,7 +371,7 @@ class AssignmentController extends BaseController
     private function forStudent(int $studentId): array
     {
         $stmt = $this->db->prepare(
-            "SELECT a.id, a.title, a.due_at, a.total_marks, a.class_id, c.class_name,
+            "SELECT a.id, a.title, a.due_at, a.created_at, a.total_marks, a.class_id, c.class_name,
                     sub.submitted_at, sub.is_late, sub.marks, sub.feedback
                FROM assignments a
                JOIN classes c ON c.id = a.class_id
@@ -383,9 +383,28 @@ class AssignmentController extends BaseController
         $stmt->execute([':s1' => $studentId, ':s2' => $studentId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+        // Homework carries no month of its own, so the fee month has to
+        // be read from the dates it does have -- and the due date alone
+        // is the wrong one to read. A piece set on 28 November and due
+        // on 2 December belongs to November's teaching, but reading only
+        // the due date locked it against December's fee, which is not
+        // owed yet: the child was shut out of work already handed to
+        // them. Either month being settled opens it.
         $access = new ContentAccessService();
         foreach ($rows as &$r) {
-            $r['locked'] = !$access->hasPaidFor($studentId, (int) $r['class_id'], date('Y-m-01', strtotime((string) $r['due_at'])));
+            $months = [date('Y-m-01', strtotime((string) $r['due_at']))];
+            if (!empty($r['created_at'])) {
+                $months[] = date('Y-m-01', strtotime((string) $r['created_at']));
+            }
+
+            $open = false;
+            foreach (array_unique($months) as $month) {
+                if ($access->hasPaidFor($studentId, (int) $r['class_id'], $month)) {
+                    $open = true;
+                    break;
+                }
+            }
+            $r['locked'] = !$open;
         }
 
         return $rows;
