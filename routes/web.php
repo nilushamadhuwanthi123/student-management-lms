@@ -274,6 +274,9 @@ $router->post('/classes/{id}/update-room', ['App\Controllers\ClassController', '
     $router->post('/past-papers/{id}/status', ['App\Controllers\PastPaperController', 'status']);
     $router->get('/past-papers/{id}/file/{which}', ['App\Controllers\PastPaperController', 'file']);
     $router->get('/my/papers', ['App\Controllers\PastPaperController', 'mine']);
+    // A printable sheet of ID cards for one class, each with the QR the
+    // scanner at the door reads.
+    $router->get('/classes/{classId}/id-cards', ['App\Controllers\StudentController', 'idCards']);
     $router->get('/classes/{classId}/learning-gaps', ['App\Controllers\LearningGapController', 'show']);
     $router->get('/classes/{classId}/progress', ['App\Controllers\ClassProgressController', 'show']);
 

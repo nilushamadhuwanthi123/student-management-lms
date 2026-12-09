@@ -325,11 +325,13 @@ $ce = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8
 
                     <?php /*
                      * Front-desk staff see this card -- they answer the
-                     * phone about these classes -- but neither of these
-                     * two is theirs, and both routes turn them away. A
-                     * link that bounces is worse than no link.
+                     * phone about these classes -- but the first two
+                     * links are not theirs, and both routes turn them
+                     * away. A link that bounces is worse than no link,
+                     * so each is drawn only for whoever may follow it.
+                     * The ID cards sheet is open to everyone who can
+                     * see the card at all, so the row itself always is.
                      */ ?>
-                    <?php if (can('gaps.view') || can('notices.post')): ?>
                         <div class="tt-card__foot">
                             <?php if (can('gaps.view')): ?>
                                 <a href="<?= BASE_URL ?>/classes/<?= (int) $c['id'] ?>/learning-gaps"
@@ -339,8 +341,10 @@ $ce = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8
                                 <a href="<?= BASE_URL ?>/notices/create?class_id=<?= (int) $c['id'] ?>"
                                    class="tt-link"><?= te('Send a notice') ?> &rarr;</a>
                             <?php endif; ?>
+                            <?php /* The cards open on their own page, laid out for the printer. */ ?>
+                            <a href="<?= BASE_URL ?>/classes/<?= (int) $c['id'] ?>/id-cards" target="_blank" rel="noopener"
+                               class="tt-link"><?= te('ID cards') ?> &rarr;</a>
                         </div>
-                    <?php endif; ?>
                 </div>
             <?php endforeach; ?>
         </div>

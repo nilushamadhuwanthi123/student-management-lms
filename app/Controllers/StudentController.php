@@ -348,6 +348,67 @@ class StudentController extends BaseController
     }
 
     /**
+     * A sheet of student ID cards for one class, ready to print.
+     *
+     * The office prints these on A4 and cuts them up, so the page is
+     * laid out in card-sized boxes with a cut line between them, and
+     * nothing else on it -- no menu, no buttons on the paper.
+     *
+     * Every card carries the child's own QR code, which holds their
+     * student number and nothing more: the same number already printed
+     * under it in plain sight. A card dropped in the street tells a
+     * stranger no phone number and no address.
+     */
+    public function idCards(string $classId): void
+    {
+        AuthMiddleware::requireAuth();
+        AuthMiddleware::requireRole([
+            AuthMiddleware::ROLE_SUPER_ADMIN,
+            AuthMiddleware::ROLE_ADMIN,
+            AuthMiddleware::ROLE_COORDINATOR,
+            AuthMiddleware::ROLE_STAFF,
+            AuthMiddleware::ROLE_TEACHER,
+        ]);
+
+        $id = (int) $classId;
+        if (!BranchScope::current()->allowsClass($id)) {
+            http_response_code(403);
+            $this->flash('error', t('That is not one of your classes.'));
+            $this->redirect('/classes');
+        }
+
+        $class = $this->db->prepare(
+            "SELECT c.*, i.name AS institute_name, u.full_name AS teacher_name
+               FROM classes c
+               LEFT JOIN institutes i ON i.id = c.institute_id
+               LEFT JOIN users u ON u.id = c.teacher_id
+              WHERE c.id = :id"
+        );
+        $class->execute([':id' => $id]);
+        $class = $class->fetch(\PDO::FETCH_ASSOC);
+
+        if ($class === false) {
+            $this->flash('error', t('That class does not exist.'));
+            $this->redirect('/classes');
+        }
+
+        $students = $this->db->prepare(
+            "SELECT s.id, s.student_id_display, s.full_name
+               FROM students s
+               JOIN enrollments e ON e.student_id = s.id
+              WHERE e.class_id = :id AND e.enrollment_status = 'active' AND s.status = 'active'
+           ORDER BY s.full_name"
+        );
+        $students->execute([':id' => $id]);
+
+        $this->view('students/id-cards', [
+            'pageTitle' => 'ID cards - ' . ($class['class_name'] ?? ''),
+            'class'     => $class,
+            'students'  => $students->fetchAll(\PDO::FETCH_ASSOC),
+        ], null); // no layout: this page is for the printer
+    }
+
+    /**
      * Show the student 360-degree view.
      */
     public function show(string $id): void

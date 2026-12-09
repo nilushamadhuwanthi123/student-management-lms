@@ -89,6 +89,28 @@ $classes = $classes ?? [];
                 <span class="text-xs text-muted mt-1"><?= te('Ready for input') ?></span>
             </div>
 
+            <?php /*
+             * The camera, for a desk with no scanner gun. It is off
+             * until someone turns it on -- a terminal that opens its
+             * own camera every morning is a camera nobody asked for --
+             * and the picture never leaves the browser: a frame is
+             * read, the number is taken out of it, the frame is
+             * dropped. Only the number is sent, the same one the
+             * keyboard sends.
+             */ ?>
+            <div style="margin-top:1rem;">
+                <button type="button" class="btn btn--ghost btn--sm" id="cameraToggle">
+                    &#128247; <?= te('Use the camera instead') ?>
+                </button>
+                <div class="text-xs text-muted mt-1" id="cameraNote" style="display:none;"></div>
+            </div>
+
+            <div id="cameraBox" style="display:none; max-width:360px; margin:1rem auto 0 auto;">
+                <video id="cameraFeed" playsinline muted
+                       style="width:100%; border-radius:16px; background:#000; aspect-ratio:1; object-fit:cover;"></video>
+                <div class="text-xs text-muted mt-1"><?= te('Hold the card inside the picture.') ?></div>
+            </div>
+
             <!-- Last Scanned Result Overlay Card -->
             <div id="scanResultCard" style="display:none; max-width:480px; margin:1.5rem auto 0 auto; padding:1.25rem; border-radius:12px; animation:slideUp 0.3s ease;">
                 <div style="display:flex; align-items:center; gap:1rem; text-align:left;">
@@ -503,6 +525,112 @@ function addFeedItem(data, status) {
 
     list.insertBefore(item, list.firstChild);
 }
+
+/* ------------------------------------------------------------------
+ * The camera, for a desk with no scanner gun.
+ *
+ * The browser's own barcode reader does the work -- no library, no
+ * upload. A frame is read, a number comes out, the frame is dropped;
+ * only the number is sent, the same one the keyboard sends.
+ *
+ * Chrome, Edge and Android Chrome have that reader. Safari and
+ * Firefox do not, so the button says so plainly rather than opening a
+ * camera that will never read anything. A camera also needs a secure
+ * page: https, or localhost at the desk.
+ * ------------------------------------------------------------------ */
+(function () {
+    var toggle = document.getElementById('cameraToggle');
+    var box = document.getElementById('cameraBox');
+    var note = document.getElementById('cameraNote');
+    var video = document.getElementById('cameraFeed');
+    if (!toggle || !box || !video) { return; }
+
+    var stream = null;
+    var detector = null;
+    var timer = null;
+    var lastCode = '';
+    var lastAt = 0;
+
+    function say(message) {
+        note.textContent = message;
+        note.style.display = message ? 'block' : 'none';
+    }
+
+    function supported() {
+        if (!('BarcodeDetector' in window)) {
+            say(<?= json_encode(t('This browser cannot read a camera picture. Use Chrome or Edge, or a scanner.'), JSON_UNESCAPED_UNICODE) ?>);
+            return false;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            say(<?= json_encode(t('The camera is only available on a secure page (https).'), JSON_UNESCAPED_UNICODE) ?>);
+            return false;
+        }
+        return true;
+    }
+
+    function stop() {
+        if (timer) { clearInterval(timer); timer = null; }
+        if (stream) {
+            stream.getTracks().forEach(function (track) { track.stop(); });
+            stream = null;
+        }
+        video.srcObject = null;
+        box.style.display = 'none';
+        toggle.innerHTML = '&#128247; ' + <?= json_encode(t('Use the camera instead'), JSON_UNESCAPED_UNICODE) ?>;
+        var input = document.getElementById('scanInput');
+        if (input) { input.focus(); }
+    }
+
+    function read() {
+        if (!detector || video.readyState !== 4) { return; }
+        detector.detect(video).then(function (found) {
+            if (!found || !found.length) { return; }
+            var code = (found[0].rawValue || '').trim();
+            var now = Date.now();
+            // One card, held in front of the lens, is one scan -- not
+            // ten a second until it is taken away.
+            if (!code || (code === lastCode && now - lastAt < 4000)) { return; }
+            lastCode = code;
+            lastAt = now;
+            if (navigator.vibrate) { navigator.vibrate(60); }
+            processScan(code, document.getElementById('terminalClassSelector').value);
+        }).catch(function () { /* a frame that would not read is not news */ });
+    }
+
+    function start() {
+        if (!supported()) { return; }
+        try {
+            detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        } catch (e) {
+            say(<?= json_encode(t('This browser cannot read a camera picture. Use Chrome or Edge, or a scanner.'), JSON_UNESCAPED_UNICODE) ?>);
+            return;
+        }
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+            .then(function (s) {
+                stream = s;
+                video.srcObject = s;
+                video.play();
+                box.style.display = 'block';
+                say('');
+                toggle.innerHTML = '&#10006; ' + <?= json_encode(t('Turn the camera off'), JSON_UNESCAPED_UNICODE) ?>;
+                timer = setInterval(read, 350);
+            })
+            .catch(function () {
+                say(<?= json_encode(t('The camera could not be opened. Check the permission for this page.'), JSON_UNESCAPED_UNICODE) ?>);
+            });
+    }
+
+    toggle.addEventListener('click', function () {
+        if (stream) { stop(); } else { start(); }
+    });
+
+    // Leaving the page with the camera still on is how a camera light
+    // stays on all evening.
+    window.addEventListener('pagehide', stop);
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden && stream) { stop(); }
+    });
+})();
 
 // Auto-focus input on page load
 window.addEventListener('load', function() {

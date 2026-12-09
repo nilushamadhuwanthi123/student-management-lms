@@ -68,6 +68,9 @@ $statusClass = ['paid' => 'pf-pill--ok', 'waived' => 'pf-pill--ok', 'pending' =>
 .pf-id__name { font-weight:800; font-size:1.1rem; line-height:1.2; }
 .pf-id__no { font-family:ui-monospace, Consolas, monospace; font-size:1.05rem; letter-spacing:.12em; margin-top:.35rem; color:var(--accent); }
 .pf-id__foot { position:absolute; left:1.2rem; right:1.2rem; bottom:.85rem; display:flex; justify-content:space-between; font-size:.72rem; opacity:.85; z-index:1; }
+/* White behind the code, always: a QR on a dark card does not scan. */
+.pf-id__qr { background:#fff; padding:5px; border-radius:8px; line-height:0; flex:0 0 auto; }
+.pf-id__qr svg { display:block; width:76px; height:76px; }
 
 .pf-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.75rem; }
 .pf-checks { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin:.85rem 0 1rem; }
@@ -208,11 +211,23 @@ $statusClass = ['paid' => 'pf-pill--ok', 'waived' => 'pf-pill--ok', 'pending' =>
                 </div>
                 <div class="pf-id__body">
                     <div class="pf-id__face"><?= $e($initials) ?></div>
-                    <div style="min-width:0;">
+                    <div style="min-width:0; flex:1;">
                         <div class="pf-id__name"><?= $e($name) ?></div>
                         <div style="font-size:.8rem; opacity:.9;"><?= $e($firstClass['class_name'] ?? '') ?></div>
                         <div class="pf-id__no"><?= $e($student['student_id_display'] ?? '') ?></div>
                     </div>
+                    <?php
+                    /*
+                     * The code the scanner at the door reads. It holds
+                     * the student number and nothing else -- no name, no
+                     * phone, no link -- so a photographed card gives
+                     * away nothing that is not printed under it anyway.
+                     */
+                    $idNumber = (string) ($student['student_id_display'] ?? '');
+                    if ($idNumber !== ''):
+                        ?>
+                        <div class="pf-id__qr"><?= \App\Services\QrCode::svg($idNumber, 76) ?></div>
+                    <?php endif; ?>
                 </div>
                 <div class="pf-id__foot">
                     <span><?= $e($firstClass['institute_name'] ?? '') ?></span>

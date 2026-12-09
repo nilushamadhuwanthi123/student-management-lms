@@ -30,11 +30,24 @@ class Attendance extends BaseModel
         $today = date('Y-m-d');
         $now = date('H:i:s');
 
-        // Lookup student by display ID (STU...) or numeric primary key
-        $sql = "SELECT s.*, 
-                       (SELECT c.id FROM enrollments e JOIN classes c ON e.class_id = c.id WHERE e.student_id = s.id LIMIT 1) AS primary_class_id,
-                       (SELECT c.class_name FROM enrollments e JOIN classes c ON e.class_id = c.id WHERE e.student_id = s.id LIMIT 1) AS primary_class_name,
-                       (SELECT i.name FROM enrollments e JOIN classes c ON e.class_id = c.id JOIN institutes i ON c.institute_id = i.id WHERE e.student_id = s.id LIMIT 1) AS institute_name
+        // Lookup student by display ID (STU...) or numeric primary key.
+        //
+        // The class these subqueries find is only used when the desk has
+        // not chosen one. They ask for an ACTIVE enrolment in an ACTIVE
+        // class: without that, a child who left a class in March could
+        // have today's attendance filed against the class they left,
+        // and it would look right on the screen while being wrong in
+        // every register that matters.
+        $sql = "SELECT s.*,
+                       (SELECT c.id FROM enrollments e JOIN classes c ON e.class_id = c.id
+                         WHERE e.student_id = s.id AND e.enrollment_status = 'active' AND c.status = 'active'
+                      ORDER BY e.enrolled_at DESC, e.id DESC LIMIT 1) AS primary_class_id,
+                       (SELECT c.class_name FROM enrollments e JOIN classes c ON e.class_id = c.id
+                         WHERE e.student_id = s.id AND e.enrollment_status = 'active' AND c.status = 'active'
+                      ORDER BY e.enrolled_at DESC, e.id DESC LIMIT 1) AS primary_class_name,
+                       (SELECT i.name FROM enrollments e JOIN classes c ON e.class_id = c.id JOIN institutes i ON c.institute_id = i.id
+                         WHERE e.student_id = s.id AND e.enrollment_status = 'active' AND c.status = 'active'
+                      ORDER BY e.enrolled_at DESC, e.id DESC LIMIT 1) AS institute_name
                 FROM students s 
                 WHERE s.student_id_display = :ident OR s.id = :ident2 LIMIT 1";
 
@@ -93,11 +106,29 @@ class Attendance extends BaseModel
             ];
         }
 
-        // Student is ACTIVE: Mark as Present
-        // Check if already checked in today
-        $checkSql = "SELECT * FROM {$this->table} 
-                     WHERE student_id = :sid AND date = :dt AND status IN ('present', 'late') LIMIT 1";
-        $existing = $this->query($checkSql, [':sid' => $student['id'], ':dt' => $today])->fetch();
+        // Student is ACTIVE: mark as present.
+        //
+        // Already here today -- but here for WHICH class.
+        //
+        // A child can sit two classes in one day, and asking only
+        // "marked today?" turned the second scan into "already marked
+        // at 9:14", so the second class's register stayed empty and
+        // the teacher looked absent-minded for it. When the desk has
+        // chosen a class, the question is about that class; with no
+        // class chosen there is nothing finer to ask, so the day
+        // stands as before.
+        if ($effectiveClassId) {
+            $checkSql = "SELECT * FROM {$this->table}
+                         WHERE student_id = :sid AND date = :dt AND class_id = :cid
+                           AND status IN ('present', 'late') LIMIT 1";
+            $existing = $this->query($checkSql, [
+                ':sid' => $student['id'], ':dt' => $today, ':cid' => $effectiveClassId,
+            ])->fetch();
+        } else {
+            $checkSql = "SELECT * FROM {$this->table}
+                         WHERE student_id = :sid AND date = :dt AND status IN ('present', 'late') LIMIT 1";
+            $existing = $this->query($checkSql, [':sid' => $student['id'], ':dt' => $today])->fetch();
+        }
 
         if ($existing) {
             return [
