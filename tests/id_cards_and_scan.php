@@ -153,6 +153,17 @@ try {
     $page = cmsReq($base . '/attendance/qr', $sid, $ua);
     say('the scan terminal opens', $page['status'] === 200);
     say('it offers the camera as well as a scanner', str_contains($page['body'], 'cameraToggle'));
+
+    // The three things that make a real scanner gun work at a real
+    // desk. They are browser behaviour, checked by hand in a browser;
+    // what can be checked from here is that they are still on the page.
+    say('a stray click cannot leave the scanner typing into nothing',
+        str_contains($page['body'], "document.addEventListener('click'"));
+    say('a reader that sends no Enter still registers',
+        str_contains($page['body'], "input.addEventListener('input'"));
+    say('a reader firing twice on one card counts once',
+        str_contains($page['body'], 'now - lastAt < 3000'));
+    say('the desk can see whether the scanner is listening', str_contains($page['body'], 'scannerReady'));
     say('the camera stays off until someone asks for it', str_contains($page['body'], 'id="cameraBox" style="display:none;'));
 
     preg_match('/name="csrf-token" content="([^"]+)"/', $page['body'], $tok);

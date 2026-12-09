@@ -3105,4 +3105,16 @@ return [
     'The database is missing a column this feature needs, so the site is running newer code than its database. Run the migrations on the server (php bin/migrate.php) and try again.' => 'මේ විශේෂාංගයට අවශ්‍ය තීරුවක් දත්ත ගබඩාවේ නැත -- එනම් වෙබ් අඩවිය දත්ත ගබඩාවට වඩා අලුත් කේතයක් මත ධාවනය වෙමින් තිබේ. සර්වරයේ migrations ධාවනය කර (php bin/migrate.php) නැවත උත්සාහ කරන්න.',
     'Failed to create the ad.' => 'දැන්වීම සෑදීමට නොහැකි විය.',
     'Failed to update the ad.' => 'දැන්වීම යාවත්කාලීන කිරීමට නොහැකි විය.',
+    // Student ID cards, and the camera at the scan terminal.
+    'ID cards' => 'හැඳුනුම්පත්',
+    'That class does not exist.' => 'එවැනි පන්තියක් නැත.',
+    'That is not one of your classes.' => 'එය ඔබගේ පන්තියක් නොවේ.',
+    'Use the camera instead' => 'ඒ වෙනුවට කැමරාව භාවිත කරන්න',
+    'Turn the camera off' => 'කැමරාව නවත්වන්න',
+    'Hold the card inside the picture.' => 'කාඩ්පත පින්තූරය ඇතුළේ තබා ගන්න.',
+    'This browser cannot read a camera picture. Use Chrome or Edge, or a scanner.' => 'මෙම බ්‍රව්සරයට කැමරා පින්තූරයක් කියවිය නොහැක. Chrome හෝ Edge භාවිත කරන්න, නැතහොත් ස්කෑනරයක් භාවිත කරන්න.',
+    'The camera is only available on a secure page (https).' => 'කැමරාව ක්‍රියා කරන්නේ ආරක්ෂිත පිටුවක (https) පමණි.',
+    'The camera could not be opened. Check the permission for this page.' => 'කැමරාව විවෘත කළ නොහැකි විය. මෙම පිටුවට දී ඇති අවසරය පරීක්ෂා කරන්න.',
+    'Scanner ready' => 'ස්කෑනරය සූදානම්',
+    'Click the page once to wake the scanner box' => 'ස්කෑනර් කොටුව සක්‍රීය කිරීමට පිටුව මත එක් වරක් ක්ලික් කරන්න',
 ];

@@ -79,6 +79,7 @@ $classes = $classes ?? [];
                 </form>
                 <div class="form-hint text-xs mt-1" style="color:var(--text-muted);">
                     <?= te('Scanner hardware will automatically trigger on barcode / QR swipe.') ?>
+                    <strong id="scannerReady" style="margin-left:.4rem;"></strong>
                 </div>
             </div>
 
@@ -525,6 +526,99 @@ function addFeedItem(data, status) {
 
     list.insertBefore(item, list.firstChild);
 }
+
+/* ------------------------------------------------------------------
+ * The scanner gun.
+ *
+ * A QR/barcode reader is a keyboard: it types the code and usually
+ * presses Enter. Three things go wrong at a real desk, and all three
+ * look to the person holding it like "the scanner is broken".
+ *
+ *  - Somebody clicks the page, the box loses focus, and the next scan
+ *    types into nothing. So every keystroke on the page is pulled
+ *    back into the box, unless the person is deliberately typing in
+ *    another field.
+ *  - Some readers send no Enter at all. So a code that has stopped
+ *    arriving is sent by itself after a short pause.
+ *  - A reader fires twice on one card. So the same code within three
+ *    seconds is ignored rather than argued with.
+ * ------------------------------------------------------------------ */
+(function () {
+    var input = document.getElementById('scanInput');
+    var ready = document.getElementById('scannerReady');
+    if (!input) { return; }
+
+    var idleTimer = null;
+    var lastSent = '';
+    var lastAt = 0;
+
+    function classOf() {
+        var sel = document.getElementById('terminalClassSelector');
+        return sel ? sel.value : '';
+    }
+
+    function send(code) {
+        var now = Date.now();
+        if (!code || (code === lastSent && now - lastAt < 3000)) {
+            input.value = '';
+            return;
+        }
+        lastSent = code;
+        lastAt = now;
+        processScan(code, classOf());
+        input.value = '';
+    }
+
+    // A reader that sends no Enter: the code simply stops arriving.
+    input.addEventListener('input', function () {
+        if (idleTimer) { clearTimeout(idleTimer); }
+        var value = input.value.trim();
+        if (value.length < 6) { return; }
+        idleTimer = setTimeout(function () {
+            if (input.value.trim() === value) { send(value); }
+        }, 180);
+    });
+
+    // Enter, the usual way, straight away.
+    input.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') { return; }
+        e.preventDefault();
+        if (idleTimer) { clearTimeout(idleTimer); }
+        send(input.value.trim());
+    });
+
+    // Keep the box listening, whatever else is clicked.
+    function focusable(el) {
+        if (!el || el === input) { return false; }
+        var tag = (el.tagName || '').toLowerCase();
+        return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (focusable(document.activeElement)) { return; }
+        if (e.ctrlKey || e.altKey || e.metaKey) { return; }
+        if (document.activeElement !== input) { input.focus(); }
+    });
+
+    document.addEventListener('click', function (e) {
+        if (focusable(e.target)) { return; }
+        setTimeout(function () { input.focus(); }, 0);
+    });
+
+    function showReady() {
+        if (!ready) { return; }
+        var listening = document.activeElement === input;
+        ready.textContent = listening
+            ? <?= json_encode(t('Scanner ready'), JSON_UNESCAPED_UNICODE) ?>
+            : <?= json_encode(t('Click the page once to wake the scanner box'), JSON_UNESCAPED_UNICODE) ?>;
+        ready.style.color = listening ? 'var(--success, #16a34a)' : 'var(--danger, #dc2626)';
+    }
+
+    input.addEventListener('focus', showReady);
+    input.addEventListener('blur', showReady);
+    setInterval(showReady, 1000);
+    showReady();
+})();
 
 /* ------------------------------------------------------------------
  * The camera, for a desk with no scanner gun.

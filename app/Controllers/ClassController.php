@@ -200,28 +200,20 @@ class ClassController extends BaseController
 
         $newRoom = trim($_POST['room'] ?? '');
 
-        if ($newRoom !== '') {
-            $days = json_decode((string) ($row['schedule_days'] ?? '[]'), true) ?: [];
-            $stmt = $this->classModel->query(
-                "SELECT id, class_name, schedule_days, start_time, end_time
-                   FROM classes
-                  WHERE institute_id = :inst AND room = :room AND status = 'active' AND id != :id",
-                [':inst' => $row['institute_id'], ':room' => $newRoom, ':id' => $classId]
-            );
-            foreach ($stmt->fetchAll() as $other) {
-                if ($row['start_time'] === null || $row['end_time'] === null
-                    || $other['start_time'] === null || $other['end_time'] === null) {
-                    continue;
-                }
-                $otherDays = json_decode((string) ($other['schedule_days'] ?? '[]'), true) ?: [];
-                if (array_intersect($days, is_array($otherDays) ? $otherDays : []) === []) {
-                    continue;
-                }
-                if ($row['start_time'] < $other['end_time'] && $other['start_time'] < $row['end_time']) {
-                    $this->flash('error', 'That hall is already booked for "' . $other['class_name'] . '" at an overlapping time. Choose a different hall or time.');
-                    $this->back();
-                }
-            }
+        // The same question the full Edit form asks, so a hall cannot be
+        // double-booked from the board either.
+        $clash = $this->scheduleClash(
+            $classId,
+            isset($row['teacher_id']) ? (int) $row['teacher_id'] : null,
+            (int) $row['institute_id'],
+            $newRoom,
+            json_decode((string) ($row['schedule_days'] ?? '[]'), true) ?: [],
+            $row['start_time'],
+            $row['end_time']
+        );
+        if ($clash !== null) {
+            $this->flash('error', $clash);
+            $this->back();
         }
 
         $this->classModel->query(
