@@ -5,7 +5,40 @@ A full backup has **two parts**. You need both.
 1. **The database**: students, marks, fees, slips and audit log.
 2. **Uploaded files** in `storage/uploads`: payment slips, homework, help attachments and materials. These are not in git.
 
-## Take a backup (daily, and before every update)
+## The easy way: one command, scheduled
+
+`bin/backup.php` does both parts in one go -- the whole database as SQL, and
+every uploaded file (`storage/uploads` and `public/uploads`) -- into
+`storage/backups`, and throws away anything older than 14 days.
+
+```
+C:\xampp\php\php.exe C:\xampp\htdocs\student-management-lms\bin\backup.php
+```
+
+Schedule it once a day. On the office computer, Windows Task Scheduler:
+
+```
+schtasks /create /tn "LMS backup" /tr "C:\xampp\php\php.exe C:\xampp\htdocs\student-management-lms\bin\backup.php --quiet" /sc daily /st 01:15
+```
+
+On a web host, cron:
+
+```
+15 1 * * * php /path/to/site/bin/backup.php --quiet
+```
+
+`--keep=30` holds thirty days instead of fourteen. `--quiet` says nothing
+unless something goes wrong, which is what you want from a scheduled job:
+then the only mail you get is the mail that matters.
+
+The database password goes into a temporary options file, never onto the
+command line where the process list would show it.
+
+**`storage/backups` is on the same disk as the site, so it is only half a
+backup.** Copy that folder to an external drive or cloud storage as well --
+the fire that takes the computer takes everything on its disk with it.
+
+## Take a backup by hand (daily, and before every update)
 
 ```
 set D=%date:~-4%%date:~4,2%%date:~7,2%

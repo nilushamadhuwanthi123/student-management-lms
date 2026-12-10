@@ -255,6 +255,51 @@ try {
           WHERE a.date = '" . $today . "' AND e.enrollment_status <> 'active'"
     )->fetchColumn();
     say('nothing was filed against a class anyone has left', (int) $left === 0);
+
+    /* ---- the reader at the office counter -------------------------- */
+    // The same hand-held reader is used at the counter, not only at the
+    // door. There it types into the student search box and presses Enter,
+    // and the person behind the counter wants that child's page, not a
+    // list with one row in it.
+    $redirectFor = static function (string $term) use ($base, $sid, $ua): array {
+        $ch = curl_init($base . '/students?search=' . urlencode($term));
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_HEADER         => true,
+            CURLOPT_NOBODY         => false,
+            CURLOPT_TIMEOUT        => 40,
+            CURLOPT_USERAGENT      => $ua,
+            CURLOPT_COOKIE         => 'STUDENT_MGMT_SESSID=' . $sid . '; lms_lang=en',
+        ]);
+        $raw  = (string) curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $hlen = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+        curl_close($ch);
+        $head = substr($raw, 0, $hlen);
+        $to   = preg_match('/^location:\s*(.+)$/mi', $head, $m) ? trim($m[1]) : '';
+        return ['status' => $code, 'to' => $to, 'body' => substr($raw, $hlen)];
+    };
+
+    $jump = $redirectFor($code);
+    say('a card scanned at the counter opens that child\'s page',
+        $jump['status'] === 302 && str_ends_with($jump['to'], '/students/' . $studentId),
+        $jump['status'] . ' -> ' . ($jump['to'] !== '' ? $jump['to'] : '(no redirect)'));
+
+    $lower = $redirectFor(strtolower($code));
+    say('it does not matter that the reader typed it in lower case',
+        $lower['status'] === 302 && str_ends_with($lower['to'], '/students/' . $studentId),
+        $lower['status'] . ' -> ' . ($lower['to'] !== '' ? $lower['to'] : '(no redirect)'));
+
+    // A name, or half an id, is still a search: nobody wants to be thrown
+    // onto one child's page because two letters matched.
+    $byName = $redirectFor(substr((string) $student['full_name'], 0, 4));
+    say('typing a name still searches instead of jumping',
+        $byName['status'] === 200, (string) $byName['status']);
+
+    $nobody = $redirectFor('STU99999999');
+    say('an id that belongs to nobody comes back as an empty search',
+        $nobody['status'] === 200, (string) $nobody['status']);
 } finally {
     echo "\nCleaning up\n";
 

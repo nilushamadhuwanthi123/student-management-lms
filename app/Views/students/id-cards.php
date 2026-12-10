@@ -20,7 +20,7 @@ $initials = static function (string $name): string {
 };
 ?>
 <!DOCTYPE html>
-<html lang="<?= htmlspecialchars(function_exists('current_lang') ? current_lang() : 'en', ENT_QUOTES, 'UTF-8') ?>">
+<html lang="<?= htmlspecialchars(function_exists('lang_current') ? lang_current() : 'en', ENT_QUOTES, 'UTF-8') ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

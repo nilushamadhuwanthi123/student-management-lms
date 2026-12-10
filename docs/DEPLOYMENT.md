@@ -93,12 +93,27 @@ php bin/migrate.php                      # apply them
 
 To roll back code: `git checkout <previous commit>`. Database changes are not rolled back automatically; restore the backup taken in step 1.
 
-### Scheduled jobs (every 10 minutes)
+### Scheduled jobs
+
+**One line is enough.** `bin/run_jobs.php` runs every timed job in turn --
+calendar reminders, scheduled notices, and seminar announcements -- and each
+one records what it has already sent, so running it twice or late never sends
+anything twice. One job failing does not stop the others.
+
 ```
-*/10 * * * * cd /var/www/lms && php bin/send_reminders.php  >> storage/logs/cron.log 2>&1
-*/10 * * * * cd /var/www/lms && php bin/publish_notices.php >> storage/logs/cron.log 2>&1
+*/10 * * * * cd /var/www/lms && php bin/run_jobs.php >> storage/logs/cron.log 2>&1
+15  1 * * * cd /var/www/lms && php bin/backup.php --quiet >> storage/logs/cron.log 2>&1
 ```
-Windows: Task Scheduler, `C:\xampp\php\php.exe C:\xampp\htdocs\student-management-lms\bin\send_reminders.php` (same for publish_notices). Both scripts refuse web requests.
+
+Windows Task Scheduler, on the office computer:
+
+```
+schtasks /create /tn "LMS jobs"   /tr "C:\xampp\php\php.exe C:\xampp\htdocs\student-management-lms\bin\run_jobs.php" /sc minute /mo 10
+schtasks /create /tn "LMS backup" /tr "C:\xampp\php\php.exe C:\xampp\htdocs\student-management-lms\bin\backup.php --quiet" /sc daily /st 01:15
+```
+
+`bin/send_reminders.php` and `bin/publish_notices.php` still run on their own
+if you prefer them separate. Every one of these scripts refuses web requests.
 
 ### Go-live checklist (deployer)
 - [ ] PHP and MariaDB versions as above, latest patches
@@ -106,7 +121,7 @@ Windows: Task Scheduler, `C:\xampp\php\php.exe C:\xampp\htdocs\student-managemen
 - [ ] `php bin/accounts_audit.php` reports **0**; no demo data loaded
 - [ ] `/.env`, `/storage/...`, `/database/...`, `/bin/...` all return 404 from the browser
 - [ ] HTTPS valid, http redirects
-- [ ] Backup job running and one restore tested (BACKUP_AND_RESTORE.md)
+- [ ] `bin/backup.php` scheduled daily, its output copied off the server, and one restore tested (BACKUP_AND_RESTORE.md)
 - [ ] Scheduled jobs running (`storage/logs/cron.log`)
 - [ ] Client acceptance checklist signed (ACCEPTANCE_CHECKLIST.md)
 

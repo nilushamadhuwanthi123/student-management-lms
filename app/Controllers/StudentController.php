@@ -49,6 +49,21 @@ class StudentController extends BaseController
         // Branch staff and teachers only ever list students in their own
         // branch or classes, so the list always goes through search().
         $scope = BranchScope::current();
+
+        // The office counter has a barcode reader. It types the number off
+        // the card and presses Enter, which submits this search box. When
+        // what it typed is exactly one student's id, nobody wants a list of
+        // one -- they want that child's page, which is where the fees, the
+        // attendance and the parent's phone number are.
+        if ($search !== '' && $statusFilter === '' && $classFilter === ''
+            && preg_match('/^[A-Za-z]{2,4}[0-9]{4,}$/', $search)) {
+            $scanned = $this->studentModel->findBy('student_id_display', strtoupper($search));
+            if ($scanned && $scope->allowsStudent((int) $scanned['id'])) {
+                $this->redirect('/students/' . (int) $scanned['id']);
+                return;
+            }
+        }
+
         if (!$scope->isGlobal()) {
             $filters['scope_sql'] = $scope->studentSql('s.id');
         }

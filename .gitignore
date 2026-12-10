@@ -36,8 +36,10 @@ node_modules/
 storage/uploads/attachments/
 storage/uploads/materials/*
 
-# Database dumps: data snapshots, not source -- may contain student/parent PII
-storage/backups/*.sql
+# Database dumps and nightly backups: data snapshots, not source --
+# they hold student and parent details, so they never go into git.
+storage/backups/*
+!storage/backups/.gitkeep
 database/backup_before_030.sql
 
 # Local scratch and database exports -- never part of the deployable app.
@@ -47,3 +49,5 @@ student_lms_export.sql
 _crawl.txt
 _crawl.err
 _test_login.txt
+_suite.txt
+_suite.err
