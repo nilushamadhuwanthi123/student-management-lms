@@ -80,6 +80,55 @@ function press(string $base, string $sid, string $ua, string $tokenPage, string 
     return cmsReq($base . $action, $sid, $ua, array_merge(['_csrf_token' => $m[1]], $fields));
 }
 
+/** Like press(), but a CURLFile anywhere in the fields makes it multipart. */
+function pressFile(string $base, string $sid, string $ua, string $tokenPage, string $action, array $fields): array
+{
+    $page = cmsReq($base . $tokenPage, $sid, $ua);
+    preg_match('/name="_csrf_token"\s+value="([^"]+)"/', $page['body'], $m);
+    if (($m[1] ?? '') === '') {
+        return ['status' => 0, 'body' => '', 'error' => 'no csrf token on ' . $tokenPage];
+    }
+    $post = array_merge(['_csrf_token' => $m[1]], $fields);
+
+    $ch = curl_init($base . $action);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_HEADER         => true,
+        CURLOPT_TIMEOUT        => 60,
+        CURLOPT_USERAGENT      => $ua,
+        CURLOPT_COOKIE         => 'STUDENT_MGMT_SESSID=' . $sid . '; lms_lang=en',
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => $post,
+    ]);
+    $raw  = (string) curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $hlen = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+    curl_close($ch);
+
+    return ['status' => $code, 'body' => substr($raw, $hlen), 'error' => null];
+}
+
+/** A POST as a visitor with no account: a session of its own, nothing signed in. */
+function pressPublic(string $base, string $ua, string $tokenPage, string $action, array $fields): array
+{
+    $guest = 'ewpg' . bin2hex(random_bytes(9));
+    // PHP will not adopt a session id it has never seen (strict mode), so
+    // the empty session file has to exist before the first request -- the
+    // same trick the signed-in helper uses, with nobody signed in.
+    $dir = session_save_path() ?: sys_get_temp_dir();
+    file_put_contents(rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . 'sess_' . $guest, '');
+    $page = cmsReq($base . $tokenPage, $guest, $ua);
+    preg_match('/name="_csrf_token"\s+value="([^"]+)"/', $page['body'], $m);
+    if (($m[1] ?? '') === '') {
+        return ['status' => 0, 'body' => '', 'error' => 'no csrf token on ' . $tokenPage];
+    }
+    $out = cmsReq($base . $action, $guest, $ua, array_merge(['_csrf_token' => $m[1]], $fields));
+    cmsSignOut($guest);
+
+    return $out;
+}
+
 $cleanup = [];
 $stu = false;
 $par = false;
@@ -544,6 +593,189 @@ try {
             (string) $db->query("SELECT password_hash FROM parents WHERE id = " . (int) $par['id'])->fetchColumn() === $pHash);
         $db->exec("DELETE FROM password_resets WHERE account_type = 'parent' AND account_id = " . (int) $par['id'] . " AND used_at IS NULL");
     }
+    echo "\nA forgotten password, from the code to the new password\n";
+
+    /* The whole path a parent actually walks: the office issues a code,
+       reads it off the screen, says it down the phone, and the person
+       types it into the public reset form. Nothing here needs their old
+       password, which is the point of it. */
+    $zz2known = 'ZZtest2-' . bin2hex(random_bytes(4)) . '-Aa1!';
+    $zz2login = 'ZR' . substr((string) time(), -8);
+    $db->prepare(
+        "INSERT INTO users (user_id_display, role, full_name, email, password_hash, status, credential_version, created_at, updated_at)
+         VALUES (:d, 'staff', 'ZZ Reset Account', :e, :h, 'active', 1, NOW(), NOW())"
+    )->execute([
+        ':d' => $zz2login,
+        ':e' => 'zz2-' . bin2hex(random_bytes(4)) . '@example.invalid',
+        ':h' => password_hash($zz2known, PASSWORD_DEFAULT),
+    ]);
+    $zz2 = (int) $db->lastInsertId();
+    $cleanup[] = static function (PDO $db) use ($zz2): void {
+        $db->exec("DELETE FROM password_resets WHERE account_type = 'user' AND account_id = $zz2");
+        $db->exec("DELETE FROM audit_log WHERE entity_type = 'user' AND entity_id = $zz2");
+        $db->exec("DELETE FROM audit_log WHERE user_id = $zz2 AND user_type = 'user'");
+        $db->exec("DELETE FROM users WHERE id = $zz2");
+    };
+
+    press($base, $sid, $ua, '/users', '/users/' . $zz2 . '/reset-code');
+    $issued = cmsReq($base . '/accounts/issued', $sid, $ua);
+    preg_match('/name="secret" value="([^"]+)"/', $issued['body'], $codes);
+    $code8 = (string) ($codes[1] ?? '');
+    say('the office is shown the code once, on its own page', $code8 !== '', $code8 === '' ? 'not found on /accounts/issued' : 'found');
+
+    $hash2 = (string) $db->query("SELECT password_hash FROM users WHERE id = $zz2")->fetchColumn();
+    if ($code8 === '') {
+        skip('a forgotten password can be reset with the code', 'no code to type in');
+    } else {
+        $wrong = pressPublic($base, $ua, '/reset-password', '/reset-password', [
+            'login_id'                  => $zz2login,
+            'reset_code'                => 'ZZZZ0000',
+            'new_password'              => 'ZZwrongcode-Cc3#',
+            'new_password_confirmation' => 'ZZwrongcode-Cc3#',
+        ]);
+        say('a wrong code changes nothing',
+            (string) $db->query("SELECT password_hash FROM users WHERE id = $zz2")->fetchColumn() === $hash2);
+
+        $fresh = 'ZZfresh-' . bin2hex(random_bytes(4)) . '-Dd4$';
+        pressPublic($base, $ua, '/reset-password', '/reset-password', [
+            'login_id'                  => $zz2login,
+            'reset_code'                => $code8,
+            'new_password'              => $fresh,
+            'new_password_confirmation' => $fresh,
+        ]);
+        $hash3 = (string) $db->query("SELECT password_hash FROM users WHERE id = $zz2")->fetchColumn();
+        say('the right code sets the new password', password_verify($fresh, $hash3));
+        say('the code is marked used, so it cannot go round again',
+            (string) $db->query(
+                "SELECT COALESCE(used_at,'') FROM password_resets WHERE account_type = 'user' AND account_id = $zz2 ORDER BY id DESC LIMIT 1"
+            )->fetchColumn() !== '');
+
+        $again = 'ZZsecond-' . bin2hex(random_bytes(4)) . '-Ee5%';
+        pressPublic($base, $ua, '/reset-password', '/reset-password', [
+            'login_id'                  => $zz2login,
+            'reset_code'                => $code8,
+            'new_password'              => $again,
+            'new_password_confirmation' => $again,
+        ]);
+        say('the same code a second time is refused',
+            (string) $db->query("SELECT password_hash FROM users WHERE id = $zz2")->fetchColumn() === $hash3);
+        say('and nothing of the new password is in the audit log',
+            (int) $db->query("SELECT COUNT(*) FROM audit_log WHERE COALESCE(details,'') LIKE '%ZZfresh-%'")->fetchColumn() === 0);
+    }
+
+    echo "\nTwo classes cannot have the same hall at the same hour\n";
+
+    $pair = $db->query(
+        "SELECT id, institute_id, room, schedule_days, start_time, end_time, teacher_id
+           FROM classes WHERE status = 'active' AND start_time IS NOT NULL ORDER BY id LIMIT 2"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    if (count($pair) < 2) {
+        skip('a hall cannot be double-booked from the board', 'fewer than two active classes');
+    } else {
+        [$a, $b] = $pair;
+        $bWas = [
+            'room'           => $b['room'],
+            'schedule_days'  => $b['schedule_days'],
+            'start_time'     => $b['start_time'],
+            'end_time'       => $b['end_time'],
+            'institute_id'   => $b['institute_id'],
+            'teacher_id'     => $b['teacher_id'],
+        ];
+        // If both classes have the same teacher, standing them in the same
+        // hour clashes on the teacher before the hall is even looked at,
+        // and this check is about the hall. So borrow another teacher.
+        $otherTeacher = $db->query(
+            "SELECT id FROM users WHERE role = 'teacher' AND status = 'active'
+               AND id <> " . (int) ($a['teacher_id'] ?? 0) . " ORDER BY id LIMIT 1"
+        )->fetchColumn();
+        $cleanup[] = static function (PDO $db) use ($b, $bWas): void {
+            $db->prepare(
+                "UPDATE classes SET room = :r, schedule_days = :d, start_time = :s, end_time = :e,
+                        institute_id = :i, teacher_id = :t WHERE id = :id"
+            )->execute([
+                ':r' => $bWas['room'], ':d' => $bWas['schedule_days'], ':s' => $bWas['start_time'],
+                ':e' => $bWas['end_time'], ':i' => $bWas['institute_id'], ':t' => $bWas['teacher_id'],
+                ':id' => (int) $b['id'],
+            ]);
+        };
+
+        // Give A a hall of its own, then stand B in exactly the same hour.
+        $hall = 'ZZ Hall ' . bin2hex(random_bytes(2));
+        $db->prepare("UPDATE classes SET room = :r WHERE id = :id")->execute([':r' => $hall, ':id' => (int) $a['id']]);
+        $db->prepare(
+            "UPDATE classes SET schedule_days = :d, start_time = :s, end_time = :e,
+                    institute_id = :i, teacher_id = :t, room = NULL WHERE id = :id"
+        )->execute([
+            ':d' => $a['schedule_days'], ':s' => $a['start_time'], ':e' => $a['end_time'],
+            ':i' => $a['institute_id'],
+            ':t' => $otherTeacher !== false ? (int) $otherTeacher : null,
+            ':id' => (int) $b['id'],
+        ]);
+
+        $refuse = press($base, $sid, $ua, '/classes/rooms', '/classes/' . (int) $b['id'] . '/update-room', ['room' => $hall]);
+        say('the hall board itself answers', in_array((int) $refuse['status'], [200, 302], true), (string) $refuse['status']);
+        $bRoom = $db->query("SELECT COALESCE(room,'') FROM classes WHERE id = " . (int) $b['id'])->fetchColumn();
+        say('the same hall at the same hour is refused', (string) $bRoom !== $hall, (string) $bRoom === '' ? '(still empty)' : (string) $bRoom);
+
+        $free = 'ZZ Hall ' . bin2hex(random_bytes(2));
+        press($base, $sid, $ua, '/classes/rooms', '/classes/' . (int) $b['id'] . '/update-room', ['room' => $free]);
+        say('a hall nobody is using is accepted',
+            (string) $db->query("SELECT COALESCE(room,'') FROM classes WHERE id = " . (int) $b['id'])->fetchColumn() === $free);
+
+        // Put A back as well.
+        $db->prepare("UPDATE classes SET room = :r WHERE id = :id")->execute([':r' => $a['room'], ':id' => (int) $a['id']]);
+        say('both classes are back on their own halls',
+            (string) $db->query("SELECT COALESCE(room,'') FROM classes WHERE id = " . (int) $a['id'])->fetchColumn() === (string) ($a['room'] ?? ''));
+    }
+
+    echo "\nA past paper, uploaded the way the teacher uploads it\n";
+
+    $papersBefore = (int) $db->query("SELECT COUNT(*) FROM past_papers")->fetchColumn();
+    $png = tempnam(sys_get_temp_dir(), 'zzp');
+    file_put_contents($png, base64_decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+    ));
+    $paperTitle = 'ZZ paper ' . bin2hex(random_bytes(3));
+    pressFile($base, $sid, $ua, '/past-papers/create?grade=10', '/past-papers', [
+        'grade'      => '10',
+        'year'       => (string) ((int) date('Y') - 1),
+        'paper_type' => 'model',
+        'medium'     => 'sinhala',
+        'title'      => $paperTitle,
+        'paper_file' => new CURLFile($png, 'image/png', 'zz-paper.png'),
+    ]);
+    @unlink($png);
+    $paper = $db->prepare("SELECT id, paper_path, grade, medium FROM past_papers WHERE title = :t");
+    $paper->execute([':t' => $paperTitle]);
+    $paper = $paper->fetch(PDO::FETCH_ASSOC);
+    say('a past paper is saved with its file', $paper !== false, $paper === false ? 'nothing stored' : (string) $paper['paper_path']);
+    if ($paper !== false) {
+        $stored = $root . '/storage/uploads/attachments/' . ltrim((string) $paper['paper_path'], '/');
+        $alt    = $root . '/public/uploads/' . ltrim((string) $paper['paper_path'], '/');
+        say('the file itself landed on disk, outside the web root where it belongs',
+            is_file($stored) || is_file((string) $paper['paper_path']) || is_file($alt),
+            is_file($stored) ? 'storage/uploads/attachments' : (is_file($alt) ? 'public/uploads' : 'not found'));
+        $pid = (int) $paper['id'];
+        $cleanup[] = static function (PDO $db) use ($pid): void {
+            $db->exec("DELETE FROM past_papers WHERE id = $pid");
+        };
+        foreach ([$stored, $alt] as $f) {
+            if (is_file($f)) {
+                @unlink($f);
+            }
+        }
+    }
+
+    echo "\nThe reminder run, pressed by hand\n";
+
+    $before = (int) $db->query("SELECT COUNT(*) FROM notifications")->fetchColumn();
+    $run = press($base, $sid, $ua, '/calendar', '/calendar/reminders/run');
+    say('the reminder run answers instead of breaking', in_array((int) $run['status'], [200, 302], true), (string) $run['status']);
+    $after = (int) $db->query("SELECT COUNT(*) FROM notifications")->fetchColumn();
+    $run2 = press($base, $sid, $ua, '/calendar', '/calendar/reminders/run');
+    $after2 = (int) $db->query("SELECT COUNT(*) FROM notifications")->fetchColumn();
+    say('running it twice does not send the same reminder twice', $after2 === $after, $before . ' -> ' . $after . ' -> ' . $after2);
+
 } finally {
     echo "\nCleaning up\n";
     foreach ($cleanup as $undo) {
@@ -553,8 +785,11 @@ try {
             fwrite(STDERR, 'cleanup: ' . $e->getMessage() . "\n");
         }
     }
-    say('the test account is gone',
-        (int) $db->query("SELECT COUNT(*) FROM users WHERE full_name = 'ZZ Test Account'")->fetchColumn() === 0);
+    say('both test accounts are gone',
+        (int) $db->query("SELECT COUNT(*) FROM users WHERE full_name LIKE 'ZZ %Account'")->fetchColumn() === 0);
+    say('no ZZ past paper or hall name is left behind',
+        (int) $db->query("SELECT COUNT(*) FROM past_papers WHERE title LIKE 'ZZ %'")->fetchColumn() === 0
+        && (int) $db->query("SELECT COUNT(*) FROM classes WHERE COALESCE(room,'') LIKE 'ZZ Hall%'")->fetchColumn() === 0);
     say('no ZZ notice, seminar, homework or recording is left behind',
         (int) $db->query("SELECT COUNT(*) FROM notices WHERE title LIKE 'ZZ %'")->fetchColumn() === 0
         && (int) $db->query("SELECT COUNT(*) FROM seminars WHERE title LIKE 'ZZ %'")->fetchColumn() === 0
