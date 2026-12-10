@@ -88,11 +88,12 @@ class InstituteController extends BaseController
         $phone1        = trim($_POST['phone1'] ?? '');
         $phone2        = trim($_POST['phone2'] ?? '');
         $notes         = trim($_POST['notes'] ?? '');
-        // Only a real Google Maps address is kept -- this value is put in
-        // an iframe src on the public contact page.
-        $mapUrl        = \App\Services\PublicSite::isGoogleMapsUrl(trim($_POST['map_url'] ?? ''))
-            ? trim($_POST['map_url'])
-            : null;
+        // Coordinates, a Google Maps address or a share link -- whatever
+        // the office pasted becomes one embeddable address, or nothing
+        // plus a sentence saying why. This value goes in an iframe src on
+        // the public contact page, so nothing else is ever kept.
+        $map           = \App\Services\MapLocation::fromInput((string) ($_POST['map_url'] ?? ''));
+        $mapUrl        = $map['url'];
         $publicDesc    = trim($_POST['public_description'] ?? '');
         $videoUrl      = \Institute::videoHref($_POST['video_url'] ?? '');
         $status        = in_array($_POST['status'] ?? '', ['active', 'inactive'], true) ? $_POST['status'] : 'active';
@@ -219,11 +220,12 @@ class InstituteController extends BaseController
         $phone1        = trim($_POST['phone1'] ?? '');
         $phone2        = trim($_POST['phone2'] ?? '');
         $notes         = trim($_POST['notes'] ?? '');
-        // Only a real Google Maps address is kept -- this value is put in
-        // an iframe src on the public contact page.
-        $mapUrl        = \App\Services\PublicSite::isGoogleMapsUrl(trim($_POST['map_url'] ?? ''))
-            ? trim($_POST['map_url'])
-            : null;
+        // Coordinates, a Google Maps address or a share link -- whatever
+        // the office pasted becomes one embeddable address, or nothing
+        // plus a sentence saying why. This value goes in an iframe src on
+        // the public contact page, so nothing else is ever kept.
+        $map           = \App\Services\MapLocation::fromInput((string) ($_POST['map_url'] ?? ''));
+        $mapUrl        = $map['url'];
         $publicDesc    = trim($_POST['public_description'] ?? '');
         $videoUrl      = \Institute::videoHref($_POST['video_url'] ?? '');
         $status        = in_array($_POST['status'] ?? '', ['active', 'inactive'], true) ? $_POST['status'] : $institute['status'];

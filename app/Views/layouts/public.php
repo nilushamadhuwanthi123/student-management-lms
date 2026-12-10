@@ -19,6 +19,73 @@
     $__nbg = $__p::color('theme_nav_bg');
     $__ntx = $__p::color('theme_nav_text');
     $__acc = $__p::color('theme_accent');
+
+    // Menu text that cannot be read on the menu bar is the single most
+    // reported fault of a themeable site: someone picks a white font for
+    // the dark photo at the top, then a pale bar for the scrolled state,
+    // and the links vanish. The chosen colour is kept whenever it can be
+    // read; when it cannot, the bar decides -- black on a light bar,
+    // white on a dark one. Nothing is saved or changed in the CMS.
+    $__lum = static function (string $hex): float {
+        $hex = ltrim(trim($hex), '#');
+        if (preg_match('/^[0-9A-Fa-f]{6}$/', $hex) !== 1) {
+            return 0.0;
+        }
+        $channel = static function (float $c): float {
+            $c /= 255;
+            return $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * $channel((float) hexdec(substr($hex, 0, 2)))
+             + 0.7152 * $channel((float) hexdec(substr($hex, 2, 2)))
+             + 0.0722 * $channel((float) hexdec(substr($hex, 4, 2)));
+    };
+    $__contrast = static function (string $a, string $b) use ($__lum): float {
+        $la = $__lum($a);
+        $lb = $__lum($b);
+        return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
+    };
+    // 3:1 is the WCAG floor for text this size; below it the links read
+    // as a smudge even to someone who can see them.
+    if ($__contrast($__ntx, $__nbg) < 3.0) {
+        $__ntx = $__lum($__nbg) > 0.45 ? '#111827' : '#FFFFFF';
+    }
+
+    // The scrolled bar is a different colour from the menu colour the
+    // office picked: a see-through bar frosts it at 86% over whatever
+    // the page behind it is, so a dark navy at 86% over a near-white
+    // page is lighter than the navy itself. Checking the text against
+    // the colour the office picked, rather than against the colour the
+    // bar ends up being, is how a menu full of invisible links passed
+    // every check we had. So: work out what the bar actually looks like
+    // once the page has scrolled, and choose the text for that.
+    $__mix = static function (string $top, string $under, float $alpha): string {
+        $hex = static function (string $h): array {
+            $h = ltrim(trim($h), '#');
+            if (preg_match('/^[0-9A-Fa-f]{6}$/', $h) !== 1) {
+                return [255, 255, 255];
+            }
+            return [hexdec(substr($h, 0, 2)), hexdec(substr($h, 2, 2)), hexdec(substr($h, 4, 2))];
+        };
+        [$tr, $tg, $tb] = $hex($top);
+        [$ur, $ug, $ub] = $hex($under);
+        return sprintf(
+            '#%02X%02X%02X',
+            (int) round($tr * $alpha + $ur * (1 - $alpha)),
+            (int) round($tg * $alpha + $ug * (1 - $alpha)),
+            (int) round($tb * $alpha + $ub * (1 - $alpha))
+        );
+    };
+    $__navSolid = \App\Services\PublicSite::content('nav_style') === 'solid';
+    // Solid is the colour itself; see-through is that colour at 86% over
+    // the page behind it.
+    $__nbgReal = $__navSolid ? $__nbg : $__mix($__nbg, $__pbg, 0.86);
+    // What the links and the brand become once the page is scrolled.
+    // Both get the same colour, so they can never disagree with each
+    // other the way they did when the brand followed the page theme and
+    // the links followed the menu theme.
+    $__ntxScrolled = $__contrast($__ntx, $__nbgReal) >= 3.0
+        ? $__ntx
+        : ($__lum($__nbgReal) > 0.45 ? '#111827' : '#FFFFFF');
     $__rad = (int) $__p::num('theme_radius');
     $__tint = (int) $__p::num('hero_tint_percent');
     // The same colours as "r, g, b" triplets.
@@ -186,6 +253,7 @@
             --bg: <?= $__pbg ?>;
             --ts-nav-bg: <?= $__nbg ?>;
             --ts-nav-text: <?= $__ntx ?>;
+            --ts-nav-text-scrolled: <?= $__ntxScrolled ?>;
             --ts-float-speed: <?= (int) $__p::num('hero_float_speed') ?>s;
             --ts-accent: <?= $__acc ?>;
             --ts-radius: <?= $__rad ?>px;
@@ -213,10 +281,16 @@
             border-bottom: 1px solid rgba(0, 0, 0, .14) !important;
         }
         .navbar--liquid-glass .navbar__links a,
-        .navbar--liquid-glass.scrolled .navbar__links a,
-        .navbar--liquid-glass .navbar__brand,
-        .navbar--liquid-glass.scrolled .navbar__brand {
+        .navbar--liquid-glass .navbar__brand {
             color: var(--ts-nav-text) !important;
+        }
+        .navbar--liquid-glass.scrolled .navbar__links a,
+        .navbar--liquid-glass.scrolled .navbar__links > li > a:not(.nav-login),
+        .navbar--liquid-glass.scrolled .navbar__brand,
+        .navbar--liquid-glass.scrolled .navbar__brand small,
+        .navbar--liquid-glass.scrolled .navbar__toggle,
+        .navbar--liquid-glass.scrolled #themeToggle {
+            color: var(--ts-nav-text-scrolled) !important;
         }
         .navbar--liquid-glass .navbar__links a.active,
         .navbar--liquid-glass.scrolled .navbar__links a.active {
@@ -230,11 +304,28 @@
         .navbar--liquid-glass.scrolled {
             background: rgba(var(--ts-nav-rgb), .86);
         }
+        /* !important, because the desktop block further down paints the
+           brand with the page theme's text colour and would otherwise
+           win on specificity -- which is exactly how a white brand and
+           white links ended up on a pale bar. */
         .navbar--liquid-glass.scrolled .navbar__links a,
-        .navbar--liquid-glass.scrolled .navbar__brand {
-            color: var(--ts-nav-text);
+        .navbar--liquid-glass.scrolled .navbar__links > li > a:not(.nav-login),
+        .navbar--liquid-glass.scrolled .navbar__brand,
+        .navbar--liquid-glass.scrolled .navbar__brand small,
+        .navbar--liquid-glass.scrolled .navbar__toggle,
+        .navbar--liquid-glass.scrolled #themeToggle {
+            color: var(--ts-nav-text-scrolled) !important;
         }
         <?php endif; ?>
+        /* The active link keeps the highlight colour, but only while it
+           can be read on the scrolled bar; otherwise it joins the rest. */
+        .navbar--liquid-glass.scrolled .navbar__links a.active,
+        .navbar--liquid-glass.scrolled .navbar__links > li > a.active {
+            color: <?= $__contrast($__acc, $__nbgReal) >= 3.0 ? $__acc : $__ntxScrolled ?> !important;
+        }
+        .navbar--liquid-glass.scrolled .navbar__links > li > a.active::after {
+            background: <?= $__contrast($__acc, $__nbgReal) >= 3.0 ? $__acc : $__ntxScrolled ?>;
+        }
         h1, h2, h3, .ts-name { font-family: var(--ts-font-head); }
 
         /* Corner roundness, from "Corner roundness" in the CMS. */
@@ -261,8 +352,13 @@
             border-bottom: 1px solid transparent;
             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
+        /* The frosting, the blur and the shadow -- but NOT the colour.
+           The colour is set once, from the CMS, in #tsTheme above. This
+           block used to repaint the scrolled bar with --glass-bg (white
+           in the light theme) while the text colour stayed the chosen
+           one, so a white menu bar carried white links: the links were
+           there, and invisible. Colour belongs in one place. */
         .navbar--liquid-glass.scrolled {
-            background: var(--glass-bg);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             border-bottom: 1px solid var(--glass-border);

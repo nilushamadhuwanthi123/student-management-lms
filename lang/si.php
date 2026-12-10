@@ -3117,4 +3117,13 @@ return [
     'The camera could not be opened. Check the permission for this page.' => 'කැමරාව විවෘත කළ නොහැකි විය. මෙම පිටුවට දී ඇති අවසරය පරීක්ෂා කරන්න.',
     'Scanner ready' => 'ස්කෑනරය සූදානම්',
     'Click the page once to wake the scanner box' => 'ස්කෑනර් කොටුව සක්‍රීය කිරීමට පිටුව මත එක් වරක් ක්ලික් කරන්න',
+
+    // The branch map: how the office pins the exact building.
+    'Where the branch is, on the map' => 'ශාඛාව සිතියමේ තියෙන්නේ කොහෙද',
+    'The surest way: open Google Maps, right-click the exact spot (long-press on a phone), and click the two numbers that appear to copy them. Paste them here.' => 'හොඳම ක්‍රමය: Google Maps විවෘත කර, හරියටම තියෙන තැන මත දකුණු-ක්ලික් කරන්න (දුරකථනයක නම් තත්පර කිහිපයක් තද කර අල්ලාගෙන සිටින්න), එවිට පෙනෙන අංක දෙක ක්ලික් කළාම ඒවා පිටපත් වේ. ඒ අංක දෙක මෙහි අලවන්න.',
+    'A Google Maps link works too. Left blank, the map just searches for the branch name and town, which often pins the wrong building.' => 'Google Maps සබැඳියක් දැම්මත් වැඩ කරයි. හිස්ව තැබුවොත්, සිතියම ශාඛාවේ නම සහ නගරය සොයයි — එවිට බොහෝ විට වැරදි ගොඩනැගිල්ලක් සලකුණු වේ.',
+    'Show this spot on the map' => 'මේ තැන සිතියමේ පෙන්වන්න',
+    'Paste coordinates or a full Google Maps link first' => 'මුලින්ම ඛණ්ඩාංක දෙක හෝ සම්පූර්ණ Google Maps සබැඳියක් අලවන්න',
+    'Map preview' => 'සිතියමේ පෙරදසුන',
+    'This is exactly what the contact page will show.' => 'සම්බන්ධ වන්න පිටුවේ පෙනෙන්නේ හරියටම මෙයයි.',
 ];

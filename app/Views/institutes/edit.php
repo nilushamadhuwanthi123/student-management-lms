@@ -77,9 +77,25 @@ $coordinators = $coordinators ?? [];
         </div>
 
         <div class="form-group">
-            <label class="form-label" for="map_url"><?= te('Google Maps link') ?></label>
-            <input type="url" id="map_url" name="map_url" class="form-control" value="<?= htmlspecialchars($institute['map_url'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="https://www.google.com/maps/...">
-            <div class="form-hint text-xs"><?= te('Optional. Paste the Google Maps link for the building so the contact page pins it exactly. Left blank, the map searches for the branch name and town.') ?></div>
+            <label class="form-label" for="map_url"><?= te('Where the branch is, on the map') ?></label>
+            <?php $__coords = \App\Services\MapLocation::coordsOf($institute['map_url'] ?? null); ?>
+            <input type="text" id="map_url" name="map_url" class="form-control"
+                   value="<?= htmlspecialchars($__coords ?? ($institute['map_url'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                   placeholder="6.845872, 79.945118">
+            <div class="form-hint text-xs">
+                <?= te('The surest way: open Google Maps, right-click the exact spot (long-press on a phone), and click the two numbers that appear to copy them. Paste them here.') ?>
+                <?= te('A Google Maps link works too. Left blank, the map just searches for the branch name and town, which often pins the wrong building.') ?>
+            </div>
+            <div style="margin-top:.6rem;">
+                <button type="button" class="btn btn--ghost btn--sm" id="mapPreviewBtn"><?= te('Show this spot on the map') ?></button>
+                <iframe id="mapPreview"
+                        src="<?= htmlspecialchars(\App\Services\MapLocation::embedUrl($institute), ENT_QUOTES, 'UTF-8') ?>"
+                        title="<?= te('Map preview') ?>"
+                        width="100%" height="220"
+                        style="border:0; border-radius:10px; margin-top:.6rem; display:block;"
+                        loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <div class="form-hint text-xs"><?= te('This is exactly what the contact page will show.') ?></div>
+            </div>
         </div>
 
         <!-- Branch photo (public site) -->
@@ -153,3 +169,45 @@ $coordinators = $coordinators ?? [];
         </div>
     </form>
 </div>
+
+<script>
+/* The office should see the pin before it is live, not after the client
+   phones about it. Whatever is in the box -- two numbers or a Maps link
+   -- the preview shows the same address the contact page will embed. */
+(function () {
+    var box = document.getElementById('map_url');
+    var frame = document.getElementById('mapPreview');
+    var btn = document.getElementById('mapPreviewBtn');
+    if (!box || !frame || !btn) { return; }
+
+    function embedFor(value) {
+        value = (value || '').trim();
+        if (value === '') { return ''; }
+
+        var pair = value.match(/^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);
+        if (!pair) { pair = value.match(/@(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/); }
+        if (!pair) { pair = value.match(/!3d(-?\d{1,2}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/); }
+        if (pair) {
+            return 'https://www.google.com/maps?q=' + encodeURIComponent(pair[1] + ',' + pair[2]) + '&output=embed';
+        }
+        if (/^https:\/\/(www\.)?google\.[a-z.]{2,6}\//i.test(value) || /^https:\/\/maps\.google\.com\//i.test(value)) {
+            return value + (value.indexOf('?') === -1 ? '?' : '&') + 'output=embed';
+        }
+        // A short link cannot be put in a frame; the server resolves it on save.
+        return '';
+    }
+
+    btn.addEventListener('click', function () {
+        var url = embedFor(box.value);
+        if (url === '') {
+            btn.textContent = <?= json_encode(t('Paste coordinates or a full Google Maps link first'), JSON_UNESCAPED_UNICODE) ?>;
+            window.setTimeout(function () {
+                btn.textContent = <?= json_encode(t('Show this spot on the map'), JSON_UNESCAPED_UNICODE) ?>;
+            }, 2500);
+            return;
+        }
+        frame.src = url;
+        frame.style.display = 'block';
+    });
+})();
+</script>

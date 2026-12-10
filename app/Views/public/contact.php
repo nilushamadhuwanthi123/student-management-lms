@@ -28,7 +28,14 @@ require __DIR__ . '/_site.php';
                     <h3><?= te($b['name']) ?></h3>
                     <?php if (!empty($b['location'])): ?>
                         <div class="ts-muted"><?= te($b['location']) ?></div>
-                        <a class="ts-muted" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=<?= rawurlencode($b['name'] . ' ' . $b['location']) ?>"><?= te('Open in Maps') ?></a>
+                        <?php
+                        // When the office pinned the branch by coordinates,
+                        // "Open in Maps" opens that spot rather than searching
+                        // the town again and landing somewhere else.
+                        $__pin = \App\Services\MapLocation::coordsOf($b['map_url'] ?? null);
+                        $__q   = $__pin ?? ($b['name'] . ' ' . $b['location']);
+                        ?>
+                        <a class="ts-muted" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=<?= rawurlencode($__q) ?>"><?= te('Open in Maps') ?></a>
                         <iframe
                             src="<?= $e(PublicSite::mapEmbedUrl($b)) ?>"
                             title="<?= $e(t('Map of {branch}', ['branch' => $b['name']])) ?>"
