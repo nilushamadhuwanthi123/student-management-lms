@@ -20,6 +20,8 @@ Band 'the QR code we draw ourselves'
 & $php tests\qr_code.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'ID cards + the scan at the door'
 & $php tests\id_cards_and_scan.php 2>&1 | Select-String 'FAILED|checks,'
+Band 'every button that changes something'
+& $php tests\every_write_path.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'sinhala'
 & $php tests\lang_coverage.php --all 2>&1 | Select-Object -Last 3
 Band 'CMS saves'
