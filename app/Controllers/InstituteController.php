@@ -151,7 +151,14 @@ class InstituteController extends BaseController
             }
 
             $this->logAudit('create_institute', 'institute', $id, ['name' => $name]);
-            $this->flash('success', "Institute '{$name}' registered successfully.");
+            if (($map['note'] ?? null) !== null) {
+                // The branch is saved; the map is the only part that was
+                // not, and saying nothing here is how a pasted link
+                // disappears without anyone knowing.
+                $this->flash('warning', t('Branch saved.') . ' ' . t($map['note']));
+            } else {
+                $this->flash('success', "Institute '{$name}' registered successfully.");
+            }
             $this->redirect('/institutes');
         } catch (\Throwable $e) {
             error_log('Institute create error: ' . $e->getMessage());
@@ -275,7 +282,11 @@ class InstituteController extends BaseController
             }
 
             $this->logAudit('update_institute', 'institute', (int) $id, ['name' => $name]);
-            $this->flash('success', "Institute '{$name}' updated successfully.");
+            if (($map['note'] ?? null) !== null) {
+                $this->flash('warning', t('Branch updated.') . ' ' . t($map['note']));
+            } else {
+                $this->flash('success', "Institute '{$name}' updated successfully.");
+            }
             $this->redirect('/institutes');
         } catch (\Throwable $e) {
             error_log('Institute update error: ' . $e->getMessage());

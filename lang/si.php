@@ -3143,4 +3143,6 @@ return [
     'The guardian\'s email was not changed: that is not an email address.' => 'භාරකරුගේ ඊමේල් ලිපිනය වෙනස් කළේ නැත: එය ඊමේල් ලිපිනයක් නොවේ.',
     'No guardian login was made: that needs both a name and a Sri Lankan phone number.' => 'භාරකරු සඳහා පිවිසුමක් සාදා නැත: ඒ සඳහා නමත් ශ්‍රී ලාංකික දුරකථන අංකයත් දෙකම අවශ්‍යයි.',
     'Student updated.' => 'සිසුවාගේ තොරතුරු යාවත්කාලීන කරන ලදී.',
+    'Branch saved.' => 'ශාඛාව සුරැකිණි.',
+    'Branch updated.' => 'ශාඛාව යාවත්කාලීන කරන ලදී.',
 ];
