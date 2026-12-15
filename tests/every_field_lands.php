@@ -51,6 +51,14 @@ $ua       = 'LMS-field-lands/1.0';
 $verbose  = in_array('--verbose', array_slice($argv, 1), true);
 
 $db = Database::connect();
+
+// This test types into real records and creates real ones. It is for a
+// development copy, and says so rather than finding out the hard way.
+if ((string) env('APP_ENV', 'development') === 'production') {
+    fwrite(STDERR, "Refusing to run against a production database.\n");
+    exit(2);
+}
+
 [$sid, $who] = cmsSignIn($db, 'lands');
 
 /** History, not storage. */
@@ -156,6 +164,38 @@ function shapedValue(array $f): ?array
     return null;
 }
 
+/**
+ * What a row of this table is called in the audit log and in the bell
+ * notifications. Spellings differ, so every plausible one is tried.
+ */
+function entityNamesFor(string $table): array
+{
+    $special = [
+        'classes'         => ['class'],
+        'class_materials' => ['material', 'class_material'],
+        'recordings'      => ['recording', 'class_recording'],
+        'institutes'      => ['institute', 'branch'],
+        'past_papers'     => ['past_paper', 'paper'],
+    ];
+    $names = $special[$table] ?? [rtrim($table, 's')];
+    $names[] = $table;
+
+    return array_values(array_unique($names));
+}
+
+/**
+ * Is this message only "it worked", or does it go on to say something?
+ *
+ * "Branch saved. That is not a Google Maps link, so the map was left as
+ * it was." contains the word saved, but it is a complaint: the sentence
+ * does not stop there. Only a message that ENDS on the good word is a
+ * plain success.
+ */
+function looksLikeSuccess(string $message): bool
+{
+    return (bool) preg_match('/(successfully|saved|updated|added|created|registered|removed|deleted)\s*[.!]?\s*$/i', $message);
+}
+
 /** What the page says after a save: the flash message, if there is one. */
 function flashOn(string $body): string
 {
@@ -173,7 +213,7 @@ function flashOn(string $body): string
     // the last put-back, then the complaint about this one. The complaint
     // is the answer; taking the first message would hide it.
     foreach ($messages as $text) {
-        if (!preg_match('/successfully|saved|updated\.?$|added\.?$|created\.?$/i', $text)) {
+        if (!looksLikeSuccess($text)) {
             return $text;
         }
     }
@@ -231,6 +271,11 @@ printf(
 );
 
 $landed = [];
+/* Every marker this run types anywhere, so the log lines and the bell
+ * notifications it sets off can be taken back at the end. Changing a
+ * class's hall tells every student in it; putting the hall back does
+ * not take that message off their screens. */
+$allMarkers = [];
 $refused = [];
 $nowhere = [];
 $skipped = [];
@@ -294,6 +339,7 @@ foreach ($pages as $kind => $path) {
                 continue;
             }
             [$typed, $marker] = $shape;
+            $allMarkers[] = $marker;
 
             // Build the payload from what the form already holds and
             // change this one box by hand. The shared helper only changes
@@ -326,7 +372,7 @@ foreach ($pages as $kind => $path) {
             } else {
                 // Did the save say why, or did it just swallow it?
                 $said = flashOn(cmsReq($base . $path, $sid, $ua)['body']);
-                if ($said !== '' && !preg_match('/successfully|updated\.?$|saved/i', $said)) {
+                if ($said !== '' && !looksLikeSuccess($said)) {
                     $refused[] = [$kind, $name, $said];
                     printf("  refused   %-26s %-26s %s\n", $kind, $name, mb_substr($said, 0, 60));
                 } else {
@@ -400,8 +446,382 @@ if ($nowhere !== []) {
 }
 
 $bad = count($nowhere);
+
+/* ================================================================== *
+ * The same question on the way in: a record being made for the first
+ * time.
+ *
+ * The WhatsApp number asked for at registration was never stored, and
+ * no test noticed, because the Edit pages are the ones that get walked.
+ * A create form is harder to test safely -- it leaves a record behind --
+ * so this one fills a form once, asks where each box went, and then
+ * removes what it made, children first.
+ * ================================================================== */
+
+echo "\nAnd on the way in: making a record for the first time\n";
+
+/** Child rows that must go before their parent can. */
+const CHILDREN_OF = [
+    'students'   => [['parents', 'student_id'], ['enrollments', 'student_id'], ['student_goals', 'student_id'], ['attendance', 'student_id'], ['payments', 'student_id']],
+    'classes'    => [['enrollments', 'class_id'], ['attendance', 'class_id'], ['payments', 'class_id']],
+    'institutes' => [],
+    'users'      => [['user_institutes', 'user_id'], ['user_classes', 'user_id']],
+    'seminars'   => [['seminar_registrations', 'seminar_id']],
+    'notices'    => [],
+];
+
+/* Before a single record is made: the highest id in every table. Anything
+ * above these at the end is a row this run left behind, whether or not a
+ * marker of ours is still in it. */
+$highestBefore = [];
+foreach (array_keys($columns) as $table0) {
+    try {
+        $highestBefore[$table0] = (int) $db->query("SELECT COALESCE(MAX(id), 0) FROM `$table0`")->fetchColumn();
+    } catch (Throwable $e) {
+        // No id column: nothing to compare.
+    }
+}
+
+$createPages = [];
+$routesText = (string) file_get_contents($root . '/routes/web.php');
+if (preg_match_all("#router->get\('(/[a-z-]+/create)'#", $routesText, $m)) {
+    foreach ($m[1] as $path) {
+        $createPages[$path] = $path;
+    }
+}
+// The ones that live inside a class need a real class to live in.
+$aClass = (int) ($db->query("SELECT id FROM classes WHERE status = 'active' ORDER BY id LIMIT 1")->fetchColumn() ?: 0);
+if ($aClass > 0 && preg_match_all("#router->get\('(/classes/\{[a-zA-Z]+\}/([a-z-]+)/create)'#", $routesText, $mm, PREG_SET_ORDER)) {
+    foreach ($mm as $hit) {
+        $createPages['/classes/' . $hit[2] . '/create'] = str_replace(['{classId}', '{id}'], (string) $aClass, $hit[1]);
+    }
+}
+ksort($createPages);
+
+$madeLanded = [];
+$madeNowhere = [];
+$madeRefused = [];
+$couldNotCreate = [];
+$leftBehind = [];
+
+foreach ($createPages as $kind => $path) {
+    $page = cmsReq($base . $path, $sid, $ua);
+    if ($page['status'] !== 200) {
+        $couldNotCreate[] = [$kind, 'the page did not open (HTTP ' . $page['status'] . ')'];
+        continue;
+    }
+    $doc = cmsDom($page['body']);
+    if ($doc === null) {
+        $couldNotCreate[] = [$kind, 'the page could not be read'];
+        continue;
+    }
+
+    $form = null;
+    $action = $path;
+    foreach ($doc->getElementsByTagName('form') as $f) {
+        /** @var DOMElement $f */
+        if (strtolower($f->getAttribute('method')) !== 'post') {
+            continue;
+        }
+        $a = (string) parse_url($f->getAttribute('action'), PHP_URL_PATH);
+        if ($basePath !== '' && str_starts_with($a, $basePath)) {
+            $a = substr($a, strlen($basePath));
+        }
+        if ($a === '' ) {
+            $a = $path;
+        }
+        // The form that creates: it posts to this page or to the list it
+        // belongs to, and it has more than a search box in it.
+        if (count(cmsFieldsOf($f)) >= 3) {
+            $form = $f;
+            $action = $a;
+            break;
+        }
+    }
+    if ($form === null) {
+        $couldNotCreate[] = [$kind, 'no form on the page makes a record'];
+        continue;
+    }
+
+    // Fill it the way a person would: every box that takes free text
+    // gets its own value, so each one can be looked for separately.
+    $fields = cmsFieldsOf($form);
+    $post = cmsPayload($fields, null);
+    $markers = [];
+    foreach ($fields as $f) {
+        $name = (string) $f['name'];
+        if (str_contains(strtolower($name), 'csrf') || $name === '_method' || !array_key_exists($name, $post)) {
+            continue;
+        }
+        if ($f['kind'] === 'select') {
+            // A required picker with nothing chosen stops the save, so
+            // take the first real option.
+            if (trim((string) $post[$name]) === '') {
+                foreach (($f['options'] ?? []) as $opt) {
+                    if (trim((string) $opt) !== '') {
+                        $post[$name] = $opt;
+                        break;
+                    }
+                }
+            }
+            continue;
+        }
+        $shape = shapedValue($f);
+        if ($shape === null) {
+            // Dates and numbers: give the save something it will accept.
+            if ($f['kind'] === 'date' && trim((string) $post[$name]) === '') {
+                $post[$name] = date('Y-m-d');
+            }
+            if ($f['kind'] === 'number' && trim((string) $post[$name]) === '') {
+                $post[$name] = '1';
+            }
+            continue;
+        }
+        [$typed, $needle] = $shape;
+        $post[$name] = $typed;
+        $markers[$name] = $needle;
+        $allMarkers[] = $needle;
+    }
+
+    if ($markers === []) {
+        $couldNotCreate[] = [$kind, 'nothing on the form takes free text'];
+        continue;
+    }
+
+    $sent = cmsReq($base . $action, $sid, $ua, $post);
+
+    // What did the save say? One message covers the whole form here,
+    // so a box that stored nothing while the page complained is a
+    // refusal with a reason, not a box that swallows what is typed.
+    $said = flashOn($sent['body']);
+    if ($said === '') {
+        $said = flashOn(cmsReq($base . $path, $sid, $ua)['body']);
+    }
+    $complaint = ($said !== '' && !looksLikeSuccess($said)) ? $said : '';
+
+    // Where did each box go?
+    $foundAny = null;
+    $landedHere = [];
+    $nowhereHere = [];
+    $refusedHere = [];
+    foreach ($markers as $name => $needle) {
+        $at = whereDidItLand($db, $columns, $needle);
+        if ($at !== null && in_array(explode('.', $at)[0], HISTORY_TABLES, true)) {
+            $at = null;
+        }
+        if ($at !== null) {
+            $landedHere[] = [$kind, $name, $at];
+            $foundAny = $foundAny ?? $at;
+        } elseif ($complaint !== '') {
+            $refusedHere[] = [$kind, $name, $complaint];
+        } else {
+            $nowhereHere[] = [$kind, $name];
+        }
+    }
+
+    if ($foundAny === null) {
+        // Nothing was created, so nothing can be said about the boxes on
+        // this form -- and there is nothing to take away either.
+        $couldNotCreate[] = [$kind, $said !== '' ? $said : 'nothing was created (HTTP ' . (int) $sent['status'] . ')'];
+        continue;
+    }
+
+    $madeLanded = array_merge($madeLanded, $landedHere);
+    $madeNowhere = array_merge($madeNowhere, $nowhereHere);
+    $madeRefused = array_merge($madeRefused, $refusedHere);
+
+    if ($verbose) {
+        foreach ($landedHere as [, $n, $at]) {
+            printf("  lands     %-26s %-26s -> %s\n", $kind, $n, $at);
+        }
+    }
+    foreach ($refusedHere as [, $n, $why]) {
+        printf("  refused   %-26s %-26s %s\n", $kind, $n, mb_substr($why, 0, 60));
+    }
+    foreach ($nowhereHere as [, $n]) {
+        printf("  NOWHERE   %-26s %s\n", $kind, $n);
+    }
+
+    /* ---- put the database back ------------------------------------ *
+     * Every marker is a string only this run has ever written, so any
+     * row holding one was made by this run. Known children go by their
+     * parent's id first; then the whole sweep is repeated until a pass
+     * finds nothing, which lets a parent go once its children have.
+     * --------------------------------------------------------------- */
+    for ($pass = 1; $pass <= 4; $pass++) {
+        $stillAny = false;
+        foreach ($markers as $needle2) {
+            foreach ($columns as $table2 => $cols2) {
+                if (in_array($table2, HISTORY_TABLES, true) || $cols2 === []) {
+                    continue;
+                }
+                $where = [];
+                $args = [];
+                foreach (array_values($cols2) as $i => $c) {
+                    $where[] = '`' . $c . '` LIKE :m' . $i;
+                    $args[':m' . $i] = '%' . $needle2 . '%';
+                }
+                try {
+                    $stmt = $db->prepare("SELECT `id` FROM `$table2` WHERE " . implode(' OR ', $where));
+                    $stmt->execute($args);
+                    $ids = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+                } catch (Throwable $e) {
+                    continue; // No id column, or a view: nothing to remove here.
+                }
+                foreach ($ids as $rowId) {
+                    $stillAny = true;
+                    foreach (CHILDREN_OF[$table2] ?? [] as [$childTable, $childCol]) {
+                        try {
+                            $db->prepare("DELETE FROM `$childTable` WHERE `$childCol` = :i")->execute([':i' => $rowId]);
+                        } catch (Throwable $e) {
+                            // A table this database does not have is not a problem.
+                        }
+                    }
+                    // The log lines and the bell notifications this
+                    // record set off. Left alone they would show the
+                    // office a seminar or notice that no longer exists.
+                    foreach (entityNamesFor($table2) as $entityName) {
+                        try {
+                            $db->prepare("DELETE FROM `audit_log` WHERE entity_id = :i AND entity_type = :t")
+                               ->execute([':i' => $rowId, ':t' => $entityName]);
+                        } catch (Throwable $e) {
+                        }
+                        try {
+                            $db->prepare("DELETE FROM `notifications` WHERE related_entity_id = :i AND related_entity_type = :t")
+                               ->execute([':i' => $rowId, ':t' => $entityName]);
+                        } catch (Throwable $e) {
+                        }
+                    }
+                    try {
+                        $db->prepare("DELETE FROM `$table2` WHERE `id` = :i")->execute([':i' => $rowId]);
+                    } catch (Throwable $e) {
+                        // Something still points at it; a later pass tries again.
+                    }
+                }
+            }
+        }
+        if (!$stillAny) {
+            break;
+        }
+    }
+
+    // A notification or log line that quotes the record by name is still
+    // this run's litter, even though those tables do not count as storage.
+    foreach ($markers as $needle2) {
+        foreach (['notifications' => ['title', 'body'], 'audit_log' => ['description', 'details']] as $logTable => $logCols) {
+            foreach ($logCols as $logCol) {
+                try {
+                    $db->prepare("DELETE FROM `$logTable` WHERE `$logCol` LIKE :m")
+                       ->execute([':m' => '%' . $needle2 . '%']);
+                } catch (Throwable $e) {
+                    // That table does not have that column here.
+                }
+            }
+        }
+    }
+
+    foreach ($markers as $needle2) {
+        $still = whereDidItLand($db, $columns, $needle2, true);
+        if ($still !== null) {
+            $leftBehind[] = [$kind, $still, $needle2];
+        }
+    }
+}
+
+/* Anything new still sitting in a table that the sweep did not account
+ * for. History tables are meant to grow, so they do not count. */
+$newRows = [];
+foreach ($highestBefore as $table0 => $was) {
+    if (in_array($table0, HISTORY_TABLES, true)) {
+        continue;
+    }
+    try {
+        $now = (int) $db->query("SELECT COUNT(*) FROM `$table0` WHERE id > " . $was)->fetchColumn();
+    } catch (Throwable $e) {
+        continue;
+    }
+    if ($now > 0) {
+        $newRows[$table0] = $now;
+    }
+}
+
+$madeTried = count($madeLanded) + count($madeRefused) + count($madeNowhere);
+printf(
+    "\n%d box%s on the create forms.\n  %d reach the database.\n  %d refused, with a reason.\n  %d go nowhere.\n  %d form%s could not be used.\n",
+    $madeTried,
+    $madeTried === 1 ? '' : 'es',
+    count($madeLanded),
+    count($madeRefused),
+    count($madeNowhere),
+    count($couldNotCreate),
+    count($couldNotCreate) === 1 ? '' : 's'
+);
+
+if ($madeRefused !== []) {
+    echo "\nRefused on the way in, and said why:\n";
+    foreach ($madeRefused as [$kind, $name, $why]) {
+        printf("  %-26s %-26s %s\n", $kind, $name, mb_substr($why, 0, 70));
+    }
+}
+
+if ($couldNotCreate !== []) {
+    echo "\nForms this test could not make a record with (a file to attach, a\nrequired picker it cannot guess, or the save refusing it):\n";
+    foreach ($couldNotCreate as [$kind, $why]) {
+        printf("  %-26s %s\n", $kind, mb_substr($why, 0, 70));
+    }
+    echo "  (a form that insists on a file is filled with a real file by\n   tests/every_write_path.php instead, which this test cannot do.)\n";
+}
+
+if ($madeNowhere !== []) {
+    echo "\nBOXES ON A CREATE FORM THAT GO NOWHERE:\n";
+    foreach ($madeNowhere as [$kind, $name]) {
+        printf("  %-26s %s\n", $kind, $name);
+    }
+}
+
+if ($newRows !== []) {
+    echo "\nNEW ROWS LEFT IN THE DATABASE by this run -- please look at these:\n";
+    foreach ($newRows as $table0 => $n) {
+        printf("  %-26s %d row%s above id %d\n", $table0, $n, $n === 1 ? '' : 's', $highestBefore[$table0]);
+    }
+}
+
+if ($leftBehind !== []) {
+    echo "\nCOULD NOT BE REMOVED -- please look at these rows:\n";
+    foreach ($leftBehind as [$kind, $where, $needle]) {
+        printf("  %-26s %-30s %s\n", $kind, $where, $needle);
+    }
+}
+
+$bad += count($madeNowhere) + count($leftBehind) + count($newRows);
+
+
 if ($bad === 0) {
-    echo "\nEvery box either reaches the database or says why it will not. OK\n";
+    echo "\nEvery box, on the way in and on the way back, either reaches the\ndatabase or says why it will not. OK\n";
+}
+
+/* ---- the messages this run set off ------------------------------- *
+ * The records are back as they were, but a saved change also writes a
+ * log line and tells people in the bell. Those quote the marker, so
+ * they can be found exactly and taken back -- otherwise the office is
+ * left reading "the hall is now ZZEDIT104529".
+ * ------------------------------------------------------------------ */
+$noise = 0;
+foreach (array_unique($allMarkers) as $marker) {
+    foreach (['notifications' => ['title', 'body'], 'audit_log' => ['description', 'details']] as $logTable => $logCols) {
+        foreach ($logCols as $logCol) {
+            try {
+                $stmt = $db->prepare("DELETE FROM `$logTable` WHERE `$logCol` LIKE :m");
+                $stmt->execute([':m' => '%' . $marker . '%']);
+                $noise += $stmt->rowCount();
+            } catch (Throwable $e) {
+                // That table does not have that column here.
+            }
+        }
+    }
+}
+if ($noise > 0) {
+    printf("\n%d message%s this run set off %s taken back, so nobody is left\nreading a notice about a change that no longer exists.\n", $noise, $noise === 1 ? '' : 's', $noise === 1 ? 'was' : 'were');
 }
 
 cmsSignOut($sid);
