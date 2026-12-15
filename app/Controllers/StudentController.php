@@ -232,8 +232,11 @@ class StudentController extends BaseController
         }
 
         $dob     = trim($_POST['dob'] ?? $_POST['date_of_birth'] ?? '');
-        $gender  = trim($_POST['gender'] ?? 'male');
         $phone   = trim($_POST['phone'] ?? $_POST['phone1'] ?? '');
+        // The registration form asks for a WhatsApp number and this never
+        // stored it: the office typed it in, and the child's record came
+        // out without one.
+        $whatsapp = trim((string) ($_POST['whatsapp'] ?? ''));
         $email   = trim($_POST['email'] ?? '');
         $address = trim($_POST['address'] ?? '');
 
@@ -273,6 +276,7 @@ class StudentController extends BaseController
             'full_name'          => $fullName,
             'email'              => $email !== '' ? $email : null,
             'phone1'             => $phone !== '' ? $phone : null,
+            'whatsapp'           => $whatsapp !== '' ? $whatsapp : null,
             'date_of_birth'      => $dob !== '' ? $dob : date('Y-m-d'),
             'address'            => $address !== '' ? $address : null,
             'status'             => 'active',
@@ -597,6 +601,17 @@ class StudentController extends BaseController
                 $stmt = $this->db->prepare("SELECT * FROM enrollments WHERE student_id = :sid");
                 $stmt->execute([':sid' => (int) $id]);
                 $enrollments = $stmt->fetchAll();
+
+                // The guardian's details live in `parents`, not on the
+                // student row. Without this the Guardian boxes came up
+                // empty however many times they had been filled in, and
+                // anything typed into them was thrown away on save.
+                $g = $this->db->prepare(
+                    "SELECT parent_name, phone1, email FROM parents
+                      WHERE student_id = :sid ORDER BY (status = 'active') DESC, id ASC LIMIT 1"
+                );
+                $g->execute([':sid' => (int) $id]);
+                $guardian = $g->fetch() ?: [];
             } catch (\Throwable $e) {
                 error_log('Failed to load edit form data: ' . $e->getMessage());
             }
@@ -608,6 +623,7 @@ class StudentController extends BaseController
             'institutes'  => $institutes,
             'classes'     => $classes,
             'enrollments' => $enrollments,
+            'guardian'    => $guardian ?? [],
         ]);
     }
 
@@ -656,42 +672,177 @@ class StudentController extends BaseController
             'updated_at'    => date('Y-m-d H:i:s'),
         ];
 
-        // Optional fields
-        $phone2 = trim($_POST['phone2'] ?? '');
-        if ($phone2 !== '') {
-            $data['phone2'] = $phone2;
-        }
-        $whatsapp = trim($_POST['whatsapp'] ?? '');
-        if ($whatsapp !== '') {
-            $data['whatsapp'] = $whatsapp;
-        }
-        $homeNumber = trim($_POST['home_number'] ?? '');
-        if ($homeNumber !== '') {
-            $data['home_number'] = $homeNumber;
-        }
-        $province = trim($_POST['province'] ?? '');
-        if ($province !== '') {
-            $data['province'] = $province;
-        }
-        $district = trim($_POST['district'] ?? '');
-        if ($district !== '') {
-            $data['district'] = $district;
-        }
-        $notes = trim($_POST['notes'] ?? '');
-        if ($notes !== '') {
-            $data['notes'] = $notes;
+        // Optional fields. A box the form actually carries is saved as
+        // it stands -- emptied included. The old rule ("only if it is not
+        // empty") meant a wrong phone number or a stale note could be
+        // changed but never removed: it reappeared on the next page load
+        // and looked like the save had failed.
+        foreach (['phone2', 'whatsapp', 'home_number', 'province', 'district', 'notes'] as $optional) {
+            if (array_key_exists($optional, $_POST)) {
+                $value = trim((string) $_POST[$optional]);
+                $data[$optional] = $value !== '' ? $value : null;
+            }
         }
 
+        // The guardian, the classes and the scholarship on each class are
+        // all on this form, and until now update() read none of them: the
+        // office changed a parent's phone number or moved a child between
+        // classes, got "Student updated successfully", and nothing had
+        // changed. Everything the form carries is saved here.
+        $guardianName  = trim((string) ($_POST['guardian_name'] ?? ''));
+        $guardianPhone = preg_replace('/[\s-]/', '', trim((string) ($_POST['guardian_phone'] ?? ''))) ?? '';
+        $guardianEmail = trim((string) ($_POST['guardian_email'] ?? ''));
+        $guardianGiven = $guardianName !== '' || $guardianPhone !== '' || $guardianEmail !== '';
+
+        // A half-filled guardian section must not block the rest of the
+        // form. Somebody correcting an address should not be stopped
+        // because the guardian's phone number is missing: the student's
+        // own details save, and the guardian part says what it could not
+        // do.
+        $guardianNote = null;
+        if ($guardianPhone !== '' && preg_match('/^(\+94|0)\d{9}$/', $guardianPhone) !== 1) {
+            $guardianNote = t('The guardian\'s phone number was not changed: it has to be a Sri Lankan number, for example 0771234567.');
+            $guardianPhone = '';
+        }
+        if ($guardianEmail !== '' && !filter_var($guardianEmail, FILTER_VALIDATE_EMAIL)) {
+            $guardianNote = t('The guardian\'s email was not changed: that is not an email address.');
+            $guardianEmail = '';
+        }
+
+        // Classes the form offered, so only those can be taken away. A
+        // page that listed one branch's classes must not quietly end the
+        // child's enrolment in another branch's class it never showed.
+        $shown = array_values(array_filter(array_map('intval', explode(',', (string) ($_POST['shown_class_ids'] ?? ''))), static fn (int $c): bool => $c > 0));
+        $classIds = array_values(array_filter(array_map('intval', (array) ($_POST['class_ids'] ?? [])), static fn (int $c): bool => $c > 0));
+        foreach ($classIds as $cid) {
+            if (!BranchScope::current()->allowsClass($cid)) {
+                http_response_code(403);
+                $this->flash('error', t('One of the chosen classes is not in your branch.'));
+                $this->redirect(BASE_URL . "/students/{$id}/edit");
+            }
+        }
+        $scholarships = (array) ($_POST['scholarship_type'] ?? []);
+
+        $issued = [];
         try {
+            $this->db->beginTransaction();
+
             $this->studentModel->update((int) $id, $data);
 
+            // ---- the guardian --------------------------------------
+            if ($guardianGiven) {
+                $existing = $this->db->prepare(
+                    "SELECT id FROM parents WHERE student_id = :sid ORDER BY (status = 'active') DESC, id ASC LIMIT 1"
+                );
+                $existing->execute([':sid' => (int) $id]);
+                $parentId = (int) ($existing->fetchColumn() ?: 0);
+
+                if ($parentId > 0) {
+                    // The phone number is this guardian's login, so an
+                    // empty box leaves it as it is rather than locking
+                    // them out. Everything else on the form is taken as
+                    // typed.
+                    $sets = ['email = :em'];
+                    $args = [':em' => $guardianEmail !== '' ? $guardianEmail : null, ':pid' => $parentId];
+                    if ($guardianName !== '') {
+                        $sets[] = 'parent_name = :n';
+                        $args[':n'] = $guardianName;
+                    }
+                    if ($guardianPhone !== '') {
+                        $sets[] = 'phone1 = :p';
+                        $args[':p'] = $guardianPhone;
+                    }
+                    $this->db->prepare(
+                        'UPDATE parents SET ' . implode(', ', $sets) . ', updated_at = NOW() WHERE id = :pid'
+                    )->execute($args);
+                } elseif ($guardianName !== '' && $guardianPhone !== '') {
+                    // No guardian login yet: make one, the same way the
+                    // registration form does, and show the password once.
+                    $parentPassword = \App\Services\AccountService::temporaryPassword();
+                    $this->db->prepare(
+                        "INSERT INTO parents (student_id, parent_name, phone1, email, password_hash, must_change_password, status, created_at, updated_at)
+                         VALUES (:s, :n, :p, :em, :h, 1, 'active', NOW(), NOW())"
+                    )->execute([
+                        ':s'  => (int) $id,
+                        ':n'  => $guardianName,
+                        ':p'  => $guardianPhone,
+                        ':em' => $guardianEmail !== '' ? $guardianEmail : null,
+                        ':h'  => password_hash($parentPassword, PASSWORD_DEFAULT),
+                    ]);
+                    $issued[] = [
+                        'kind' => 'password', 'name' => $guardianName . ' (' . t('parent') . ')',
+                        'login_id' => $guardianPhone, 'secret' => $parentPassword, 'expires_at' => null,
+                        'phone' => $guardianPhone, 'email' => $guardianEmail !== '' ? $guardianEmail : null,
+                    ];
+                } elseif ($guardianNote === null) {
+                    $guardianNote = t('No guardian login was made: that needs both a name and a Sri Lankan phone number.');
+                }
+            }
+
+            // ---- the classes, and the scholarship on each ----------
+            $rows = $this->db->prepare("SELECT class_id, enrollment_status FROM enrollments WHERE student_id = :sid");
+            $rows->execute([':sid' => (int) $id]);
+            $current = [];
+            foreach ($rows->fetchAll() as $row) {
+                $current[(int) $row['class_id']] = (string) $row['enrollment_status'];
+            }
+
+            $upsert = $this->db->prepare(
+                "INSERT INTO enrollments (student_id, class_id, scholarship_type, enrollment_status, enrolled_at, updated_at)
+                 VALUES (:sid, :cid, :stype, 'active', NOW(), NOW())
+                 ON DUPLICATE KEY UPDATE scholarship_type = :stype2, enrollment_status = 'active', updated_at = NOW()"
+            );
+            foreach ($classIds as $cid) {
+                $stype = (string) ($scholarships[$cid] ?? $scholarships[(string) $cid] ?? 'full_payment');
+                if (!in_array($stype, ['full_payment', 'half_payment', 'free_card'], true)) {
+                    $stype = 'full_payment';
+                }
+                $upsert->execute([':sid' => (int) $id, ':cid' => $cid, ':stype' => $stype, ':stype2' => $stype]);
+            }
+
+            // A class the form showed and nobody ticked is a class the
+            // child has left. The enrolment is ended, never deleted: the
+            // attendance and the fees of the months already paid belong
+            // to it.
+            $ended = 0;
+            foreach ($shown as $cid) {
+                if (!in_array($cid, $classIds, true)
+                    && ($current[$cid] ?? '') === 'active'
+                    && BranchScope::current()->allowsClass($cid)) {
+                    $this->db->prepare(
+                        "UPDATE enrollments SET enrollment_status = 'inactive', updated_at = NOW()
+                          WHERE student_id = :sid AND class_id = :cid"
+                    )->execute([':sid' => (int) $id, ':cid' => $cid]);
+                    $ended++;
+                }
+            }
+
+            $this->db->commit();
+
             $this->logAudit('update_student', 'student', (int) $id, [
-                'name' => $fullName,
+                'name'          => $fullName,
+                'classes'       => $classIds,
+                'ended_classes' => $ended,
+                'guardian'      => $guardianGiven,
             ]);
 
-            $this->flash('success', 'Student updated successfully.');
+            if ($issued !== []) {
+                session_set('issued_credentials', $issued);
+                session_set('issued_back', '/students/' . (int) $id);
+                $this->flash('success', t('Saved. A parent login was created -- the password is shown once, below.'));
+                $this->redirect('/accounts/issued');
+            }
+
+            if ($guardianNote !== null) {
+                $this->flash('warning', t('Student updated.') . ' ' . $guardianNote);
+            } else {
+                $this->flash('success', 'Student updated successfully.');
+            }
             $this->redirect('/students/' . $id);
         } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             error_log('Student update failed: ' . $e->getMessage());
             $this->flash('error', 'Failed to update student: ' . $e->getMessage());
             $this->redirect(BASE_URL . "/students/{$id}/edit");
@@ -728,11 +879,28 @@ class StudentController extends BaseController
         $currentUser = $this->getCurrentUser();
         $currentRole = $currentUser['role'] ?? 'staff';
 
+        // A request already waiting is not a reason to raise a second
+        // one. Pressing the button twice used to stack up approvals.
+        try {
+            $pending = $this->db->prepare(
+                "SELECT id FROM workflows
+                  WHERE type = 'deactivation' AND entity_type = 'student'
+                    AND entity_id = :sid AND status = 'pending' LIMIT 1"
+            );
+            $pending->execute([':sid' => (int) $id]);
+            if ($pending->fetchColumn() !== false) {
+                $this->flash('warning', t('This student already has a deactivation request waiting for approval. Open Approvals to see it.'));
+                $this->redirect('/students/' . $id);
+            }
+        } catch (\Throwable $e) {
+            error_log('Deactivation pending check failed: ' . $e->getMessage());
+        }
+
         try {
             $steps = $this->buildDeactivationSteps($currentRole, (int) $currentUser['id']);
 
             if (empty($steps)) {
-                // Super admin can deactivate directly
+                // Nobody above this person has to agree: do it now.
                 $this->studentModel->deactivate((int) $id);
                 $this->logAudit('deactivate_student', 'student', (int) $id, [
                     'reason' => $reason,
@@ -741,7 +909,7 @@ class StudentController extends BaseController
                 $this->flash('success', 'Student deactivated successfully.');
             } else {
                 $wfModel = new \Workflow();
-                $wfModel->createWorkflow(
+                $workflowId = $wfModel->createWorkflow(
                     'deactivation',
                     (int) $id,
                     (int) $currentUser['id'],
@@ -752,7 +920,27 @@ class StudentController extends BaseController
                 $this->logAudit('initiate_deactivation', 'student', (int) $id, [
                     'reason' => $reason,
                 ]);
-                $this->flash('success', 'Deactivation request submitted for approval.');
+
+                // Until now this request went nowhere anyone could see:
+                // the student stayed active, the approver was never told,
+                // and the person who pressed the button was left thinking
+                // the system had ignored them. Now the approver gets it in
+                // their bell, and the message says whose agreement it is
+                // waiting on.
+                $approverRole = (string) ($steps[0]['approver_role'] ?? '');
+                $this->tellTheApprover(
+                    (int) ($steps[0]['approver_id'] ?? 0),
+                    (int) $workflowId,
+                    (string) $student['full_name'],
+                    $reason
+                );
+
+                $this->flash(
+                    'success',
+                    t('Deactivation request sent. {role} has to approve it before the student is deactivated -- it is in Approvals until then.', [
+                        'role' => ucfirst(str_replace('_', ' ', $approverRole)),
+                    ])
+                );
             }
         } catch (\Throwable $e) {
             error_log('Deactivation failed: ' . $e->getMessage());
@@ -877,6 +1065,36 @@ class StudentController extends BaseController
     /**
      * Build deactivation approval steps based on initiator role.
      */
+    /**
+     * Put a waiting approval in the approver's bell.
+     *
+     * A request nobody is told about is a request nobody acts on, and
+     * from the office's seat that is indistinguishable from a button
+     * that does nothing.
+     */
+    private function tellTheApprover(int $approverId, int $workflowId, string $studentName, string $reason): void
+    {
+        if ($approverId <= 0) {
+            return;
+        }
+
+        try {
+            (new \App\Services\AnnouncementService())->notifyAll(
+                [['type' => 'user', 'id' => $approverId]],
+                t('Deactivation waiting for you'),
+                t('{name} - {reason}. Open Approvals to approve or reject.', [
+                    'name'   => $studentName,
+                    'reason' => mb_substr($reason, 0, 120),
+                ]),
+                'workflow',
+                $workflowId
+            );
+        } catch (\Throwable $e) {
+            // The request itself is saved; a failed bell must not undo it.
+            error_log('Deactivation notification failed: ' . $e->getMessage());
+        }
+    }
+
     private function buildDeactivationSteps(string $initiatorRole, int $initiatorId): array
     {
         $steps = [];

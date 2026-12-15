@@ -11,10 +11,23 @@ $classes     = $classes ?? [];
 $enrollments = $enrollments ?? [];
 $errors      = $errors ?? [];
 $old         = $old ?? [];
+// The guardian lives in `parents`; $student has no guardian_* columns, so
+// without this the boxes below came up empty every time.
+$guardian    = $guardian ?? [];
 
 // Merge old input over student data for repopulation
-$val = function (string $key) use ($old, $student): string {
-    return htmlspecialchars($old[$key] ?? $student[$key] ?? '', ENT_QUOTES, 'UTF-8');
+$val = function (string $key) use ($old, $student, $guardian): string {
+    $fromGuardian = [
+        'guardian_name'  => $guardian['parent_name'] ?? null,
+        'guardian_phone' => $guardian['phone1'] ?? null,
+        'guardian_email' => $guardian['email'] ?? null,
+    ];
+
+    return htmlspecialchars(
+        $old[$key] ?? $fromGuardian[$key] ?? $student[$key] ?? '',
+        ENT_QUOTES,
+        'UTF-8'
+    );
 };
 
 $enrolledClassIds   = array_column($enrollments, 'class_id');
@@ -116,9 +129,9 @@ foreach ($enrollments as $enr) {
     <h3 style="margin-top:1.5rem;margin-bottom:1rem;"><?= te('Enrollment Details') ?></h3>
 
     <div class="form-group">
-        <label class="form-label" for="institute_id"><?= te('Institute') ?> <span class="required">*</span></label>
+        <label class="form-label" for="institute_id"><?= te('Institute') ?></label>
         <?php $instVal = $old['institute_id'] ?? $student['institute_id'] ?? ''; ?>
-        <select id="institute_id" name="institute_id" class="form-control <?= isset($errors['institute_id']) ? 'is-invalid' : '' ?>" required>
+        <select id="institute_id" name="institute_id" class="form-control <?= isset($errors['institute_id']) ? 'is-invalid' : '' ?>">
             <option value=""><?= te('Select Institute') ?></option>
             <?php foreach ($institutes as $inst): ?>
                 <option value="<?= (int) $inst['id'] ?>" <?= $instVal == $inst['id'] ? 'selected' : '' ?>>
@@ -126,6 +139,7 @@ foreach ($enrollments as $enr) {
                 </option>
             <?php endforeach; ?>
         </select>
+        <div class="form-hint text-xs"><?= te('This only filters the class list below. A student belongs to a branch through the classes they are in.') ?></div>
         <?php if (isset($errors['institute_id'])): ?>
             <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['institute_id'], ENT_QUOTES, 'UTF-8') ?></div>
         <?php endif; ?>
@@ -133,6 +147,11 @@ foreach ($enrollments as $enr) {
 
     <div class="form-group" id="classSelectionGroup">
         <label class="form-label"><?= te('Classes & Scholarship Type') ?></label>
+        <?php /* Which classes this page actually offered. Unticking one of
+                 these ends that enrolment; a class the page never showed
+                 (another branch's) is left alone. */ ?>
+        <input type="hidden" name="shown_class_ids" id="shownClassIds"
+               value="<?= htmlspecialchars(implode(',', array_map('intval', array_column($classes, 'id'))), ENT_QUOTES, 'UTF-8') ?>">
         <div id="classCheckboxes" style="display:flex;flex-direction:column;gap:0.75rem;">
             <?php if (!empty($classes)): ?>
                 <?php foreach ($classes as $cls): ?>
@@ -218,6 +237,10 @@ document.getElementById('institute_id').addEventListener('change', function () {
                 + '</div></div>';
         });
         container.innerHTML = html;
+        var shown = document.getElementById('shownClassIds');
+        if (shown) {
+            shown.value = classes.map(function (c) { return c.id; }).join(',');
+        }
     })
     .catch(function () {
         container.innerHTML = '<p class="text-muted text-sm">' + TL.failedLoad + '</p>';

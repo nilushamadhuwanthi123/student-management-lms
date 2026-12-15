@@ -68,7 +68,13 @@ req("{$base}/institutes/{$id}/edit", $sid, $ua, [
 
 $after = $db->query("SELECT sort_order, map_url, banner_size FROM institutes WHERE id = {$id}")->fetch(PDO::FETCH_ASSOC);
 say('display order 3 is saved', (int)$after['sort_order']===3, 'was '.$before['sort_order'].', now '.$after['sort_order']);
-say('the Google Maps link is saved', $after['map_url']===$map);
+// The link is kept as something an iframe can carry: a Maps address
+// with output=embed on it, or the coordinates pulled out of one. What
+// goes in is a plain place URL, so what comes out is that URL plus the
+// parameter -- not the string typed, and that is the point of it.
+say('the Google Maps link is saved, ready to put on the page',
+    str_starts_with((string) $after['map_url'], $map) && str_contains((string) $after['map_url'], 'output=embed'),
+    (string) $after['map_url']);
 say('the banner size is saved', $after['banner_size']==='large');
 
 // A photo, to prove the Classes page now shows one.

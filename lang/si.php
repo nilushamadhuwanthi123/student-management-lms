@@ -3126,4 +3126,21 @@ return [
     'Paste coordinates or a full Google Maps link first' => 'මුලින්ම ඛණ්ඩාංක දෙක හෝ සම්පූර්ණ Google Maps සබැඳියක් අලවන්න',
     'Map preview' => 'සිතියමේ පෙරදසුන',
     'This is exactly what the contact page will show.' => 'සම්බන්ධ වන්න පිටුවේ පෙනෙන්නේ හරියටම මෙයයි.',
+
+    // Editing a student: the guardian, the classes and the deactivation
+    // that used to go nowhere.
+    'This only filters the class list below. A student belongs to a branch through the classes they are in.' => 'මෙය පහත පන්ති ලැයිස්තුව පෙරීම පමණක් කරයි. සිසුවෙක් ශාඛාවකට අයත් වන්නේ ඔහු/ඇය සිටින පන්ති හරහාය.',
+    'Saved. A parent login was created -- the password is shown once, below.' => 'සුරැකිණි. දෙමාපිය පිවිසුමක් සාදන ලදී — මුරපදය පහත එක් වරක් පමණක් පෙන්වයි.',
+    'This student already has a deactivation request waiting for approval. Open Approvals to see it.' => 'මෙම සිසුවාට අනුමැතිය බලාපොරොත්තුවෙන් සිටින අක්‍රිය කිරීමේ ඉල්ලීමක් දැනටමත් ඇත. එය බැලීමට අනුමැතීන් විවෘත කරන්න.',
+    'Deactivation request sent. {role} has to approve it before the student is deactivated -- it is in Approvals until then.' => 'අක්‍රිය කිරීමේ ඉල්ලීම යවන ලදී. සිසුවා අක්‍රිය වීමට පෙර {role} එය අනුමත කළ යුතුය — එතෙක් එය අනුමැතීන් තුළ ඇත.',
+    'Deactivation waiting for you' => 'ඔබේ අනුමැතිය බලාපොරොත්තුවෙන් ඇති අක්‍රිය කිරීමක්',
+    '{name} - {reason}. Open Approvals to approve or reject.' => '{name} - {reason}. අනුමත කිරීමට හෝ ප්‍රතික්ෂේප කිරීමට අනුමැතීන් විවෘත කරන්න.',
+    'Deactivation is waiting for approval.' => 'අක්‍රිය කිරීම අනුමැතිය බලාපොරොත්තුවෙන් ඇත.',
+    'This student stays active until it is approved.' => 'එය අනුමත වන තුරු මෙම සිසුවා සක්‍රියව පවතී.',
+    'Waiting on: {role}.' => 'බලාපොරොත්තුවෙන්: {role}.',
+    'Open Approvals' => 'අනුමැතීන් විවෘත කරන්න',
+    'The guardian\'s phone number was not changed: it has to be a Sri Lankan number, for example 0771234567.' => 'භාරකරුගේ දුරකථන අංකය වෙනස් කළේ නැත: එය ශ්‍රී ලාංකික අංකයක් විය යුතුය, උදාහරණයක් ලෙස 0771234567.',
+    'The guardian\'s email was not changed: that is not an email address.' => 'භාරකරුගේ ඊමේල් ලිපිනය වෙනස් කළේ නැත: එය ඊමේල් ලිපිනයක් නොවේ.',
+    'No guardian login was made: that needs both a name and a Sri Lankan phone number.' => 'භාරකරු සඳහා පිවිසුමක් සාදා නැත: ඒ සඳහා නමත් ශ්‍රී ලාංකික දුරකථන අංකයත් දෙකම අවශ්‍යයි.',
+    'Student updated.' => 'සිසුවාගේ තොරතුරු යාවත්කාලීන කරන ලදී.',
 ];

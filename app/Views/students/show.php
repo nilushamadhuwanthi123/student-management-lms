@@ -41,7 +41,36 @@ $activeEnrollments = array_filter($enrollments, fn($e) => ($e['enrollment_status
 
 // Helper for safe output
 $e = fn(?string $v) => htmlspecialchars($v ?? '', ENT_QUOTES, 'UTF-8');
+
+// A deactivation that is waiting on somebody. Pressing Deactivate used
+// to leave this page looking exactly as it had before, so the request
+// read as a button that did nothing.
+$pendingDeactivation = null;
+foreach ($workflows as $wf) {
+    if (($wf['status'] ?? '') === 'pending' && ($wf['type'] ?? '') === 'deactivation') {
+        $pendingDeactivation = $wf;
+        break;
+    }
+}
 ?>
+
+<?php if ($pendingDeactivation !== null): ?>
+    <div class="flash flash--warning mb-2" style="align-items:flex-start;">
+        <span>&#9203;</span>
+        <span>
+            <strong><?= te('Deactivation is waiting for approval.') ?></strong>
+            <?= te('This student stays active until it is approved.') ?>
+            <?php $who = trim(str_replace('_', ' ', (string) ($pendingDeactivation['current_approver_role'] ?? ''))); ?>
+            <?php if ($who !== ''): ?>
+                <?= te('Waiting on: {role}.', ['role' => ucfirst($who)]) ?>
+            <?php endif; ?>
+            <?php if (!empty($pendingDeactivation['reason'])): ?>
+                <br><span class="text-muted text-sm"><?= te('Reason') ?>: <?= $e((string) $pendingDeactivation['reason']) ?></span>
+            <?php endif; ?>
+            <br><a href="<?= BASE_URL ?>/workflows"><?= te('Open Approvals') ?></a>
+        </span>
+    </div>
+<?php endif; ?>
 
 <style>
 .s360-grid { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; align-items: start; }
