@@ -1,54 +1,55 @@
 <?php
 /**
- * Settings - Deactivation Configuration
+ * Settings - Deactivation thresholds
  *
- * Variables: $settings, $options (array of 4 period options), $activeOption
+ * These three numbers are the ones the nightly job actually reads
+ * (App\Models\FeeRisk::checkAndUpdateRiskStates). It counts how many
+ * months of fees a student owes and moves them from safe, to grace,
+ * to high risk, to deactivated.
+ *
+ * The page used to offer four options in days plus a target type.
+ * Nothing read any of it, and the save threw it all away while saying
+ * it had worked, so the office could not tell.
+ *
+ * Variables: $settings (setting_key => setting_value)
  */
 
-$settings     = $settings ?? [];
-$options      = $options ?? [];
-$activeOption = $activeOption ?? ($settings['active_deactivation_option'] ?? 1);
-$targetType   = $settings['deactivation_target_type'] ?? 'A';
+$settings = $settings ?? [];
+$grace    = (int) ($settings['grace_period_months']      ?? 1);
+$high     = (int) ($settings['high_risk_months']         ?? 2);
+$auto     = (int) ($settings['auto_deactivation_months'] ?? 3);
 
-// Default options if none provided
-if (empty($options)) {
-    $options = [
-        1 => ['normal_days' => 30, 'grace_days' => 14, 'deactivation_days' => 7],
-        2 => ['normal_days' => 45, 'grace_days' => 21, 'deactivation_days' => 14],
-        3 => ['normal_days' => 60, 'grace_days' => 30, 'deactivation_days' => 21],
-        4 => ['normal_days' => 90, 'grace_days' => 45, 'deactivation_days' => 30],
-    ];
-}
+$presets = [
+    1 => ['grace' => 1, 'high' => 2, 'auto' => 3],
+    2 => ['grace' => 2, 'high' => 3, 'auto' => 4],
+    3 => ['grace' => 2, 'high' => 4, 'auto' => 6],
+    4 => ['grace' => 3, 'high' => 6, 'auto' => 9],
+];
 ?>
 
 <div class="page-header">
     <h1 class="page-header__title"><?= te('Deactivation Settings') ?></h1>
 </div>
 
-<!-- Current Settings Display -->
+<!-- What the system is using right now -->
 <div class="card mb-3">
     <h3 style="margin-bottom:0.75rem;"><?= te('Current Configuration') ?></h3>
     <div class="d-flex flex-wrap gap-2">
         <div>
-            <span class="text-xs text-muted"><?= te('Active Option') ?></span>
-            <div class="font-bold text-primary"><?= te('Option {n}', ['n' => (int) $activeOption]) ?></div>
-        </div>
-        <div>
-            <span class="text-xs text-muted"><?= te('Normal Access') ?></span>
-            <div class="font-bold"><?= te('{n} days', ['n' => (int) ($options[$activeOption]['normal_days'] ?? 0)]) ?></div>
-        </div>
-        <div>
             <span class="text-xs text-muted"><?= te('Grace Period') ?></span>
-            <div class="font-bold"><?= te('{n} days', ['n' => (int) ($options[$activeOption]['grace_days'] ?? 0)]) ?></div>
+            <div class="font-bold text-primary"><?= te('{n} months unpaid', ['n' => $grace]) ?></div>
         </div>
         <div>
-            <span class="text-xs text-muted"><?= te('Deactivation Period') ?></span>
-            <div class="font-bold"><?= te('{n} days', ['n' => (int) ($options[$activeOption]['deactivation_days'] ?? 0)]) ?></div>
+            <span class="text-xs text-muted"><?= te('High Risk') ?></span>
+            <div class="font-bold"><?= te('{n} months unpaid', ['n' => $high]) ?></div>
         </div>
         <div>
-            <span class="text-xs text-muted"><?= te('Target Type') ?></span>
-            <div class="font-bold"><?= $targetType === 'A' ? te('Type A (Sequential)') : te('Type B (Simultaneous)') ?></div>
+            <span class="text-xs text-muted"><?= te('Automatic Deactivation') ?></span>
+            <div class="font-bold"><?= te('{n} months unpaid', ['n' => $auto]) ?></div>
         </div>
+    </div>
+    <div class="form-hint" style="margin-top:0.75rem;">
+        <?= te('The nightly job checks every active student against these three numbers. A student under the grace number is safe.') ?>
     </div>
 </div>
 
@@ -59,73 +60,56 @@ if (empty($options)) {
     <form method="POST" action="<?= BASE_URL ?>/settings/deactivation">
         <?php if (function_exists('csrfField')): ?><?= csrfField() ?><?php endif; ?>
 
-        <!-- Active Option Selector -->
         <div class="form-group">
-            <label class="form-label"><?= te('Active Period Option') ?></label>
-            <select name="active_option" class="form-control" style="width:auto;min-width:200px;">
-                <?php for ($i = 1; $i <= 4; $i++): ?>
-                    <option value="<?= $i ?>" <?= $activeOption == $i ? 'selected' : '' ?>><?= te('Option {n}', ['n' => $i]) ?></option>
-                <?php endfor; ?>
-            </select>
-            <div class="form-hint"><?= te('Select which period configuration to use system-wide.') ?></div>
+            <label class="form-label" for="grace_period_months"><?= te('Grace Period') ?></label>
+            <input type="number" id="grace_period_months" name="grace_period_months"
+                   class="form-control" style="width:120px;" min="1" max="24"
+                   value="<?= $grace ?>" required>
+            <div class="form-hint"><?= te('Months of unpaid fees before a student is marked as being in the grace period.') ?></div>
         </div>
 
-        <!-- Period Options Table -->
-        <div class="table-wrapper mb-2">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th><?= te('Option') ?></th>
-                        <th><?= te('Normal Access Days') ?></th>
-                        <th><?= te('Grace Period Days') ?></th>
-                        <th><?= te('Deactivation Period Days') ?></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php for ($i = 1; $i <= 4; $i++): ?>
-                        <tr style="<?= $activeOption == $i ? 'background:var(--primary-light);' : '' ?>">
-                            <td class="font-medium">
-                                <?= te('Option {n}', ['n' => $i]) ?>
-                                <?php if ($activeOption == $i): ?>
-                                    <span class="badge badge--success"><?= te('Active') ?></span>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <input type="number" name="options[<?= $i ?>][normal_days]" class="form-control" style="width:100px;" min="1" value="<?= (int) ($options[$i]['normal_days'] ?? 30) ?>">
-                            </td>
-                            <td>
-                                <input type="number" name="options[<?= $i ?>][grace_days]" class="form-control" style="width:100px;" min="1" value="<?= (int) ($options[$i]['grace_days'] ?? 14) ?>">
-                            </td>
-                            <td>
-                                <input type="number" name="options[<?= $i ?>][deactivation_days]" class="form-control" style="width:100px;" min="1" value="<?= (int) ($options[$i]['deactivation_days'] ?? 7) ?>">
-                            </td>
-                        </tr>
-                    <?php endfor; ?>
-                </tbody>
-            </table>
+        <div class="form-group">
+            <label class="form-label" for="high_risk_months"><?= te('High Risk') ?></label>
+            <input type="number" id="high_risk_months" name="high_risk_months"
+                   class="form-control" style="width:120px;" min="1" max="24"
+                   value="<?= $high ?>" required>
+            <div class="form-hint"><?= te('Months of unpaid fees before a student is marked as high risk.') ?></div>
         </div>
 
-        <!-- Target Type -->
         <div class="form-group">
-            <label class="form-label"><?= te('Deactivation Target Type') ?></label>
+            <label class="form-label" for="auto_deactivation_months"><?= te('Automatic Deactivation') ?></label>
+            <input type="number" id="auto_deactivation_months" name="auto_deactivation_months"
+                   class="form-control" style="width:120px;" min="1" max="24"
+                   value="<?= $auto ?>" required>
+            <div class="form-hint"><?= te('Months of unpaid fees before the account is deactivated by the nightly job.') ?></div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label"><?= te('Ready-made settings') ?></label>
             <div class="d-flex flex-wrap gap-2">
-                <label class="form-check" style="padding:1rem;border:1px solid var(--border);border-radius:var(--radius);flex:1;min-width:200px;cursor:pointer;<?= $targetType === 'A' ? 'border-color:var(--primary);background:var(--primary-light);' : '' ?>">
-                    <input type="radio" name="target_type" value="A" <?= $targetType === 'A' ? 'checked' : '' ?>>
-                    <div>
-                        <strong><?= te('Type A - Sequential') ?></strong>
-                        <div class="text-sm text-muted"><?= te('Student deactivated first, parent deactivated 30 days later') ?></div>
-                    </div>
-                </label>
-                <label class="form-check" style="padding:1rem;border:1px solid var(--border);border-radius:var(--radius);flex:1;min-width:200px;cursor:pointer;<?= $targetType === 'B' ? 'border-color:var(--primary);background:var(--primary-light);' : '' ?>">
-                    <input type="radio" name="target_type" value="B" <?= $targetType === 'B' ? 'checked' : '' ?>>
-                    <div>
-                        <strong><?= te('Type B - Simultaneous') ?></strong>
-                        <div class="text-sm text-muted"><?= te('Both student and parent deactivated at the same time') ?></div>
-                    </div>
-                </label>
+                <?php foreach ($presets as $n => $p): ?>
+                    <button type="button" class="btn btn--ghost btn--sm js-preset"
+                            data-grace="<?= $p['grace'] ?>" data-high="<?= $p['high'] ?>" data-auto="<?= $p['auto'] ?>">
+                        <?= te('Option {n}', ['n' => $n]) ?>
+                        <span class="text-xs text-muted">(<?= $p['grace'] ?> / <?= $p['high'] ?> / <?= $p['auto'] ?>)</span>
+                    </button>
+                <?php endforeach; ?>
             </div>
+            <div class="form-hint"><?= te('These only fill the three boxes above. Nothing is saved until you press Save.') ?></div>
         </div>
 
         <button type="submit" class="btn btn--primary"><?= te('Save Configuration') ?></button>
     </form>
 </div>
+
+<script>
+(function () {
+    document.querySelectorAll('.js-preset').forEach(function (b) {
+        b.addEventListener('click', function () {
+            document.getElementById('grace_period_months').value = b.dataset.grace;
+            document.getElementById('high_risk_months').value = b.dataset.high;
+            document.getElementById('auto_deactivation_months').value = b.dataset.auto;
+        });
+    });
+})();
+</script>

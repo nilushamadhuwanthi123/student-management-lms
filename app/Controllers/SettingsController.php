@@ -114,7 +114,11 @@ class SettingsController extends BaseController
 
         $deactivationSettings = [];
         try {
-            $deactivationSettings = $this->settingModel->getDeactivationSettings();
+            // A key => value map: the view and the nightly job both name
+            // the thresholds, so neither has to know the row order.
+            foreach ($this->settingModel->getDeactivationSettings() as $row) {
+                $deactivationSettings[(string) $row['setting_key']] = (string) $row['setting_value'];
+            }
         } catch (\Throwable $e) {
             error_log('Deactivation settings load error: ' . $e->getMessage());
         }
@@ -140,15 +144,38 @@ class SettingsController extends BaseController
         verifyCsrfToken();
 
         $userId = (int) session_get('user_id');
-        $data = $_POST['deactivation'] ?? [];
+
+        // The three thresholds the nightly job reads, in months. This used
+        // to read $_POST['deactivation'], which no form has ever sent, so
+        // every save threw away what was typed and still said it worked.
+        $grace = (int) ($_POST['grace_period_months'] ?? 0);
+        $high  = (int) ($_POST['high_risk_months'] ?? 0);
+        $auto  = (int) ($_POST['auto_deactivation_months'] ?? 0);
+
+        if ($grace < 1 || $high < 1 || $auto < 1 || $grace > 24 || $high > 24 || $auto > 24) {
+            $this->flash('error', t('Each period must be between 1 and 24 months.'));
+            $this->redirect(BASE_URL . '/settings/deactivation');
+            return;
+        }
+        if (!($grace <= $high && $high <= $auto)) {
+            // Out of order, the nightly job would never reach the later
+            // states at all, so say so instead of storing it.
+            $this->flash('error', t('Grace must come first, then high risk, then deactivation. Please put them in that order.'));
+            $this->redirect(BASE_URL . '/settings/deactivation');
+            return;
+        }
 
         try {
-            $this->settingModel->updateDeactivationSettings($data, $userId);
+            $this->settingModel->updateDeactivationSettings([
+                'grace_period_months'      => $grace,
+                'high_risk_months'         => $high,
+                'auto_deactivation_months' => $auto,
+            ], $userId);
             $this->logAudit('update_deactivation_settings', 'settings', 0);
-            $this->flash('success', 'Deactivation settings updated successfully.');
+            $this->flash('success', t('Deactivation settings updated successfully.'));
         } catch (\Throwable $e) {
             error_log('Deactivation settings update error: ' . $e->getMessage());
-            $this->flash('error', 'Failed to update deactivation settings.');
+            $this->flash('error', t('Failed to update deactivation settings.'));
         }
 
         $this->redirect(BASE_URL . '/settings/deactivation');
@@ -170,6 +197,13 @@ class SettingsController extends BaseController
         $deletionSettings = [];
         try {
             $deletionSettings = $this->settingModel->getDeletionSettings();
+            // The table keeps the choice as option1 / option2. The page
+            // asks for it by name, so translate it here rather than
+            // leaving the radio to fall back to the first one every time.
+            $deletionSettings['deletion_approval_chain'] =
+                (($deletionSettings['teacher_deletion_option'] ?? 'option1') === 'option2')
+                    ? 'teacher_admin'
+                    : 'teacher_coordinator_admin';
         } catch (\Throwable $e) {
             error_log('Deletion settings load error: ' . $e->getMessage());
         }
@@ -195,15 +229,32 @@ class SettingsController extends BaseController
         verifyCsrfToken();
 
         $userId = (int) session_get('user_id');
-        $data = $_POST['deletion'] ?? [];
+
+        // The page offers a chain by name; the table keeps it as
+        // option1 / option2. This used to read $_POST['deletion'], which
+        // the form has never sent, so the chain was written back as
+        // option1 whatever was picked.
+        $chains = [
+            'teacher_coordinator_admin' => 'option1',
+            'teacher_admin'             => 'option2',
+        ];
+        $chain = (string) ($_POST['approval_chain'] ?? '');
+        if (!isset($chains[$chain])) {
+            $this->flash('error', t('Please choose one of the approval chains.'));
+            $this->redirect(BASE_URL . '/settings/deletion');
+            return;
+        }
 
         try {
-            $this->settingModel->updateDeletionSettings($data, $userId);
+            $this->settingModel->updateDeletionSettings(
+                ['teacher_deletion_option' => $chains[$chain]],
+                $userId
+            );
             $this->logAudit('update_deletion_settings', 'settings', 0);
-            $this->flash('success', 'Deletion settings updated successfully.');
+            $this->flash('success', t('Deletion settings updated successfully.'));
         } catch (\Throwable $e) {
             error_log('Deletion settings update error: ' . $e->getMessage());
-            $this->flash('error', 'Failed to update deletion settings.');
+            $this->flash('error', t('Failed to update deletion settings.'));
         }
 
         $this->redirect(BASE_URL . '/settings/deletion');
