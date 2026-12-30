@@ -98,6 +98,37 @@ function csrfSafeReturnUrl(string $referer): ?string
 function verifyCsrfToken(): void
 {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        // An upload bigger than post_max_size makes PHP throw the whole
+        // request body away -- every field, the CSRF token included. The
+        // token check then fails and blames a stale page, which sends the
+        // person back to try the same too-large file again, forever. This
+        // is that case, and it is worth naming: the form said 35MB and
+        // the server allowed less.
+        // Only a form body counts. A JSON or raw body leaves $_POST
+        // empty too, and the scan terminal posts JSON -- treating that
+        // as a failed upload would break it.
+        $__ctype = strtolower($_SERVER['CONTENT_TYPE'] ?? '');
+        $__isForm = str_contains($__ctype, 'multipart/form-data')
+                 || str_contains($__ctype, 'application/x-www-form-urlencoded');
+
+        if ($__isForm && empty($_POST) && empty($_FILES)
+            && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0
+            && function_exists('session_flash')) {
+            $sent = (int) $_SERVER['CONTENT_LENGTH'];
+            $limit = upload_size_limit();
+            session_flash('error', sprintf(
+                'That file is too large to upload here. It is about %s, and this server accepts %s at most. Compress it or trim it, then try again.',
+                format_bytes($sent),
+                format_bytes($limit)
+            ));
+            // Without a Referer the form's own address is still the
+            // right place to land: it is the page the person was on.
+            $back = csrfSafeReturnUrl($_SERVER['HTTP_REFERER'] ?? '')
+                 ?? ($_SERVER['REQUEST_URI'] ?? '/');
+            header('Location: ' . $back, true, 303);
+            exit;
+        }
+
         $token = $_POST['_csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
 
         if (!validateCsrfToken($token)) {
@@ -129,6 +160,52 @@ function verifyCsrfToken(): void
             exit('Invalid or expired CSRF token. Please refresh the page and try again.');
         }
     }
+}
+
+
+/**
+ * The largest upload this server will actually accept.
+ *
+ * Three numbers decide it and the smallest wins: upload_max_filesize,
+ * post_max_size (which must hold the file plus every other field), and
+ * whatever the application itself allows. A form that promises more
+ * than this produces an upload that fails with no useful message.
+ */
+function upload_size_limit(): int
+{
+    $toBytes = static function (string $v): int {
+        $v = trim($v);
+        if ($v === '' || $v === '-1' || $v === '0') {
+            return PHP_INT_MAX;   // unlimited
+        }
+        $unit = strtolower(substr($v, -1));
+        $n = (int) $v;
+
+        return match ($unit) {
+            'g' => $n * 1024 * 1024 * 1024,
+            'm' => $n * 1024 * 1024,
+            'k' => $n * 1024,
+            default => $n,
+        };
+    };
+
+    return min(
+        $toBytes((string) ini_get('upload_max_filesize')),
+        $toBytes((string) ini_get('post_max_size'))
+    );
+}
+
+/** A size a person can read: 35MB, not 36700160. */
+function format_bytes(int $bytes): string
+{
+    if ($bytes >= 1024 * 1024 * 1024) {
+        return round($bytes / (1024 * 1024 * 1024), 1) . 'GB';
+    }
+    if ($bytes >= 1024 * 1024) {
+        return round($bytes / (1024 * 1024)) . 'MB';
+    }
+
+    return max(1, (int) round($bytes / 1024)) . 'KB';
 }
 
 /**

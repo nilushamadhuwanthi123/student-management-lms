@@ -88,7 +88,22 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
             <div class="form-group">
                 <label class="form-label"><?= te('Photo or video') ?> <span class="required" style="color:var(--danger);">*</span></label>
                 <input type="file" name="media" id="heroNewFile" class="form-control" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,video/ogg" required>
-                <div class="form-hint text-xs"><?= te('Photo: JPG/PNG/WEBP up to 5MB. Video: MP4/WEBM/MOV/OGG up to 35MB.') ?></div>
+                <?php
+                // The app allows 35MB, but the server may allow less --
+                // and when it does, PHP throws the whole request away and
+                // the person is told the page was stale. Promise only what
+                // this server will actually take.
+                $__videoCap = min(35 * 1024 * 1024, upload_size_limit());
+                ?>
+                <div class="form-hint text-xs">
+                    <?= te('Photo: JPG/PNG/WEBP up to 5MB. Video: MP4/WEBM/MOV/OGG up to {size}.',
+                           ['size' => format_bytes($__videoCap)]) ?>
+                </div>
+                <?php if ($__videoCap < 35 * 1024 * 1024): ?>
+                    <div class="form-hint text-xs" style="color:var(--warning);">
+                        <?= te('This server accepts smaller uploads than the system allows. A larger file fails with no useful message, so it is worth raising upload_max_filesize and post_max_size on the server.') ?>
+                    </div>
+                <?php endif; ?>
             </div>
             <?php
             $fpSrc   = '';
@@ -221,4 +236,35 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
         }
     });
 })();
+</script>
+
+<script>
+/**
+ * Refuse an oversized file in the browser, before the upload begins.
+ *
+ * Without this the person waits for a large file to travel, and then
+ * PHP throws the request away and the page comes back with a message
+ * about something else entirely. The browser knows the size the moment
+ * the file is picked, so there is no reason to find out the hard way.
+ */
+(function () {
+    var cap = <?= (int) $__videoCap ?>;
+    var photoCap = 5 * 1024 * 1024;
+    var inputs = document.querySelectorAll('input[type="file"][name="media"]');
+    [].forEach.call(inputs, function (input) {
+        input.addEventListener('change', function () {
+            var f = input.files && input.files[0];
+            if (!f) { return; }
+            var isVideo = /^video\//.test(f.type);
+            var limit = isVideo ? cap : photoCap;
+            if (f.size > limit) {
+                var mb = Math.round(f.size / 1048576);
+                var lim = Math.round(limit / 1048576);
+                alert(<?= json_encode(t('That file is {got} MB. The most this server accepts here is {cap} MB, so it would fail part way. Compress it or trim it first.')) ?>
+                      .replace('{got}', mb).replace('{cap}', lim));
+                input.value = '';
+            }
+        });
+    });
+}());
 </script>

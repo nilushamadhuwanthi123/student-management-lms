@@ -1,4 +1,4 @@
-Set-Location 'C:\xampp\htdocs\student-management-lms'
+﻿Set-Location 'C:\xampp\htdocs\student-management-lms'
 $php = 'C:\xampp\php\php.exe'
 function Band($t) { Write-Output ''; Write-Output ('### ' + $t) }
 
@@ -77,6 +77,10 @@ Band 'bank slip to settled fee'
 & $php tests\payment_slip_journey.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'error log sweep (both languages)'
 & $php tests\error_log_sweep.php --max=70 2>&1 | Select-String 'pages walked|logged nothing|COMPLAINT|SERVER ERROR'
+Band 'an upload bigger than the server accepts'
+& $php tests\upload_too_large.php 2>&1 | Select-String 'FAILED|passed,'
+Band 'upload promises the server can keep'
+& $php tests\upload_promises_honest.php 2>&1 | Select-String 'CANNOT keep|cannot keep'
 Band 'deploy'
 & $php tests\deploy_check.php 2>&1 | Select-String 'BLOCKERS|WARNINGS :'
 Write-Output ''
