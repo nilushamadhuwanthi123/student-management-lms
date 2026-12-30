@@ -556,6 +556,14 @@ $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
                 <?= te('Seminars & Events') ?>
             </a>
             <?php endif; ?>
+            <?php /* Albums sit next to seminars: one is what is coming,
+                     the other is what already happened. Teachers reach
+                     this too, which is why it is not behind the admin
+                     section further down. */ ?>
+            <a href="<?= BASE_URL ?>/event-albums" class="sidebar__link <?= str_starts_with($_SERVER['REQUEST_URI'] ?? '', BASE_URL . '/event-albums') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <?= te('Event albums') ?>
+            </a>
 <?php if ($featureOn('help')): ?>
             <a href="<?= BASE_URL ?>/help" class="sidebar__link <?= $activePage === 'help' ? 'active' : '' ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>

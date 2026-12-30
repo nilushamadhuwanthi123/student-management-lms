@@ -9,6 +9,7 @@ use App\Services\SiteContentService;
 
 $events = $events ?? [];
 $pastEvents = $pastEvents ?? [];
+$albums = $albums ?? [];
 
 /**
  * One event card. Written once because the page draws the same card
@@ -99,6 +100,45 @@ require __DIR__ . '/_site.php';
             <p class="ts-muted" style="margin:.3rem 0 0;"><?= te('Seminars and workshops we have already held.') ?></p>
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:1.4rem; margin-top:1rem;">
                 <?php foreach ($pastEvents as $ev) { $card($ev, true); } ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($albums !== []): ?>
+            <?php /*
+             * Photo albums: what the classes actually did. A seminar is
+             * an announcement with a date; an album is what is left
+             * afterwards -- the practical session, the workshop, the
+             * prize giving. They are the reason this page is worth
+             * visiting when nothing is coming up.
+             */ ?>
+            <div class="ts-kicker" style="margin-top:3rem;"><?= te('Photo albums') ?></div>
+            <p class="ts-muted" style="margin:.3rem 0 0;"><?= te('Moments from our classes, workshops and trips.') ?></p>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:1.4rem; margin-top:1rem;">
+                <?php foreach ($albums as $al): ?>
+                    <a class="ts-card ts-reveal" href="<?= BASE_URL ?>/album/<?= (int) $al['id'] ?>"
+                       style="text-decoration:none; color:inherit; padding:0; overflow:hidden; display:block;">
+                        <div style="aspect-ratio:4/3; overflow:hidden; background:#EFF6FF; position:relative;">
+                            <img src="<?= BASE_URL . $e($al['cover_path']) ?>" alt="<?= $e($al['title']) ?>"
+                                 loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;">
+                            <span style="position:absolute; right:.6rem; bottom:.6rem; background:rgba(10,20,50,.72);
+                                         color:#fff; font-size:.72rem; font-weight:600; padding:.2rem .55rem;
+                                         border-radius:999px;">
+                                <?= te(':n photos', ['n' => (int) $al['photo_count']]) ?>
+                            </span>
+                        </div>
+                        <div style="padding:1rem 1.1rem;">
+                            <h3 style="margin:0 0 .3rem; font-size:1.02rem;"><?= $e($al['title']) ?></h3>
+                            <div class="ts-muted" style="font-size:.84rem;">
+                                <?php if (!empty($al['event_date'])): ?>
+                                    <?= $e(date('j M Y', strtotime((string) $al['event_date']))) ?>
+                                <?php endif; ?>
+                                <?php if (!empty($al['branch_name'])): ?>
+                                    &middot; <?= $e($al['branch_name']) ?>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
             </div>
         <?php endif; ?>
     </div>

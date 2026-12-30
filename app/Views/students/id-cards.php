@@ -79,7 +79,7 @@ $initials = static function (string $name): string {
         </p>
     </div>
     <div style="display:flex; gap:.5rem;">
-        <a href="<?= BASE_URL ?>/classes/<?= (int) ($class['id'] ?? 0) ?>">&larr; Back to the class</a>
+        <a href="<?= BASE_URL ?>/classes/<?= (int) ($class['id'] ?? 0) ?>/edit">&larr; Back to the class</a>
         <button type="button" onclick="window.print()">&#128424; Print</button>
     </div>
 </div>

@@ -74,6 +74,37 @@ class PublicController extends BaseController
             // why this page does not use the home page's filter.
             'events'          => \App\Services\PublicSite::allSeminars()['upcoming'],
             'pastEvents'      => \App\Services\PublicSite::allSeminars()['past'],
+            // The albums: photos from practical sessions, workshops,
+            // prize givings and trips that have already happened. This
+            // is what keeps the page worth visiting between seminars.
+            'albums'          => (new \App\Services\EventAlbumService($this->db))->published(),
+        ], 'layouts/public');
+    }
+
+    /**
+     * One photo album, open to anyone.
+     *
+     * Unpublished albums and albums with no photos are a 404 rather than
+     * an empty page: a link that resolves to nothing looks like a fault.
+     */
+    public function album(string $id): void
+    {
+        $album = (new \App\Services\EventAlbumService($this->db))->findPublished((int) $id);
+        if ($album === null) {
+            http_response_code(404);
+            $this->view('public/album-missing', [
+                'pageTitle'  => t('Album not found'),
+                'activePage' => 'events',
+            ], 'layouts/public');
+
+            return;
+        }
+
+        $this->view('public/album', [
+            'pageTitle'       => $album['title'] . ' | ' . t('Events'),
+            'metaDescription' => mb_substr((string) ($album['description'] ?? ''), 0, 160),
+            'activePage'      => 'events',
+            'album'           => $album,
         ], 'layouts/public');
     }
 

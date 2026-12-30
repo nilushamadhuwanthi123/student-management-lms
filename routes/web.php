@@ -181,6 +181,7 @@ $router->post('/enroll', ['App\Controllers\EnrollmentController', 'store']);
 $router->get('/enroll/classes/{id}', ['App\Controllers\EnrollmentController', 'classesByInstitute']);
 
 $router->get('/seminar/{id}', ['App\Controllers\PublicController', 'seminar']);
+$router->get('/album/{id}', ['App\Controllers\PublicController', 'album']);
 
 // The free FAQ bot widget. Guest-facing, answers only from public data.
 $router->post('/chatbot/ask', ['App\Controllers\ChatBotController', 'ask']);
@@ -439,6 +440,18 @@ $router->post('/classes/{id}/update-room', ['App\Controllers\ClassController', '
     $router->post('/seminars/{id}/publish', ['App\Controllers\SeminarController', 'publish']);
     $router->post('/seminars/{id}/cancel', ['App\Controllers\SeminarController', 'cancel']);
     $router->post('/seminars/{id}/delete', ['App\Controllers\SeminarController', 'delete']);
+
+    // Photo albums of events that have already run. Teachers manage these
+    // as well as admins -- the person who ran the session is the one with
+    // the photos.
+    $router->get('/event-albums', ['App\Controllers\EventAlbumController', 'index']);
+    $router->get('/event-albums/create', ['App\Controllers\EventAlbumController', 'create']);
+    $router->post('/event-albums/create', ['App\Controllers\EventAlbumController', 'store']);
+    $router->get('/event-albums/{id}/edit', ['App\Controllers\EventAlbumController', 'edit']);
+    $router->post('/event-albums/{id}/edit', ['App\Controllers\EventAlbumController', 'update']);
+    $router->post('/event-albums/{id}/photos/{photoId}/delete', ['App\Controllers\EventAlbumController', 'deletePhoto']);
+    $router->post('/event-albums/{id}/photos/{photoId}/cover', ['App\Controllers\EventAlbumController', 'setCover']);
+    $router->post('/event-albums/{id}/delete', ['App\Controllers\EventAlbumController', 'delete']);
     $router->get('/my/seminars', ['App\Controllers\SeminarController', 'mine']);
     $router->post('/my/seminars/{id}/register', ['App\Controllers\SeminarController', 'register']);
     $router->post('/my/seminars/{id}/unregister', ['App\Controllers\SeminarController', 'unregister']);
