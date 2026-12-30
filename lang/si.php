@@ -3161,4 +3161,11 @@ return [
     'Please choose one of the approval chains.' => 'කරුණාකර අනුමත කිරීමේ මාලාවලින් එකක් තෝරන්න.',
     'Deletion settings updated successfully.' => 'ඉවත් කිරීමේ සැකසීම් යාවත්කාලීන කරන ලදී.',
     'Failed to update deletion settings.' => 'ඉවත් කිරීමේ සැකසීම් යාවත්කාලීන කිරීමට නොහැකි විය.',
+    'Photo/video frame shape (Classes page)' => 'ඡායාරූප/වීඩියෝ රාමුවේ හැඩය (පන්ති පිටුව)',
+    'Wide 16:9 (landscape photo)' => 'පළල් 16:9 (තිරස් ඡායාරූපයක්)',
+    '4:3 (slightly taller)' => '4:3 (ටිකක් උසයි)',
+    'Portrait 3:4 (photo taken upright)' => 'සිරස් 3:4 (කෙළින් ගත්ත ඡායාරූපයක්)',
+    'Tall 9:16 (phone photo or reel)' => 'උස් 9:16 (දුරකථන ඡායාරූපයක් හෝ reel එකක්)',
+    'Choose the shape that matches the photo. A portrait photo in a wide frame loses its top and bottom.' => 'ඡායාරූපයට ගැළපෙන හැඩය තෝරන්න. සිරස් ඡායාරූපයක් පළල් රාමුවක දැම්මොත් උඩ සහ යට කොටස් කැපෙනවා.',
+    'Our :network page' => 'අපගේ :network පිටුව',
 ];

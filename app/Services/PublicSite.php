@@ -34,8 +34,13 @@ final class PublicSite
             if ($db) {
                 try {
                     self::$cache['branches'] = $db->query(
+                        // banner_size and banner_ratio were set in the CMS
+                        // but never selected here, so the public page always
+                        // drew the default frame and the setting looked
+                        // broken. They are part of what the page renders.
                         "SELECT i.id, i.name, i.location, i.map_url, i.phone1, i.phone2,
                                 i.photo, i.public_description, i.video_url,
+                                i.banner_size, i.banner_ratio,
                                 (SELECT COUNT(*) FROM classes c WHERE c.institute_id = i.id AND c.status = 'active') AS class_count
                            FROM institutes i WHERE i.status = 'active' AND i.is_public = 1 ORDER BY i.sort_order ASC, i.id ASC"
                     )->fetchAll(PDO::FETCH_ASSOC);
@@ -645,5 +650,48 @@ final class PublicSite
             }
         }
         return self::$cache[$cacheKey];
+    }
+
+    /**
+     * The social accounts the office has filled in and left switched on.
+     *
+     * One list, used by the menu and by the contact page, so the two can
+     * never disagree about which accounts exist. A network with no
+     * address is left out whatever its switch says: a button that goes
+     * nowhere is worse than no button.
+     *
+     * The mark is the network's initial on its own brand colour rather
+     * than its logo. The logos are each network's property and come
+     * with rules about size, spacing and colour; a site that ships them
+     * casually usually breaks those rules. If the client wants the real
+     * marks, they can be dropped in later from each network's own brand
+     * page without touching anything else here.
+     *
+     * @return array<int, array{key: string, name: string, url: string, mark: string, colour: string}>
+     */
+    public static function socialLinks(): array
+    {
+        $networks = [
+            ['facebook',  'Facebook',  'f',  '#1877F2'],
+            ['instagram', 'Instagram', 'ig', '#E1306C'],
+            ['tiktok',    'TikTok',    'tt', '#010101'],
+            ['linkedin',  'LinkedIn',  'in', '#0A66C2'],
+            ['x',         'X',         'X',  '#000000'],
+        ];
+
+        $out = [];
+        foreach ($networks as [$key, $name, $mark, $colour]) {
+            if (!self::isOn('show_nav_' . $key)) {
+                continue;
+            }
+            $url = self::externalUrl(self::content('contact_' . $key . '_url'));
+            if ((string) $url === '') {
+                continue;
+            }
+            $out[] = ['key' => $key, 'name' => $name, 'url' => (string) $url,
+                      'mark' => $mark, 'colour' => $colour];
+        }
+
+        return $out;
     }
 }

@@ -101,7 +101,11 @@ require __DIR__ . '/_site.php';
                 <?php endif; ?>
                 <a class="ts-card ts-reveal" style="position:relative; text-decoration:none; padding:0; overflow:hidden; display:block;" href="<?= BASE_URL ?>/branches/<?= (int) $b['id'] ?>">
                     <?php if (!empty($b['photo'])): ?>
-                        <div style="aspect-ratio:16/9; overflow:hidden; background:#EFF6FF;">
+                        <?php
+                            $__abr = in_array($b['banner_ratio'] ?? '', ['16:9', '4:3', '3:4', '9:16'], true) ? $b['banner_ratio'] : '16:9';
+                            $__abAspect = str_replace(':', '/', $__abr);
+                        ?>
+                        <div style="aspect-ratio:<?= $e($__abAspect) ?>; overflow:hidden; background:#EFF6FF;">
                             <img src="<?= BASE_URL . $e($b['photo']) ?>" alt="<?= te($b['name']) ?>" loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;">
                         </div>
                     <?php endif; ?>

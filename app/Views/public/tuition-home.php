@@ -27,6 +27,61 @@ foreach ($classes as $c) {
 }
 ksort($byGrade);
 $hasOnline = (bool) array_filter($classes, static fn (array $c): bool => ($c['delivery_mode'] ?? 'physical') !== 'physical');
+
+/**
+ * The seminar strip is built here and printed lower down, wherever the
+ * CMS says. It used to sit near the bottom under the classes, which is
+ * the wrong place when a seminar is a week away -- the client asked to
+ * be able to move it. Building it once into a string beats repeating
+ * the markup at every possible position: there is one copy to change.
+ */
+$__seminarStrip = '';
+if (!empty($seminars)) {
+    ob_start();
+    ?>
+<section class="ts-section" id="seminars">
+    <div class="ts-wrap">
+        <h2><?= te('Events') ?></h2><div class="ts-title-bar"></div>
+        <p class="ts-lead"><?= te('Special seminars and workshops for students and parents') ?></p>
+        <div class="ts-grid">
+            <?php foreach ($seminars as $sem): ?>
+                <?php $cover = \App\Services\SeminarService::coverSrc($sem['cover_image_url'] ?? null); ?>
+                <a href="<?= BASE_URL ?>/seminar/<?= (int) $sem['id'] ?>" class="ts-card ts-reveal" style="text-decoration:none; color:inherit; display:flex; flex-direction:column;">
+                    <?php if ($cover): ?>
+                        <img src="<?= htmlspecialchars($cover, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($sem['title'] ?? '', ENT_QUOTES, 'UTF-8') ?>" style="width:100%; border-radius:12px 12px 0 0; aspect-ratio:16/9; object-fit:cover;">
+                    <?php else: ?>
+                        <div style="width:100%; aspect-ratio:16/9; background:linear-gradient(135deg,#1D4ED8,#172554); border-radius:12px 12px 0 0; display:grid; place-items:center; color:#fff; font-size:2.5rem;">&#127891;</div>
+                    <?php endif; ?>
+                    <div style="padding:1rem; flex:1; display:flex; flex-direction:column;">
+                        <h3 style="margin:0 0 .4rem; font-size:1.05rem; color:#1E293B;"><?= htmlspecialchars($sem['title'] ?? '', ENT_QUOTES, 'UTF-8') ?></h3>
+                        <?php if (!empty($sem['event_date'])): ?>
+                            <div style="font-size:.85rem; color:#64748B; margin-bottom:.3rem;">&#128197; <?= date('l, j M Y', strtotime($sem['event_date'])) ?></div>
+                        <?php endif; ?>
+                        <?php if (!empty($sem['venue'])): ?>
+                            <div style="font-size:.85rem; color:#64748B;">&#128205; <?= htmlspecialchars($sem['venue'], ENT_QUOTES, 'UTF-8') ?></div>
+                        <?php endif; ?>
+                        <div style="margin-top:auto; padding-top:.8rem;">
+                            <span style="color:#1D4ED8; font-weight:600; font-size:.9rem;"><?= te('View details') ?> &rarr;</span>
+                        </div>
+                    </div>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+    <?php
+    $__seminarStrip = (string) ob_get_clean();
+}
+$__seminarAt = \App\Services\PublicSite::content('home_seminar_position');
+$__seminarAt = in_array($__seminarAt, ['after_hero', 'after_teacher', 'after_how', 'after_steps', 'after_classes', 'before_faq'], true)
+    ? $__seminarAt
+    : 'after_classes';
+/** Prints the strip if this is the slot the CMS picked, otherwise nothing. */
+$__seminarHere = static function (string $slot) use (&$__seminarStrip, &$__seminarAt): void {
+    if ($slot === $__seminarAt) {
+        echo $__seminarStrip;
+    }
+};
 require __DIR__ . '/_site.php';
 ?>
 <?php
@@ -280,6 +335,7 @@ if ($heroMediaRows !== []) {
 <?php endif; ?>
 
 <?php if ($teacher): ?>
+<?php $__seminarHere('after_hero'); ?>
 <section class="ts-section" id="teacher">
     <div class="ts-wrap ts-teacher ts-reveal">
         <div class="ts-teacher__img">
@@ -305,6 +361,7 @@ if ($heroMediaRows !== []) {
 <?php endif; ?>
 
 <?php if (\App\Services\PublicSite::isOn('show_how_section')): ?>
+<?php $__seminarHere('after_teacher'); ?>
 <section class="ts-section ts-section--alt" id="how">
     <div class="ts-wrap">
         <div class="ts-kicker"><?= te('How it works') ?></div>
@@ -336,6 +393,7 @@ if ($heroMediaRows !== []) {
 </section>
 <?php endif; ?>
 
+<?php $__seminarHere('after_how'); ?>
 <section class="ts-section" id="join-steps">
     <div class="ts-wrap">
         <div class="ts-kicker"><?= te('Joining') ?></div>
@@ -358,6 +416,7 @@ if ($heroMediaRows !== []) {
 
 <?php $posters = \App\Services\PublicSite::posterAds(4); ?>
 <?php if ($posters !== []): ?>
+<?php $__seminarHere('after_steps'); ?>
 <section class="ts-section ts-posters" id="posters" aria-labelledby="posters-title">
     <div class="ts-wrap">
         <h2 id="posters-title"><?= $sc('home_posters_title') ?></h2><div class="ts-title-bar"></div>
@@ -431,39 +490,9 @@ $__gradeCount = count($byGrade);
     </div>
 </section>
 
-<?php if (!empty($seminars)): ?>
-<section class="ts-section" id="seminars">
-    <div class="ts-wrap">
-        <h2><?= te('Upcoming Seminars') ?></h2><div class="ts-title-bar"></div>
-        <p class="ts-lead"><?= te('Special seminars and workshops for students and parents') ?></p>
-        <div class="ts-grid">
-            <?php foreach ($seminars as $sem): ?>
-                <?php $cover = \App\Services\SeminarService::coverSrc($sem['cover_image_url'] ?? null); ?>
-                <a href="<?= BASE_URL ?>/seminar/<?= (int) $sem['id'] ?>" class="ts-card ts-reveal" style="text-decoration:none; color:inherit; display:flex; flex-direction:column;">
-                    <?php if ($cover): ?>
-                        <img src="<?= htmlspecialchars($cover, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($sem['title'] ?? '', ENT_QUOTES, 'UTF-8') ?>" style="width:100%; border-radius:12px 12px 0 0; aspect-ratio:16/9; object-fit:cover;">
-                    <?php else: ?>
-                        <div style="width:100%; aspect-ratio:16/9; background:linear-gradient(135deg,#1D4ED8,#172554); border-radius:12px 12px 0 0; display:grid; place-items:center; color:#fff; font-size:2.5rem;">&#127891;</div>
-                    <?php endif; ?>
-                    <div style="padding:1rem; flex:1; display:flex; flex-direction:column;">
-                        <h3 style="margin:0 0 .4rem; font-size:1.05rem; color:#1E293B;"><?= htmlspecialchars($sem['title'] ?? '', ENT_QUOTES, 'UTF-8') ?></h3>
-                        <?php if (!empty($sem['event_date'])): ?>
-                            <div style="font-size:.85rem; color:#64748B; margin-bottom:.3rem;">&#128197; <?= date('l, j M Y', strtotime($sem['event_date'])) ?></div>
-                        <?php endif; ?>
-                        <?php if (!empty($sem['venue'])): ?>
-                            <div style="font-size:.85rem; color:#64748B;">&#128205; <?= htmlspecialchars($sem['venue'], ENT_QUOTES, 'UTF-8') ?></div>
-                        <?php endif; ?>
-                        <div style="margin-top:auto; padding-top:.8rem;">
-                            <span style="color:#1D4ED8; font-weight:600; font-size:.9rem;"><?= te('View details') ?> &rarr;</span>
-                        </div>
-                    </div>
-                </a>
-            <?php endforeach; ?>
-        </div>
-    </div>
-</section>
-<?php endif; ?>
+<?php $__seminarHere('after_classes'); ?>
 
+<?php $__seminarHere('before_faq'); ?>
 <section class="ts-section">
     <div class="ts-wrap ts-faq">
         <h2><?= $sc('home_faq_title') ?></h2><div class="ts-title-bar"></div>

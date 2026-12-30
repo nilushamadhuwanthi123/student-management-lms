@@ -69,6 +69,18 @@ $coordinators = $coordinators ?? [];
                 </select>
                 <div class="form-hint text-xs"><?= te('How tall the branch photo/video banner shows on the public Classes page.') ?></div>
             </div>
+
+            <?php $__br = '16:9'; ?>
+            <div class="form-group">
+                <label class="form-label" for="banner_ratio"><?= te('Photo/video frame shape (Classes page)') ?></label>
+                <select id="banner_ratio" name="banner_ratio" class="form-control">
+                    <option value="16:9" <?= $__br === '16:9' ? 'selected' : '' ?>><?= te('Wide 16:9 (landscape photo)') ?></option>
+                    <option value="4:3" <?= $__br === '4:3' ? 'selected' : '' ?>><?= te('4:3 (slightly taller)') ?></option>
+                    <option value="3:4" <?= $__br === '3:4' ? 'selected' : '' ?>><?= te('Portrait 3:4 (photo taken upright)') ?></option>
+                    <option value="9:16" <?= $__br === '9:16' ? 'selected' : '' ?>><?= te('Tall 9:16 (phone photo or reel)') ?></option>
+                </select>
+                <div class="form-hint text-xs"><?= te('Choose the shape that matches the photo. A portrait photo in a wide frame loses its top and bottom.') ?></div>
+            </div>
         </div>
 
         <!-- Location* -->

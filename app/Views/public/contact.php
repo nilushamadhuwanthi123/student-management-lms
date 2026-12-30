@@ -59,11 +59,11 @@ require __DIR__ . '/_site.php';
 <?php
 $waNumber = \App\Services\WhatsAppService::normalisePhone(PublicSite::content('contact_whatsapp'));
 $siteUrl  = PublicSite::externalUrl(PublicSite::content('contact_website_url'));
-$fbUrl    = PublicSite::externalUrl(PublicSite::content('contact_facebook_url'));
+$social   = PublicSite::socialLinks();
 $email    = trim(PublicSite::content('contact_email'));
 $email    = $email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
 ?>
-<?php if ($waNumber !== null || $siteUrl !== null || $fbUrl !== null || $email !== null): ?>
+<?php if ($waNumber !== null || $siteUrl !== null || $social !== [] || $email !== null): ?>
 <?php if (\App\Services\PublicSite::isOn('show_contact_online')): ?>
 <section class="ts-section">
     <div class="ts-wrap">
@@ -77,10 +77,21 @@ $email    = $email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) ? $email 
                 <a class="ts-btn ts-btn--line" target="_blank" rel="noopener"
                    href="<?= $e($siteUrl) ?>">&#127760; <?= $e(preg_replace('#^https?://#', '', $siteUrl)) ?></a>
             <?php endif; ?>
-            <?php if ($fbUrl !== null): ?>
+            <?php
+            // Facebook used to be written out here on its own. Every
+            // account the office has filled in and switched on is listed
+            // the same way now, so adding one in the CMS is enough -- no
+            // code change per network.
+            foreach ($social as $__s): ?>
                 <a class="ts-btn ts-btn--line" target="_blank" rel="noopener"
-                   href="<?= $e($fbUrl) ?>">&#128100; <?= te('Facebook') ?></a>
-            <?php endif; ?>
+                   href="<?= $e($__s['url']) ?>">
+                    <span style="display:inline-flex; width:1.1rem; height:1.1rem; border-radius:999px;
+                                 align-items:center; justify-content:center; font-size:.62rem;
+                                 font-weight:700; color:#fff; background:<?= $e($__s['colour']) ?>;"
+                          aria-hidden="true"><?= $e($__s['mark']) ?></span>
+                    <?= $e($__s['name']) ?>
+                </a>
+            <?php endforeach; ?>
             <?php if ($email !== null): ?>
                 <a class="ts-btn ts-btn--line" href="mailto:<?= $e($email) ?>">&#9993; <?= $e($email) ?></a>
             <?php endif; ?>

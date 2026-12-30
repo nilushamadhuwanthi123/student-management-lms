@@ -140,15 +140,26 @@ a.ts-poster:hover, a.ts-poster:focus-visible { transform: translateY(-4px); box-
    instead of the photo filling it. */
 .ts-branch-media { width: 100%; aspect-ratio: 16 / 9; max-height: 420px; overflow: hidden; background: rgba(var(--primary-rgb), .08); }
 .ts-branch-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* CMS-controlled (Institutes > Edit > "Photo/video banner size"):
-   small keeps 16:9 in a smaller box, large switches to 4:3 for a
-   portrait-ish photo that needs the height. */
-.ts-branch-media--small { aspect-ratio: 16 / 9; max-height: 240px; }
-.ts-branch-media--large { aspect-ratio: 4 / 3; max-height: 560px; }
+/* Size and shape are two CMS fields, not one.
+   "Photo/video banner size" sets how big the frame is; "frame shape"
+   sets its proportions. They used to be the same list, so a branch
+   could not be both small and portrait, and a phone photo was always
+   cropped to a wide strip. The shape class wins on aspect-ratio. */
+.ts-branch-media--small { max-height: 240px; }
+.ts-branch-media--large { max-height: 560px; }
+.ts-branch-media--r-16-9 { aspect-ratio: 16 / 9; }
+.ts-branch-media--r-4-3  { aspect-ratio: 4 / 3; }
+/* Portrait frames are capped by width, not height: a 9:16 box given a
+   full-width column would be taller than the screen. */
+.ts-branch-media--r-3-4  { aspect-ratio: 3 / 4; max-width: 420px; margin-inline: auto; }
+.ts-branch-media--r-9-16 { aspect-ratio: 9 / 16; max-width: 340px; margin-inline: auto; }
+.ts-branch-media--r-3-4, .ts-branch-media--r-9-16 { max-height: none; }
 @media (max-width: 880px) {
     .ts-branch-media { max-height: 340px; }
     .ts-branch-media--small { max-height: 220px; }
     .ts-branch-media--large { max-height: 420px; }
+    .ts-branch-media--r-3-4  { max-width: 320px; }
+    .ts-branch-media--r-9-16 { max-width: 260px; }
 }
 .ts-branch-num { position: absolute; top: .8rem; left: .8rem; z-index: 2; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ts-nav-bg); font-weight: 800; font-size: .85rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(2,6,23,.18); }
 .ts-branch-video { position: absolute; top: .8rem; right: .8rem; z-index: 2; display: flex; align-items: center; gap: .3rem; background: rgba(10,20,50,.6); backdrop-filter: blur(6px); color: #fff !important; font-size: .72rem; font-weight: 600; padding: .3rem .6rem; border-radius: 999px; text-decoration: none; }

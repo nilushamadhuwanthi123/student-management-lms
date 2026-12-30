@@ -51,13 +51,18 @@ require __DIR__ . '/_site.php';
                         <?php endif; ?>
                         <?php
                             $__bs = in_array($b['banner_size'] ?? '', ['small', 'medium', 'large'], true) ? $b['banner_size'] : 'medium';
+                            // Shape is its own CMS field: a photo taken upright
+                            // keeps its top and bottom instead of being cropped
+                            // into a wide strip.
+                            $__br = in_array($b['banner_ratio'] ?? '', ['16:9', '4:3', '3:4', '9:16'], true) ? $b['banner_ratio'] : '16:9';
+                            $__rc = 'ts-branch-media--r-' . str_replace(':', '-', $__br);
                         ?>
                         <?php if (!empty($b['photo'])): ?>
-                            <div class="ts-branch-media ts-branch-media--<?= $e($__bs) ?>">
+                            <div class="ts-branch-media ts-branch-media--<?= $e($__bs) ?> <?= $e($__rc) ?>">
                                 <img src="<?= BASE_URL . $e($b['photo']) ?>" alt="<?= te($b['name']) ?>" loading="lazy">
                             </div>
                         <?php else: ?>
-                            <div class="ts-branch-media ts-branch-media--<?= $e($__bs) ?>" style="background:linear-gradient(135deg,#0A2A6B,#1D4ED8); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:1.3rem; text-align:center; padding:0 1rem;">
+                            <div class="ts-branch-media ts-branch-media--<?= $e($__bs) ?> <?= $e($__rc) ?>" style="background:linear-gradient(135deg,#0A2A6B,#1D4ED8); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:1.3rem; text-align:center; padding:0 1rem;">
                                 <?= te($b['name']) ?>
                             </div>
                         <?php endif; ?>

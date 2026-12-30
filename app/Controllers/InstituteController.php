@@ -12,6 +12,14 @@ class InstituteController extends BaseController
     private \Institute $instituteModel;
     private \User $userModel;
 
+    /**
+     * The shapes a branch banner may take. Kept in one place because
+     * both create and update have to agree with the column's ENUM --
+     * a value outside it is rejected by MySQL, and the save fails with
+     * nothing on screen to say why.
+     */
+    private const BANNER_RATIOS = ['16:9', '4:3', '3:4', '9:16'];
+
     public function __construct()
     {
         parent::__construct();
@@ -100,6 +108,8 @@ class InstituteController extends BaseController
         // How this branch orders against the others on the public site
         // (Classes page, home page, footer). Lower shows first.
         $sortOrder     = (int) ($_POST['sort_order'] ?? 0);
+        $bannerRatio   = in_array($_POST['banner_ratio'] ?? '', self::BANNER_RATIOS, true)
+            ? $_POST['banner_ratio'] : '16:9';
         $bannerSize    = in_array($_POST['banner_size'] ?? '', ['small', 'medium', 'large'], true) ? $_POST['banner_size'] : 'medium';
 
         $errors = [];
@@ -129,6 +139,7 @@ class InstituteController extends BaseController
                 'status'             => $status,
                 'sort_order'         => $sortOrder,
                 'banner_size'        => $bannerSize,
+                'banner_ratio'       => $bannerRatio,
                 'created_at'         => date('Y-m-d H:i:s'),
                 'updated_at'         => date('Y-m-d H:i:s'),
             ]);
@@ -237,6 +248,8 @@ class InstituteController extends BaseController
         $videoUrl      = \Institute::videoHref($_POST['video_url'] ?? '');
         $status        = in_array($_POST['status'] ?? '', ['active', 'inactive'], true) ? $_POST['status'] : $institute['status'];
         $sortOrder     = (int) ($_POST['sort_order'] ?? $institute['sort_order'] ?? 0);
+        $bannerRatio   = in_array($_POST['banner_ratio'] ?? '', self::BANNER_RATIOS, true)
+            ? $_POST['banner_ratio'] : ($institute['banner_ratio'] ?? '16:9');
         $bannerSize    = in_array($_POST['banner_size'] ?? '', ['small', 'medium', 'large'], true) ? $_POST['banner_size'] : ($institute['banner_size'] ?? 'medium');
 
         try {
@@ -257,6 +270,7 @@ class InstituteController extends BaseController
                 'status'             => $status,
                 'sort_order'         => $sortOrder,
                 'banner_size'        => $bannerSize,
+                'banner_ratio'       => $bannerRatio,
                 'updated_at'         => date('Y-m-d H:i:s'),
             ] + (\App\Services\BranchScope::current()->isGlobal() ? [
                 // What the public website shows is the super admin's call.

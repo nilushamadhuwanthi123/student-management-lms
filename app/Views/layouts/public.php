@@ -267,6 +267,24 @@
         body { background: var(--bg); font-family: var(--ts-font-body); }
         .nav-fb { display: inline-flex; align-items: center; gap: .4rem; }
         .nav-fb svg { flex: none; }
+        /* The social row. Round marks rather than one wide text button,
+           so five accounts take less room in the menu than the single
+           Facebook button used to. */
+        .nav-social { display: inline-flex; align-items: center; gap: .35rem; }
+        .nav-social__dot {
+            width: 1.65rem; height: 1.65rem; border-radius: 999px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--dot, #334155); color: #fff !important;
+            font-size: .7rem; font-weight: 700; line-height: 1;
+            text-decoration: none; letter-spacing: -.02em;
+            transition: transform .18s ease, opacity .18s ease;
+        }
+        .nav-social__dot:hover { transform: translateY(-1px); opacity: .88; }
+        /* Sitting in a stacked mobile menu they would be one per line,
+           so the row keeps its own line and stays horizontal. */
+        @media (max-width: 1024px) {
+            .nav-social { width: 100%; padding: .35rem 0; }
+        }
 
         <?php if (\App\Services\PublicSite::content('nav_style') === 'solid'): ?>
         /* Solid bar: the chosen colour from the first scroll pixel, so
@@ -783,18 +801,24 @@
             <?php endif; ?>
             <li><a href="<?= BASE_URL ?>/contact" class="<?= ($activePage ?? '') === 'contact' ? 'active' : '' ?>"><?= te('Contact') ?></a></li>
             <?php
-            // Only shown when the switch is on AND a Facebook address has
-            // actually been entered on the Contact tab -- a button that
-            // goes nowhere is worse than no button.
-            $__fb = \App\Services\PublicSite::externalUrl(\App\Services\PublicSite::content('contact_facebook_url'));
+            // Every account the office filled in and left switched on.
+            // This used to be a single wide "Facebook" button sitting in
+            // the middle of the menu, which the client found awkward; it
+            // is a compact row of round marks now, and it grows as more
+            // accounts are added without the menu getting any longer.
+            $__social = \App\Services\PublicSite::socialLinks();
             ?>
-            <?php if (($__fb ?? '') !== '' && \App\Services\PublicSite::isOn('show_nav_facebook')): ?>
-            <li>
-                <a href="<?= htmlspecialchars((string) $__fb, ENT_QUOTES, 'UTF-8') ?>" class="nav-fb"
-                   target="_blank" rel="noopener noreferrer" aria-label="<?= te('Our Facebook page') ?>">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.45 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg>
-                    <span><?= te('Facebook') ?></span>
-                </a>
+            <?php if ($__social !== []): ?>
+            <li class="nav-social">
+                <?php foreach ($__social as $__s): ?>
+                    <a href="<?= htmlspecialchars($__s['url'], ENT_QUOTES, 'UTF-8') ?>"
+                       class="nav-social__dot" target="_blank" rel="noopener noreferrer"
+                       style="--dot:<?= htmlspecialchars($__s['colour'], ENT_QUOTES, 'UTF-8') ?>;"
+                       title="<?= htmlspecialchars($__s['name'], ENT_QUOTES, 'UTF-8') ?>"
+                       aria-label="<?= te('Our :network page', ['network' => $__s['name']]) ?>">
+                        <?= htmlspecialchars($__s['mark'], ENT_QUOTES, 'UTF-8') ?>
+                    </a>
+                <?php endforeach; ?>
             </li>
             <?php endif; ?>
             <li><a href="<?= BASE_URL ?>/lang/<?= (function_exists('lang_current') && lang_current() === 'si') ? 'en' : 'si' ?>" class="nav-lang" hreflang="<?= (function_exists('lang_current') && lang_current() === 'si') ? 'en' : 'si' ?>"><?= (function_exists('lang_current') && lang_current() === 'si') ? 'English' : 'සිංහල' ?></a></li>

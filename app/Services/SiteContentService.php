@@ -123,6 +123,23 @@ final class SiteContentService
         'none'  => ['Keep every folder closed'],
     ];
 
+    /**
+     * Where the upcoming-seminar strip sits on the home page.
+     *
+     * It was fixed near the bottom, under the classes. That is the
+     * wrong place when a seminar is days away, so the office can lift
+     * it towards the top for a week and drop it back afterwards --
+     * without anyone editing a template.
+     */
+    public const HOME_SEMINAR_POSITIONS = [
+        'after_hero'    => ['Right under the main slide (highest)'],
+        'after_teacher' => ['After the teacher introduction'],
+        'after_how'     => ['After "How the classes work"'],
+        'after_steps'   => ['After the four enrolment steps'],
+        'after_classes' => ['After the classes list (where it is now)'],
+        'before_faq'    => ['Just before the questions (lowest)'],
+    ];
+
     /** How the top menu bar behaves over the page. */
     public const NAV_STYLES = [
         'glass' => ['See-through, frosting as you scroll (the current look)'],
@@ -367,6 +384,38 @@ final class SiteContentService
             'default' => '1',
             'type'    => self::TYPE_TOGGLE,
             'group'   => 'visibility',
+        ],
+        'show_nav_instagram' => [
+            'label'   => 'Menu: show a Instagram button (uses the Instagram address on the Contact tab)',
+            'default' => '1',
+            'type'    => self::TYPE_TOGGLE,
+            'group'   => 'visibility',
+        ],
+        'show_nav_tiktok' => [
+            'label'   => 'Menu: show a TikTok button (uses the TikTok address on the Contact tab)',
+            'default' => '1',
+            'type'    => self::TYPE_TOGGLE,
+            'group'   => 'visibility',
+        ],
+        'show_nav_linkedin' => [
+            'label'   => 'Menu: show a LinkedIn button (uses the LinkedIn address on the Contact tab)',
+            'default' => '1',
+            'type'    => self::TYPE_TOGGLE,
+            'group'   => 'visibility',
+        ],
+        'show_nav_x' => [
+            'label'   => 'Menu: show a X (formerly Twitter) button (uses the X (formerly Twitter) address on the Contact tab)',
+            'default' => '1',
+            'type'    => self::TYPE_TOGGLE,
+            'group'   => 'visibility',
+        ],
+        'home_seminar_position' => [
+            'label'   => 'Home page: where the seminar strip sits',
+            'default' => 'after_classes',
+            'type'    => self::TYPE_CHOICE,
+            'group'   => 'posters',
+            'choices' => 'HOME_SEMINAR_POSITIONS',
+            'help'    => 'Move it up while a seminar is close, and back down afterwards.',
         ],
         'show_hero_text' => [
             'label'   => 'Home page: show the wording over the background photo',
@@ -910,6 +959,30 @@ final class SiteContentService
         ],
         'contact_facebook_url' => [
             'label'   => 'Facebook page address (leave blank to hide)',
+            'default' => '',
+            'type'    => self::TYPE_TEXT,
+            'group'   => 'contact',
+        ],
+        'contact_instagram_url' => [
+            'label'   => 'Instagram address (leave blank to hide)',
+            'default' => '',
+            'type'    => self::TYPE_TEXT,
+            'group'   => 'contact',
+        ],
+        'contact_tiktok_url' => [
+            'label'   => 'TikTok address (leave blank to hide)',
+            'default' => '',
+            'type'    => self::TYPE_TEXT,
+            'group'   => 'contact',
+        ],
+        'contact_linkedin_url' => [
+            'label'   => 'LinkedIn address (leave blank to hide)',
+            'default' => '',
+            'type'    => self::TYPE_TEXT,
+            'group'   => 'contact',
+        ],
+        'contact_x_url' => [
+            'label'   => 'X (formerly Twitter) address (leave blank to hide)',
             'default' => '',
             'type'    => self::TYPE_TEXT,
             'group'   => 'contact',

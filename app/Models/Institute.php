@@ -13,7 +13,7 @@ class Institute extends BaseModel
         'name', 'coordinator_id', 'location', 'map_url', 'phone1', 'phone2',
         'notes', 'status', 'created_at', 'updated_at',
         'is_public', 'public_show_fees', 'public_description', 'video_url',
-        'sort_order', 'banner_size',
+        'sort_order', 'banner_size', 'banner_ratio',
     ];
 
     /**
