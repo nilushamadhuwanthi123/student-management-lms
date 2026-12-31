@@ -104,8 +104,75 @@
         }
         return hexdec(substr($hex, 0, 2)) . ', ' . hexdec(substr($hex, 2, 2)) . ', ' . hexdec(substr($hex, 4, 2));
     };
+    /**
+     * The same brand colour, lifted enough to read on a dark page.
+     *
+     * A mid blue chosen for white paper is too heavy on #0B1220: the
+     * buttons and links made from it sink into the background. This
+     * raises its lightness and eases the saturation, the way the
+     * stylesheet's own dark palette does, so the client's colour is
+     * still theirs in dark mode and still legible.
+     */
+    $__lift = static function (string $hex): string {
+        $hex = ltrim(trim($hex), '#');
+        if (preg_match('/^[0-9A-Fa-f]{6}$/', $hex) !== 1) {
+            return '#7AA8FF';
+        }
+        $r = hexdec(substr($hex, 0, 2)) / 255;
+        $g = hexdec(substr($hex, 2, 2)) / 255;
+        $b = hexdec(substr($hex, 4, 2)) / 255;
+
+        $max = max($r, $g, $b);
+        $min = min($r, $g, $b);
+        $l = ($max + $min) / 2;
+        $d = $max - $min;
+
+        $h = 0.0;
+        $sat = 0.0;
+        if ($d > 0.00001) {
+            $sat = $l > 0.5 ? $d / (2 - $max - $min) : $d / ($max + $min);
+            if ($max === $r)      { $h = fmod(($g - $b) / $d + ($g < $b ? 6 : 0), 6); }
+            elseif ($max === $g)  { $h = ($b - $r) / $d + 2; }
+            else                  { $h = ($r - $g) / $d + 4; }
+            $h /= 6;
+        }
+
+        $l = max($l, 0.70);          // light enough against a dark page
+        $sat = min($sat, 0.92);
+
+        $toRgb = static function (float $p, float $q, float $t): float {
+            if ($t < 0) { $t += 1; }
+            if ($t > 1) { $t -= 1; }
+            if ($t < 1 / 6) { return $p + ($q - $p) * 6 * $t; }
+            if ($t < 1 / 2) { return $q; }
+            if ($t < 2 / 3) { return $p + ($q - $p) * (2 / 3 - $t) * 6; }
+
+            return $p;
+        };
+
+        if ($sat <= 0.00001) {
+            $v = (int) round($l * 255);
+            return sprintf('#%02X%02X%02X', $v, $v, $v);
+        }
+
+        $q = $l < 0.5 ? $l * (1 + $sat) : $l + $sat - $l * $sat;
+        $pp = 2 * $l - $q;
+
+        return sprintf(
+            '#%02X%02X%02X',
+            (int) round($toRgb($pp, $q, $h + 1 / 3) * 255),
+            (int) round($toRgb($pp, $q, $h) * 255),
+            (int) round($toRgb($pp, $q, $h - 1 / 3) * 255)
+        );
+    };
+
+    $__priDark = $__lift($__pri);
+    $__secDark = $__lift($__sec);
+
     $__priRgb = $__rgb($__pri);
     $__secRgb = $__rgb($__sec);
+    $__priDarkRgb = $__rgb($__priDark);
+    $__secDarkRgb = $__rgb($__secDark);
     $__nbgRgb = $__rgb($__nbg);
     $__accRgb = $__rgb($__acc);
 
@@ -239,18 +306,44 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=<?= @filemtime(BASE_PATH . '/public/assets/css/style.css') ?: 1 ?>">
 
     <?php /* After style.css on purpose. Both this and the stylesheet
-             set --primary, --secondary and --bg on :root, at the same
-             specificity, so whichever comes last wins. With this block
-             first, the stylesheet quietly overrode the chosen colours:
-             --ts-nav-bg and the rest took effect, because nothing else
-             defines those, so the menu bar changed and the buttons and
-             page did not -- a style that looked half applied. */ ?>
+             set --primary, --secondary and --bg, so whichever comes
+             last wins. With this block first, the stylesheet quietly
+             overrode the chosen colours: --ts-nav-bg and the rest took
+             effect, because nothing else defines those, so the menu bar
+             changed and the buttons and page did not -- a style that
+             looked half applied.
+
+             The colours that differ between light and dark are written
+             per theme, not on :root. On :root they also beat the
+             stylesheet's [data-theme="dark"] block -- same specificity,
+             later in the file -- which is why the page stayed white
+             behind dark cards when someone tapped the moon. Everything
+             that means the same in both themes (the menu bar, the
+             accent, fonts, the corner radius) stays on :root. */ ?>
     <style id="tsTheme">
-        :root {
+        [data-theme="light"] {
             --primary: <?= $__pri ?>;
             --primary-hover: <?= $__pri ?>;
             --secondary: <?= $__sec ?>;
             --bg: <?= $__pbg ?>;
+            --primary-rgb: <?= $__priRgb ?>;
+            --secondary-rgb: <?= $__secRgb ?>;
+            /* What to write on top of the brand colour. */
+            --on-primary: #FFFFFF;
+        }
+        [data-theme="dark"] {
+            /* The same brand colour, lifted to read on a dark page.
+               --bg is left to the stylesheet's dark palette. */
+            --primary: <?= $__priDark ?>;
+            --primary-hover: <?= $__priDark ?>;
+            --secondary: <?= $__secDark ?>;
+            --primary-rgb: <?= $__priDarkRgb ?>;
+            --secondary-rgb: <?= $__secDarkRgb ?>;
+            /* The lifted brand colour is light, so white on it would
+               be unreadable: a filled button wants dark writing. */
+            --on-primary: #0B1220;
+        }
+        :root {
             --ts-nav-bg: <?= $__nbg ?>;
             --ts-nav-text: <?= $__ntx ?>;
             --ts-nav-text-scrolled: <?= $__ntxScrolled ?>;
@@ -259,8 +352,6 @@
             --ts-radius: <?= $__rad ?>px;
             --ts-font-body: <?= $__fontBody ?>;
             --ts-font-head: <?= $__fontHead ?>;
-            --primary-rgb: <?= $__priRgb ?>;
-            --secondary-rgb: <?= $__secRgb ?>;
             --ts-nav-rgb: <?= $__nbgRgb ?>;
             --ts-accent-rgb: <?= $__accRgb ?>;
         }

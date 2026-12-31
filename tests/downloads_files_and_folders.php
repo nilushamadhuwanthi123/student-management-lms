@@ -71,6 +71,63 @@ function req(string $url, string $sid, ?array $post = null, array $files = []): 
     return ['code' => $code, 'body' => $body, 'type' => $type];
 }
 
+/** Just the headers, for checking how a file is handed over. */
+function reqHead(string $url, string $sid): string
+{
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_NOBODY => false,
+        CURLOPT_TIMEOUT => 60, CURLOPT_COOKIE => 'STUDENT_MGMT_SESSID=' . $sid,
+        CURLOPT_WRITEFUNCTION => static fn ($c, $d) => strlen($d),
+        CURLOPT_HEADERFUNCTION => static function ($c, $h) use (&$head) { $head .= $h; return strlen($h); },
+    ]);
+    $head = '';
+    curl_exec($ch);
+    curl_close($ch);
+
+    return $head;
+}
+
+
+/**
+ * The names inside a stored zip, read from its local headers.
+ *
+ * @return list<string>
+ */
+function zipNames(string $zip): array
+{
+    $names = [];
+    $at = 0;
+    while (($at = strpos($zip, "PK\x03\x04", $at)) !== false) {
+        $h = unpack('vver/vflag/vmethod/vtime/vdate/Vcrc/Vcsize/Vsize/vnamelen/vextralen',
+                    substr($zip, $at + 4, 26));
+        if ($h === false) { break; }
+        $names[] = substr($zip, $at + 30, (int) $h['namelen']);
+        $at += 30 + (int) $h['namelen'] + (int) $h['extralen'] + (int) $h['csize'];
+    }
+
+    return $names;
+}
+
+/** The contents of one entry, by the end of its name. */
+function zipRead(string $zip, string $endsWith): ?string
+{
+    $at = 0;
+    while (($at = strpos($zip, "PK\x03\x04", $at)) !== false) {
+        $h = unpack('vver/vflag/vmethod/vtime/vdate/Vcrc/Vcsize/Vsize/vnamelen/vextralen',
+                    substr($zip, $at + 4, 26));
+        if ($h === false) { return null; }
+        $name = substr($zip, $at + 30, (int) $h['namelen']);
+        $start = $at + 30 + (int) $h['namelen'] + (int) $h['extralen'];
+        if (str_ends_with($name, $endsWith)) {
+            return substr($zip, $start, (int) $h['csize']);
+        }
+        $at = $start + (int) $h['csize'];
+    }
+
+    return null;
+}
+
 function tokenOf(string $html): string
 {
     return preg_match('/name="_csrf_token" value="([^"]+)"/', $html, $m) ? $m[1] : '';
@@ -175,6 +232,58 @@ echo "\nDownloading one\n";
 $got = req($BASE . '/downloads/' . (int) $txtRow['id'] . '/file', $sid);
 ok('the file comes down', $got['code'] === 200, 'HTTP ' . $got['code']);
 ok('and the bytes are the bytes that went up', $got['body'] === $txtBytes);
+
+// ---- opening versus saving --------------------------------------------
+echo "\nOpening a paper, and saving one\n";
+$pdfRow = null;
+foreach ($rows as $r) { if ($r['mime'] === 'application/pdf') { $pdfRow = $r; } }
+
+$opened = reqHead($BASE . '/downloads/' . (int) $pdfRow['id'] . '/file', $sid);
+ok('tapping a paper opens it to read',
+   str_contains(strtolower($opened), 'content-disposition: inline'),
+   trim(strstr($opened, 'Content-Disposition') ?: 'no disposition'));
+
+$saved = reqHead($BASE . '/downloads/' . (int) $pdfRow['id'] . '/file?download=1', $sid);
+ok('and the save button sends it as a file to keep',
+   str_contains(strtolower($saved), 'content-disposition: attachment'),
+   trim(strstr($saved, 'Content-Disposition') ?: 'no disposition'));
+
+$docLike = reqHead($BASE . '/downloads/' . (int) $txtRow['id'] . '/file', $sid);
+ok('a kind the browser can show is still shown',
+   str_contains(strtolower($docLike), 'inline'));
+
+ok('the page offers a way to save without opening',
+   str_contains($pub['body'], 'data-save='));
+
+// ---- the whole folder in one go ---------------------------------------
+echo "\nThe whole folder in one zip\n";
+ok('the page offers it', str_contains($pub['body'], 'folder.zip?path='));
+
+$zip = req($BASE . '/downloads/folder.zip?path=' . rawurlencode($folder), $sid);
+ok('the zip comes down', $zip['code'] === 200, 'HTTP ' . $zip['code']);
+ok('and is really a zip', str_starts_with($zip['body'], "PK"), bin2hex(substr($zip['body'], 0, 2)));
+
+// Read the zip without the zip extension, which this XAMPP does not
+// load -- the same reason the application writes one by hand.
+$inside = zipNames($zip['body']);
+$readBack = zipRead($zip['body'], 'notes.txt');
+
+ok('it holds every file in the folder', count($inside) >= 3, implode(', ', $inside));
+ok('and the bytes inside are the bytes that went up', $readBack === $txtBytes);
+
+// A parent folder must bring the folders under it too.
+$parentZip = req($BASE . '/downloads/folder.zip?path=' . rawurlencode('ZZ Test Grade 11'), $sid);
+ok('asking for the top folder brings everything below it',
+   $parentZip['code'] === 200 && str_starts_with($parentZip['body'], 'PK'),
+   'HTTP ' . $parentZip['code']);
+
+$nested = zipNames($parentZip['body']);
+ok('and keeps the folder names inside the zip',
+   count(array_filter($nested, static fn ($n) => str_contains($n, '/'))) > 0,
+   implode(', ', array_slice($nested, 0, 4)));
+
+$nowhere = req($BASE . '/downloads/folder.zip?path=' . rawurlencode('ZZ No Such Folder'), $sid);
+ok('a folder that does not exist is a plain 404', $nowhere['code'] === 404, 'HTTP ' . $nowhere['code']);
 
 // ---- switched off means gone -----------------------------------------
 echo "\nA file that is switched off\n";

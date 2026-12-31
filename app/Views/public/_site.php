@@ -26,7 +26,7 @@ if (!function_exists('site_days')) {
 .ts-btn { display: inline-flex; align-items: center; gap: .45rem; padding: .78rem 1.35rem; border-radius: 999px; font-weight: 700; text-decoration: none; font-size: .95rem; border: 2px solid transparent; }
 .ts-btn--yellow { background: #FACC15; color: var(--ts-nav-bg) !important; }
 .ts-btn--ghost { border-color: rgba(255,255,255,.55); color: #fff; }
-.ts-btn--blue { background: var(--primary); color: #fff; }
+.ts-btn--blue { background: var(--primary); color: var(--on-primary, #fff); }
 .ts-btn--line { border-color: var(--primary); color: var(--primary); background: #fff; }
 .ts-chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.4rem; }
 .ts-chip { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); padding: .3rem .8rem; border-radius: 999px; font-size: .85rem; }

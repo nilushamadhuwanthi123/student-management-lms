@@ -163,6 +163,11 @@ class DownloadController extends BaseController
     /**
      * Hand over an uploaded file.
      *
+     * By default it opens: a past paper should appear in the browser
+     * so the student can read it and decide, and save it only if they
+     * want it. Asking for ?download=1 sends it as an attachment
+     * instead, which is what the save button beside it does.
+     *
      * It is served through here rather than linked straight into the
      * uploads folder so that a file belonging to a deactivated item
      * stops being reachable the moment it is switched off, and so the
@@ -179,23 +184,141 @@ class DownloadController extends BaseController
             return;
         }
 
-        $root = realpath(dirname(__DIR__, 2) . '/public/uploads/downloads');
-        $full = realpath(dirname(__DIR__, 2) . '/public' . $item['file_path']);
-
-        if ($root === false || $full === false || !str_starts_with($full, $root) || !is_file($full)) {
+        $full = $this->safePath((string) $item['file_path']);
+        if ($full === null) {
             http_response_code(404);
             echo t('That file is not available.');
             return;
         }
 
         $name = (string) ($item['original_name'] ?: basename($full));
+        $mime = (string) ($item['mime'] ?: 'application/octet-stream');
 
-        header('Content-Type: ' . ($item['mime'] ?: 'application/octet-stream'));
+        // Only ask the browser to keep it when the person asked. And
+        // only a kind the browser can actually show is shown: a .docx
+        // left inline just downloads anyway, with a worse name.
+        $wantsSave = ($_GET['download'] ?? '') !== '';
+        $canShow = in_array($mime, [
+            'application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'text/plain',
+        ], true);
+        $how = ($wantsSave || !$canShow) ? 'attachment' : 'inline';
+
+        header('Content-Type: ' . $mime);
         header('Content-Length: ' . filesize($full));
-        header('Content-Disposition: attachment; filename="' . rawurlencode($name) . '"');
+        header('Content-Disposition: ' . $how . '; filename="' . rawurlencode($name) . '"');
         header('X-Content-Type-Options: nosniff');
         header('Cache-Control: private, max-age=600');
         readfile($full);
+    }
+
+    /**
+     * Everything in one folder, as a single zip.
+     *
+     * A parent who wants the whole of Grade 11 should not have to tap
+     * twenty files one at a time. The folder is named by its category
+     * path, and everything inside it -- its sub-folders included --
+     * goes in, keeping the folder names inside the zip so the files
+     * arrive sorted rather than as a heap.
+     *
+     * Links cannot be put in a zip, so the ones in the folder are
+     * written into a small text file alongside instead of being lost
+     * without a word.
+     */
+    public function folderZip(): void
+    {
+        $path = trim((string) ($_GET['path'] ?? ''));
+        if ($path === '' || mb_strlen($path) > 255) {
+            http_response_code(404);
+            echo t('That folder is not available.');
+            return;
+        }
+
+        // The folder itself and everything nested under it.
+        $stmt = $this->db->prepare(
+            "SELECT * FROM site_downloads
+              WHERE is_active = 1 AND (category = :exact OR category LIKE :under)
+              ORDER BY category ASC, sort_order ASC, id ASC"
+        );
+        $stmt->execute([':exact' => $path, ':under' => $path . '/%']);
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        $files = array_values(array_filter($rows, static fn ($r) => !empty($r['file_path'])));
+        $links = array_values(array_filter($rows, static fn ($r) => empty($r['file_path'])));
+
+        if ($files === [] && $links === []) {
+            http_response_code(404);
+            echo t('That folder is empty.');
+            return;
+        }
+
+        // Written to a temporary file first, so Content-Length can be
+        // sent: a browser showing "unknown size" on a 60MB download is
+        // a browser the parent gives up on.
+        $tmp = tempnam(sys_get_temp_dir(), 'dlzip');
+        $handle = $tmp !== false ? fopen($tmp, 'w+b') : false;
+        if ($tmp === false || $handle === false) {
+            http_response_code(500);
+            echo t('The zip could not be made. Try the files one at a time.');
+            return;
+        }
+
+        $zip = new \App\Services\ZipWriter($handle);
+        $used = [];
+
+        foreach ($files as $r) {
+            $full = $this->safePath((string) $r['file_path']);
+            if ($full === null) { continue; }
+
+            // Keep the shape of the folders inside the zip, with the
+            // folder the person asked for as the top level.
+            $inner = trim(substr((string) $r['category'], strlen($path)), '/');
+            $leaf = self::safeName((string) ($r['original_name'] ?: basename($full)));
+            $entry = ($inner !== '' ? $inner . '/' : '') . $leaf;
+
+            // Two papers with the same file name must not overwrite
+            // each other inside the zip.
+            $n = 1;
+            $base = $entry;
+            while (isset($used[strtolower($entry)])) {
+                $dot = strrpos($base, '.');
+                $n++;
+                $entry = $dot === false
+                    ? $base . ' (' . $n . ')'
+                    : substr($base, 0, $dot) . ' (' . $n . ')' . substr($base, $dot);
+            }
+            $used[strtolower($entry)] = true;
+
+            $zip->addFile($full, $entry);
+        }
+
+        if ($links !== []) {
+            $text = t('These are kept somewhere else, so they are links rather than files:') . "\r\n\r\n";
+            foreach ($links as $l) {
+                $text .= $l['title'] . "\r\n" . $l['drive_url'] . "\r\n\r\n";
+            }
+            $zip->addFromString('links.txt', $text);
+        }
+
+        $added = $zip->count();
+        $zip->close();
+        fclose($handle);
+
+        if ($added === 0) {
+            @unlink($tmp);
+            http_response_code(404);
+            echo t('That folder is empty.');
+            return;
+        }
+
+        $name = self::safeName(str_replace('/', ' - ', $path)) . '.zip';
+
+        header('Content-Type: application/zip');
+        header('Content-Length: ' . filesize($tmp));
+        header('Content-Disposition: attachment; filename="' . rawurlencode($name) . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=0');
+        readfile($tmp);
+        @unlink($tmp);
     }
 
     public function update(string $id): void
@@ -273,5 +396,32 @@ class DownloadController extends BaseController
         } catch (\Throwable $e) {
             error_log('Audit log failed: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * The real path of a stored file, or null if it is not one.
+     *
+     * A row whose path had been tampered with to climb out of the
+     * uploads folder would otherwise hand over anything on the disk.
+     */
+    private function safePath(string $stored): ?string
+    {
+        $root = realpath(dirname(__DIR__, 2) . '/public/uploads/downloads');
+        $full = realpath(dirname(__DIR__, 2) . '/public' . $stored);
+
+        if ($root === false || $full === false || !str_starts_with($full, $root) || !is_file($full)) {
+            return null;
+        }
+
+        return $full;
+    }
+
+    /** A name safe to write into a zip and onto someone's disk. */
+    private static function safeName(string $name): string
+    {
+        $name = preg_replace('/[\x00-\x1F\/\\\\:*?"<>|]+/u', ' ', $name) ?? $name;
+        $name = trim(preg_replace('/\s+/u', ' ', $name) ?? $name);
+
+        return $name !== '' ? mb_substr($name, 0, 120) : 'file';
     }
 }

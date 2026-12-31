@@ -3264,4 +3264,11 @@ return [
     '{name} is empty.' => '{name} හිස්.',
     '{name} is larger than this server accepts.' => '{name} මේ server එක බාරගන්න ප්‍රමාණයට වඩා ලොකුයි.',
     '{n} files added.' => 'ගොනු {n} ක් එකතු කළා.',
+    'Download all' => 'සියල්ල බාගන්න',
+    'Download all {n} files in {folder} as one zip' => '{folder} හි ගොනු {n} ම එක zip එකකින් බාගන්න',
+    'Save {name}' => '{name} සුරකින්න',
+    'That folder is empty.' => 'ඒ folder එක හිස්.',
+    'That folder is not available.' => 'ඒ folder එක ලබාගත නොහැකියි.',
+    'The zip could not be made. Try the files one at a time.' => 'Zip එක හදන්න බැරි වුණා. ගොනු එකින් එක බාගන්න.',
+    'These are kept somewhere else, so they are links rather than files:' => 'මේවා තියෙන්නේ වෙන තැනක, ඒ නිසා ගොනු නෙවෙයි සබැඳි:',
 ];

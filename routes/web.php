@@ -178,6 +178,9 @@ $router->get('/downloads', ['App\Controllers\DownloadController', 'index']);
 // An uploaded file is handed over by the controller, not linked
 // straight into the uploads folder: see DownloadController::file().
 $router->get('/downloads/{id}/file', ['App\Controllers\DownloadController', 'file']);
+// A whole folder at once, zipped. The folder is named by ?path=,
+// so it needs no id of its own.
+$router->get('/downloads/folder.zip', ['App\Controllers\DownloadController', 'folderZip']);
 $router->get('/events', ['App\Controllers\PublicController', 'events']);
 $router->get('/enroll', ['App\Controllers\EnrollmentController', 'form']);
 $router->post('/enroll', ['App\Controllers\EnrollmentController', 'store']);
