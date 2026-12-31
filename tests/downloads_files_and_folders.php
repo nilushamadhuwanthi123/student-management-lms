@@ -1,0 +1,291 @@
+<?php
+/**
+ * Downloads: many files at once, and folders inside folders.
+ *
+ * The client asked for both -- to put a lot of files up in one go
+ * instead of sharing each from Drive, and for more structure than a
+ * single flat folder. This walks the whole way through: upload
+ * several files together into a nested folder, see them appear on the
+ * public page under the right headings, download one and check the
+ * bytes are the bytes that went up, check a deactivated file stops
+ * being reachable, check a file of a kind that is not allowed is
+ * refused, and check deleting an item takes its file off the disk.
+ *
+ * Everything it creates is removed at the end, files included.
+ */
+declare(strict_types=1);
+
+require __DIR__ . '/_crawl_boot.php';
+
+$db   = crawl_db();
+$BASE = crawl_base_url();
+$root = dirname(__DIR__);
+$pass = 0;
+$fail = 0;
+$made = [];
+
+function ok(string $what, bool $good, string $detail = ''): void
+{
+    global $pass, $fail;
+    if ($good) { $pass++; printf("  ok      %s%s\n", $what, $detail !== '' ? "   $detail" : ''); }
+    else       { $fail++; printf("  FAILED  %s%s\n", $what, $detail !== '' ? "   -- $detail" : ''); }
+}
+
+$u = $db->query(
+    "SELECT id, full_name, COALESCE(credential_version,1) cv
+       FROM users WHERE role='super_admin' AND status='active' ORDER BY id LIMIT 1"
+)->fetch(PDO::FETCH_ASSOC);
+if ($u === false) { fwrite(STDERR, "No active super admin.\n"); exit(2); }
+
+$sid = 'dl' . bin2hex(random_bytes(9));
+$data = [
+    'user_id' => (int) $u['id'], 'user_name' => $u['full_name'], 'user_role' => 'super_admin',
+    'user_status' => 'active', 'user_institute_id' => null, 'user_display_id' => null,
+    'user_type' => 'user', 'credential_version' => (int) $u['cv'],
+    'last_activity' => time(), 'lang' => 'en',
+];
+$enc = '';
+foreach ($data as $k => $v) { $enc .= $k . '|' . serialize($v); }
+$dir = session_save_path() ?: sys_get_temp_dir();
+$sessFile = rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . 'sess_' . $sid;
+file_put_contents($sessFile, $enc);
+
+function req(string $url, string $sid, ?array $post = null, array $files = []): array
+{
+    $ch = curl_init($url);
+    $opts = [
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_TIMEOUT => 90, CURLOPT_COOKIE => 'STUDENT_MGMT_SESSID=' . $sid . '; lms_lang=en',
+    ];
+    if ($post !== null) {
+        foreach ($files as $field => $path) { $post[$field] = new CURLFile($path); }
+        $opts[CURLOPT_POST] = true;
+        $opts[CURLOPT_POSTFIELDS] = $files === [] ? http_build_query($post) : $post;
+    }
+    curl_setopt_array($ch, $opts);
+    $body = (string) curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $type = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+    curl_close($ch);
+
+    return ['code' => $code, 'body' => $body, 'type' => $type];
+}
+
+function tokenOf(string $html): string
+{
+    return preg_match('/name="_csrf_token" value="([^"]+)"/', $html, $m) ? $m[1] : '';
+}
+
+echo "Downloads: many files at once, and folders inside folders\n";
+echo str_repeat('=', 72) . "\n";
+
+$before = (int) $db->query("SELECT COUNT(*) FROM site_downloads")->fetchColumn();
+$tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'zzdl' . bin2hex(random_bytes(4));
+@mkdir($tmp);
+
+// Three real files of three kinds, with contents we can recognise.
+$pdfBytes = "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
+$pngBytes = base64_decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+);
+$txtBytes = "Grade 11 revision notes, term one.\nThis line proves the bytes came back.\n";
+
+file_put_contents("$tmp/Paper 2024 - Term 1.pdf", $pdfBytes);
+file_put_contents("$tmp/diagram.png", $pngBytes);
+file_put_contents("$tmp/notes.txt", $txtBytes);
+
+$manage = req("$BASE/downloads/manage", $sid);
+ok('the manage page opens', $manage['code'] === 200, 'HTTP ' . $manage['code']);
+ok('it offers more than one file at a time', str_contains($manage['body'], 'name="files[]"')
+   && str_contains($manage['body'], 'multiple'));
+ok('and still offers a link for a whole Drive folder', str_contains($manage['body'], 'name="drive_url"'));
+
+$tok = tokenOf($manage['body']);
+ok('it carries a CSRF token', $tok !== '');
+
+// ---- three files at once, into a folder three deep -------------------
+echo "\nThree files at once, into Grade 11 / Science / 1st Term\n";
+$folder = 'ZZ Test Grade 11/Science/1st Term';
+
+$ch = curl_init("$BASE/downloads/manage");
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 90,
+    CURLOPT_COOKIE => 'STUDENT_MGMT_SESSID=' . $sid . '; lms_lang=en',
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => [
+        '_csrf_token' => $tok,
+        'category'    => $folder,
+        'title'       => '',
+        'sort_order'  => '0',
+        'is_active'   => '1',
+        'files[0]'    => new CURLFile("$tmp/Paper 2024 - Term 1.pdf"),
+        'files[1]'    => new CURLFile("$tmp/diagram.png"),
+        'files[2]'    => new CURLFile("$tmp/notes.txt"),
+    ],
+]);
+$up = (string) curl_exec($ch);
+curl_close($ch);
+
+$rows = $db->prepare("SELECT * FROM site_downloads WHERE category = :c ORDER BY sort_order, id");
+$rows->execute([':c' => $folder]);
+$rows = $rows->fetchAll(PDO::FETCH_ASSOC);
+foreach ($rows as $r) { $made[] = (int) $r['id']; }
+
+ok('all three went up in one go', count($rows) === 3, count($rows) . ' added');
+
+$titles = array_column($rows, 'title');
+ok('each is named after its own file, not all the same',
+   count(array_unique($titles)) === count($titles), implode(' | ', $titles));
+ok('the name is tidied, without the extension',
+   in_array('Paper 2024   Term 1', $titles, true) || in_array('Paper 2024 - Term 1', $titles, true)
+   || in_array('Paper 2024   Term 1', array_map('trim', $titles), true),
+   implode(' | ', $titles));
+
+$kinds = array_column($rows, 'mime');
+sort($kinds);
+ok('each is stored with what it really is',
+   $kinds === ['application/pdf', 'image/png', 'text/plain'], implode(', ', $kinds));
+
+$onDisk = 0;
+foreach ($rows as $r) {
+    if (is_file($root . '/public' . $r['file_path'])) { $onDisk++; }
+}
+ok('all three files are on the disk', $onDisk === 3, "$onDisk of 3");
+
+ok('none of them is holding a link as well',
+   count(array_filter($rows, static fn ($r) => $r['drive_url'] !== null)) === 0);
+
+// ---- the public page --------------------------------------------------
+echo "\nWhat a visitor sees\n";
+$pub = req("$BASE/downloads", $sid);
+ok('the Downloads page opens', $pub['code'] === 200, 'HTTP ' . $pub['code']);
+ok('the top folder is there', str_contains($pub['body'], 'ZZ Test Grade 11'));
+ok('the folder inside it is there', str_contains($pub['body'], 'Science'));
+ok('and the one inside that', str_contains($pub['body'], '1st Term'));
+
+$txtRow = null;
+foreach ($rows as $r) { if ($r['mime'] === 'text/plain') { $txtRow = $r; } }
+ok('an uploaded file is offered by this site, not by a link elsewhere',
+   $txtRow !== null && str_contains($pub['body'], '/downloads/' . (int) $txtRow['id'] . '/file'));
+ok('and says how big it is before anyone taps it',
+   (bool) preg_match('/ts-dl-item__meta/', $pub['body']));
+
+// ---- downloading one --------------------------------------------------
+echo "\nDownloading one\n";
+$got = req($BASE . '/downloads/' . (int) $txtRow['id'] . '/file', $sid);
+ok('the file comes down', $got['code'] === 200, 'HTTP ' . $got['code']);
+ok('and the bytes are the bytes that went up', $got['body'] === $txtBytes);
+
+// ---- switched off means gone -----------------------------------------
+echo "\nA file that is switched off\n";
+$page = req("$BASE/downloads/manage", $sid);
+req($BASE . '/downloads/' . (int) $txtRow['id'] . '/toggle', $sid, ['_csrf_token' => tokenOf($page['body'])]);
+$hidden = req($BASE . '/downloads/' . (int) $txtRow['id'] . '/file', $sid);
+ok('stops being reachable at once', $hidden['code'] === 404, 'HTTP ' . $hidden['code']);
+
+$page = req("$BASE/downloads/manage", $sid);
+req($BASE . '/downloads/' . (int) $txtRow['id'] . '/toggle', $sid, ['_csrf_token' => tokenOf($page['body'])]);
+$backOn = req($BASE . '/downloads/' . (int) $txtRow['id'] . '/file', $sid);
+ok('and comes back when switched on again', $backOn['code'] === 200, 'HTTP ' . $backOn['code']);
+
+// ---- a kind of file that must not go up ------------------------------
+echo "\nA file that must not go up\n";
+file_put_contents("$tmp/sneaky.pdf", "<?php echo 'hello'; ?>\n");
+$countBefore = (int) $db->query("SELECT COUNT(*) FROM site_downloads")->fetchColumn();
+$page = req("$BASE/downloads/manage", $sid);
+$ch = curl_init("$BASE/downloads/manage");
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 60,
+    CURLOPT_COOKIE => 'STUDENT_MGMT_SESSID=' . $sid . '; lms_lang=en',
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => [
+        '_csrf_token' => tokenOf($page['body']),
+        'category' => $folder, 'title' => '', 'sort_order' => '0', 'is_active' => '1',
+        'files[0]' => new CURLFile("$tmp/sneaky.pdf"),
+    ],
+]);
+$refusedBody = (string) curl_exec($ch);
+curl_close($ch);
+$countAfter = (int) $db->query("SELECT COUNT(*) FROM site_downloads")->fetchColumn();
+
+ok('a PHP file named .pdf is refused on its contents, not its name',
+   $countAfter === $countBefore, "$countBefore -> $countAfter");
+ok('and the office is told why',
+   str_contains($refusedBody, 'cannot go up here') || str_contains($refusedBody, 'text/x-php')
+   || str_contains($refusedBody, 'text/plain'));
+
+// ---- one at a time still works, with a typed title --------------------
+echo "\nOne file, with a title typed by the office\n";
+$page = req("$BASE/downloads/manage", $sid);
+$ch = curl_init("$BASE/downloads/manage");
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 60,
+    CURLOPT_COOKIE => 'STUDENT_MGMT_SESSID=' . $sid . '; lms_lang=en',
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => [
+        '_csrf_token' => tokenOf($page['body']),
+        'category' => $folder, 'title' => 'ZZ Model Paper', 'sort_order' => '9', 'is_active' => '1',
+        'files[0]' => new CURLFile("$tmp/diagram.png"),
+    ],
+]);
+curl_exec($ch);
+curl_close($ch);
+
+$one = $db->prepare("SELECT * FROM site_downloads WHERE title = 'ZZ Model Paper' LIMIT 1");
+$one->execute();
+$one = $one->fetch(PDO::FETCH_ASSOC);
+ok('the typed title is kept', $one !== false);
+if ($one !== false) { $made[] = (int) $one['id']; }
+
+// ---- a link still works -----------------------------------------------
+echo "\nA link still works\n";
+$page = req("$BASE/downloads/manage", $sid);
+req("$BASE/downloads/manage", $sid, [
+    '_csrf_token' => tokenOf($page['body']),
+    'title' => 'ZZ Drive folder', 'category' => $folder,
+    'drive_url' => 'https://drive.google.com/drive/folders/zztest',
+    'sort_order' => '20', 'is_active' => '1',
+]);
+$link = $db->query("SELECT * FROM site_downloads WHERE title = 'ZZ Drive folder' LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+ok('a link item is still added', $link !== false);
+ok('and holds no file', $link !== false && $link['file_path'] === null);
+if ($link !== false) { $made[] = (int) $link['id']; }
+
+// ---- deleting takes the file with it ----------------------------------
+echo "\nDeleting an item\n";
+$doomed = $rows[0];
+$doomedPath = $root . '/public' . $doomed['file_path'];
+ok('its file is on the disk to begin with', is_file($doomedPath));
+$page = req("$BASE/downloads/manage", $sid);
+req($BASE . '/downloads/' . (int) $doomed['id'] . '/delete', $sid, ['_csrf_token' => tokenOf($page['body'])]);
+clearstatcache();
+ok('and is gone from the disk afterwards', !is_file($doomedPath));
+$made = array_values(array_filter($made, static fn ($id) => $id !== (int) $doomed['id']));
+
+// ---- put everything back ----------------------------------------------
+echo "\nCleaning up\n";
+foreach ($made as $id) {
+    $r = $db->prepare("SELECT file_path FROM site_downloads WHERE id = :i");
+    $r->execute([':i' => $id]);
+    $fp = (string) ($r->fetchColumn() ?: '');
+    $db->prepare("DELETE FROM site_downloads WHERE id = :i")->execute([':i' => $id]);
+    if ($fp !== '' && str_starts_with($fp, '/uploads/downloads/') && is_file($root . '/public' . $fp)) {
+        @unlink($root . '/public' . $fp);
+    }
+}
+$db->prepare("DELETE FROM site_downloads WHERE category = :c")->execute([':c' => $folder]);
+
+foreach (glob("$tmp/*") ?: [] as $f) { @unlink($f); }
+@rmdir($tmp);
+@unlink($sessFile);
+
+$end = (int) $db->query("SELECT COUNT(*) FROM site_downloads")->fetchColumn();
+ok('the downloads list is exactly as it was', $end === $before, "$before -> $end");
+
+$leftOver = glob($root . '/public/uploads/downloads/dl_' . date('Ymd') . '_*') ?: [];
+ok('no test file is left in the uploads folder', $leftOver === [],
+   count($leftOver) . ' left');
+
+echo "\n" . str_repeat('=', 72) . "\n";
+printf("%d checks, %d failed.\n", $pass + $fail, $fail);
+exit($fail === 0 ? 0 : 1);

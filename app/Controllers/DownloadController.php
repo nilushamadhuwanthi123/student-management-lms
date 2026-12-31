@@ -41,6 +41,16 @@ class DownloadController extends BaseController
         ]);
     }
 
+    /**
+     * Add downloads: one link, or any number of uploaded files.
+     *
+     * The client's ask was "let me put up a lot of files at once", so
+     * a whole folder's worth can be chosen in one go. Each file
+     * becomes its own item, titled from its own name, in the folder
+     * typed above them. One bad file among twenty does not throw the
+     * other nineteen away -- each is tried on its own and the ones
+     * that failed are named.
+     */
     public function store(): void
     {
         $this->guard();
@@ -48,6 +58,52 @@ class DownloadController extends BaseController
 
         $service = new \App\Services\DownloadService($this->db);
         $userId = (int) session_get('user_id');
+
+        $shared = [
+            'category'   => $_POST['category'] ?? '',
+            'is_active'  => $_POST['is_active'] ?? '',
+            'sort_order' => $_POST['sort_order'] ?? 0,
+        ];
+
+        $files = $this->uploadedFiles();
+
+        if ($files !== []) {
+            $added = 0;
+            $problems = [];
+            foreach ($files as $i => $file) {
+                try {
+                    // One file keeps the title the office typed; with
+                    // several, each takes its own file name, because
+                    // twenty items all called the same thing is not a
+                    // folder anyone can read.
+                    $in = $shared;
+                    if (count($files) === 1) {
+                        $in['title'] = $_POST['title'] ?? '';
+                    }
+                    $in['sort_order'] = (int) $shared['sort_order'] + $i;
+
+                    $id = $service->createFromUpload($file, $in, $userId);
+                    $this->logAudit('create_download', 'site_download', $id);
+                    $added++;
+                } catch (\InvalidArgumentException $e) {
+                    $problems[] = $e->getMessage();
+                } catch (\Throwable $e) {
+                    error_log('Download upload error: ' . $e->getMessage());
+                    $problems[] = t('{name} could not be added.', ['name' => (string) ($file['name'] ?? '?')]);
+                }
+            }
+
+            if ($added > 0) {
+                $this->flash('success', $added === 1
+                    ? t('One file added.')
+                    : t('{n} files added.', ['n' => $added]));
+            }
+            if ($problems !== []) {
+                $this->flash('error', implode(' ', array_slice($problems, 0, 5)));
+            }
+
+            $this->redirect(BASE_URL . '/downloads/manage');
+        }
 
         try {
             $id = $service->create([
@@ -67,6 +123,79 @@ class DownloadController extends BaseController
         }
 
         $this->redirect(BASE_URL . '/downloads/manage');
+    }
+
+    /**
+     * The files that actually arrived, one entry each.
+     *
+     * PHP hands a multiple file input over as parallel arrays rather
+     * than a list of files, and includes an empty slot when the
+     * person chose nothing at all. Both are tidied up here so the
+     * caller sees only real files.
+     *
+     * @return array<int, array{name: string, tmp_name: string, size: int, error: int}>
+     */
+    private function uploadedFiles(): array
+    {
+        $f = $_FILES['files'] ?? null;
+        if ($f === null || !isset($f['name'])) {
+            return [];
+        }
+
+        $names = is_array($f['name']) ? $f['name'] : [$f['name']];
+        $out = [];
+        foreach ($names as $i => $name) {
+            $error = is_array($f['error']) ? (int) $f['error'][$i] : (int) $f['error'];
+            if ($error === UPLOAD_ERR_NO_FILE || (string) $name === '') {
+                continue;
+            }
+            $out[] = [
+                'name'     => (string) $name,
+                'tmp_name' => (string) (is_array($f['tmp_name']) ? $f['tmp_name'][$i] : $f['tmp_name']),
+                'size'     => (int) (is_array($f['size']) ? $f['size'][$i] : $f['size']),
+                'error'    => $error,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Hand over an uploaded file.
+     *
+     * It is served through here rather than linked straight into the
+     * uploads folder so that a file belonging to a deactivated item
+     * stops being reachable the moment it is switched off, and so the
+     * person gets the name they uploaded rather than dl_20261231_x.pdf.
+     */
+    public function file(string $id): void
+    {
+        $service = new \App\Services\DownloadService($this->db);
+        $item = $service->find((int) $id);
+
+        if ($item === null || empty($item['file_path']) || (int) $item['is_active'] !== 1) {
+            http_response_code(404);
+            echo t('That file is not available.');
+            return;
+        }
+
+        $root = realpath(dirname(__DIR__, 2) . '/public/uploads/downloads');
+        $full = realpath(dirname(__DIR__, 2) . '/public' . $item['file_path']);
+
+        if ($root === false || $full === false || !str_starts_with($full, $root) || !is_file($full)) {
+            http_response_code(404);
+            echo t('That file is not available.');
+            return;
+        }
+
+        $name = (string) ($item['original_name'] ?: basename($full));
+
+        header('Content-Type: ' . ($item['mime'] ?: 'application/octet-stream'));
+        header('Content-Length: ' . filesize($full));
+        header('Content-Disposition: attachment; filename="' . rawurlencode($name) . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=600');
+        readfile($full);
     }
 
     public function update(string $id): void

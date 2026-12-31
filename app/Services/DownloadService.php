@@ -7,14 +7,17 @@ namespace App\Services;
 use PDO;
 
 /**
- * Past papers and other documents for the public Downloads page
- * (migration 026) -- a title plus an external link (typically a
- * Google Drive file or folder). The file itself is never stored on
- * this server: that keeps the LMS's own storage small and lets the
- * teacher or super admin manage the files from Drive directly.
+ * Past papers and other documents for the public Downloads page.
  *
- * Deliberately the same shape and spirit as SiteAdService: a small,
- * flat, ordered list managed by the teacher or the super admin.
+ * An item is one of two things, never both: a link somewhere else
+ * (typically Google Drive), or a file kept on this server. Links came
+ * first and are kept, because a folder of two hundred past papers
+ * belongs on Drive, not in this application's backups. Uploads were
+ * added when the client asked to put the files up directly, several
+ * at a time, rather than sharing each one from Drive by hand.
+ *
+ * Folders come from the category: "Grade 11/Science/1st Term" is
+ * three levels deep, typed with a "/" between them, to any depth.
  */
 final class DownloadService
 {
@@ -129,6 +132,157 @@ final class DownloadService
         )->fetchAll(PDO::FETCH_COLUMN);
     }
 
+
+    /** Where uploaded files live, under public/ so the web server can read them. */
+    private const UPLOAD_DIR = '/uploads/downloads/';
+
+    /** What a teacher may put up, by what the bytes actually are. */
+    private const ALLOWED = [
+        'application/pdf'  => 'pdf',
+        'image/jpeg'       => 'jpg',
+        'image/png'        => 'png',
+        'image/webp'       => 'webp',
+        'image/gif'        => 'gif',
+        'text/plain'       => 'txt',
+        'application/zip'  => 'zip',
+        'application/msword' => 'doc',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'   => 'docx',
+        'application/vnd.ms-excel'  => 'xls',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'         => 'xlsx',
+        'application/vnd.ms-powerpoint' => 'ppt',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
+    ];
+
+    private const MAX_BYTES = 20 * 1024 * 1024;
+
+    /**
+     * Put one uploaded file up as a download.
+     *
+     * The type is decided by reading the bytes, not by trusting the
+     * name the browser sent: a .pdf that is really a .php must not be
+     * written into a folder the web server will serve.
+     *
+     * @param array{name?: string, tmp_name?: string, size?: int, error?: int} $file
+     * @throws \InvalidArgumentException with a reason a person can act on
+     */
+    public function createFromUpload(array $file, array $in, int $userId): int
+    {
+        $name = (string) ($file['name'] ?? '');
+        $tmp  = (string) ($file['tmp_name'] ?? '');
+        $err  = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+
+        if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
+            throw new \InvalidArgumentException(t('{name} is larger than this server accepts.', ['name' => $name]));
+        }
+        if ($err !== UPLOAD_ERR_OK || $tmp === '' || !is_uploaded_file($tmp)) {
+            throw new \InvalidArgumentException(t('{name} did not arrive in one piece. Try it again.', ['name' => $name]));
+        }
+        $size = (int) ($file['size'] ?? 0);
+        if ($size <= 0) {
+            throw new \InvalidArgumentException(t('{name} is empty.', ['name' => $name]));
+        }
+        if ($size > self::MAX_BYTES) {
+            throw new \InvalidArgumentException(t('{name} is bigger than 20MB. Put a file that size on Drive and add it as a link.', ['name' => $name]));
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = (string) $finfo->file($tmp);
+        if (!isset(self::ALLOWED[$mime])) {
+            throw new \InvalidArgumentException(t('{name} is a kind of file that cannot go up here ({mime}).', ['name' => $name, 'mime' => $mime]));
+        }
+        $ext = self::ALLOWED[$mime];
+
+        $dir = dirname(__DIR__, 2) . '/public' . self::UPLOAD_DIR;
+        if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new \InvalidArgumentException(t('The downloads folder on the server cannot be written to.'));
+        }
+
+        $stored = 'dl_' . date('Ymd_His') . '_' . bin2hex(random_bytes(5)) . '.' . $ext;
+        if (!move_uploaded_file($tmp, $dir . $stored)) {
+            throw new \InvalidArgumentException(t('{name} could not be saved on the server.', ['name' => $name]));
+        }
+        @chmod($dir . $stored, 0644);
+
+        // A title the office did not type: the file's own name, with
+        // the extension off, is what a person would have written.
+        $title = trim((string) ($in['title'] ?? ''));
+        if ($title === '') {
+            $title = trim(preg_replace('/\.[A-Za-z0-9]{1,5}$/', '', basename($name)) ?? '');
+            $title = str_replace(['_', '-'], ' ', $title);
+        }
+        if ($title === '') { $title = $stored; }
+
+        $category = trim((string) ($in['category'] ?? ''));
+
+        $this->db->prepare(
+            'INSERT INTO site_downloads
+                 (title, category, drive_url, file_path, original_name, file_size, mime,
+                  is_active, sort_order, created_by, created_at, updated_at)
+             VALUES (:title, :cat, NULL, :path, :orig, :size, :mime, :active, :sort, :by, NOW(), NOW())'
+        )->execute([
+            ':title'  => mb_substr($title, 0, 190),
+            ':cat'    => $category !== '' ? mb_substr($category, 0, 255) : null,
+            ':path'   => self::UPLOAD_DIR . $stored,
+            ':orig'   => mb_substr(basename($name), 0, 255),
+            ':size'   => $size,
+            ':mime'   => $mime,
+            ':active' => !empty($in['is_active']) ? 1 : 0,
+            ':sort'   => (int) ($in['sort_order'] ?? 0),
+            ':by'     => $userId,
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    /**
+     * Where this item points: its own file on this server, or the
+     * link someone pasted. One of the two is always set.
+     */
+    public static function href(array $item): string
+    {
+        if (!empty($item['file_path'])) {
+            return BASE_URL . '/downloads/' . (int) $item['id'] . '/file';
+        }
+
+        return (string) ($item['drive_url'] ?? '');
+    }
+
+    /** "2.4 MB", for the person deciding whether to tap it on mobile data. */
+    public static function readableSize(?int $bytes): string
+    {
+        if ($bytes === null || $bytes <= 0) { return ''; }
+        if ($bytes >= 1048576) { return round($bytes / 1048576, 1) . ' MB'; }
+
+        return max(1, (int) round($bytes / 1024)) . ' KB';
+    }
+
+    /** The extension, upper case, for the little tag beside the name. */
+    public static function kindOf(array $item): string
+    {
+        if (empty($item['file_path'])) { return 'LINK'; }
+        $ext = strtoupper((string) pathinfo((string) $item['file_path'], PATHINFO_EXTENSION));
+
+        return $ext !== '' ? $ext : 'FILE';
+    }
+
+    /**
+     * Take an item's file off the disk, if it has one.
+     *
+     * Only ever a file inside the downloads folder: a path that
+     * climbed out of it would be a row someone had tampered with, and
+     * is left alone.
+     */
+    private function removeFile(?string $path): void
+    {
+        if ($path === null || !str_starts_with($path, self::UPLOAD_DIR)) { return; }
+        $full = dirname(__DIR__, 2) . '/public' . $path;
+        $real = realpath($full);
+        $root = realpath(dirname(__DIR__, 2) . '/public' . self::UPLOAD_DIR);
+        if ($real !== false && $root !== false && str_starts_with($real, $root) && is_file($real)) {
+            @unlink($real);
+        }
+    }
+
     /** @throws \InvalidArgumentException on bad input */
     public function create(array $in, int $userId): int
     {
@@ -144,7 +298,7 @@ final class DownloadService
              VALUES (:title, :cat, :url, :active, :sort, :by, NOW(), NOW())'
         )->execute([
             ':title'  => mb_substr($title, 0, 190),
-            ':cat'    => $category !== '' ? mb_substr($category, 0, 100) : null,
+            ':cat'    => $category !== '' ? mb_substr($category, 0, 255) : null,
             ':url'    => $url,
             ':active' => !empty($in['is_active']) ? 1 : 0,
             ':sort'   => (int) ($in['sort_order'] ?? 0),
@@ -164,8 +318,15 @@ final class DownloadService
         if ($title === '') {
             throw new \InvalidArgumentException('A title is required.');
         }
-        $url = self::validLink((string) ($in['drive_url'] ?? ''));
         $category = trim((string) ($in['category'] ?? ''));
+        $existing = $this->find($id);
+        $isFile = !empty($existing['file_path']);
+
+        // An uploaded item has no link to check: its title, folder,
+        // order and whether it shows are all that can be edited. The
+        // file itself is replaced by deleting the item and putting the
+        // new one up, which is also what keeps the disk tidy.
+        $url = $isFile ? null : self::validLink((string) ($in['drive_url'] ?? ''));
 
         $this->db->prepare(
             'UPDATE site_downloads SET title = :title, category = :cat, drive_url = :url, is_active = :active,
@@ -173,7 +334,7 @@ final class DownloadService
               WHERE id = :id'
         )->execute([
             ':title'  => mb_substr($title, 0, 190),
-            ':cat'    => $category !== '' ? mb_substr($category, 0, 100) : null,
+            ':cat'    => $category !== '' ? mb_substr($category, 0, 255) : null,
             ':url'    => $url,
             ':active' => !empty($in['is_active']) ? 1 : 0,
             ':sort'   => (int) ($in['sort_order'] ?? 0),
@@ -189,7 +350,14 @@ final class DownloadService
 
     public function delete(int $id): void
     {
+        $row = $this->find($id);
         $this->db->prepare('DELETE FROM site_downloads WHERE id = :id')->execute([':id' => $id]);
+
+        // The row is gone; the file it pointed at should not be left
+        // behind on the disk to be found by whoever knows the name.
+        if ($row !== null) {
+            $this->removeFile($row['file_path'] ?? null);
+        }
     }
 
     /** Only a full http(s) link -- a Google Drive share link, typically. */

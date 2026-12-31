@@ -14,7 +14,9 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
 <div class="page-header">
     <div>
         <h1 class="page-header__title"><?= te('Downloads') ?></h1>
-        <p class="text-sm text-muted"><?= te('Past papers, notes and other files the teacher or super admin has shared.') ?> <?= te('Files are not uploaded here -- paste a Google Drive (or similar) share link.') ?> <?= te('Give items the same "Folder" name (e.g. "Grade 10 Papers") to group them into one folder on the public page -- leave it blank and the item sits under "Other files". Type a "/" to nest folders, e.g. "Grade 11/Science/1st Term" makes a Science sub-folder inside Grade 11, with a 1st Term sub-folder inside that -- name folders however you like, any depth.') ?></p>
+        <p class="text-sm text-muted"><?= te('Past papers, notes and other files the teacher or super admin has shared.') ?>
+            <?= te('Put the files up here, as many at once as you like, or paste a link to a Google Drive folder instead.') ?>
+            <?= te('The "Folder" is what groups them on the public page. Type a "/" to nest: "Grade 11/Science/1st Term" makes a Science folder inside Grade 11 and a 1st Term folder inside that, to any depth. Leave it blank and the item sits under "Other files".') ?></p>
     </div>
 </div>
 
@@ -27,7 +29,17 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                     <?= $e($it['title']) ?>
                     <?php if (!empty($it['category'])): ?><span class="badge badge--neutral" style="font-weight:500;">&#128193; <?= $e($it['category']) ?></span><?php endif; ?>
                 </div>
-                <div class="text-xs text-muted" style="word-break:break-all;"><?= $e($it['drive_url']) ?></div>
+                <div class="text-xs text-muted" style="word-break:break-all;">
+                    <span class="badge badge--neutral" style="font-weight:600;"><?= $e(\App\Services\DownloadService::kindOf($it)) ?></span>
+                    <?php if (!empty($it['file_path'])): ?>
+                        <?= $e($it['original_name'] ?? '') ?>
+                        <?php $sz = \App\Services\DownloadService::readableSize(isset($it['file_size']) ? (int) $it['file_size'] : null); ?>
+                        <?php if ($sz !== ''): ?>&middot; <?= $e($sz) ?><?php endif; ?>
+                        &middot; <a href="<?= $e(\App\Services\DownloadService::href($it)) ?>"><?= te('Open') ?></a>
+                    <?php else: ?>
+                        <?= $e($it['drive_url'] ?? '') ?>
+                    <?php endif; ?>
+                </div>
             </div>
             <span class="badge <?= $it['is_active'] ? 'badge--success' : 'badge--neutral' ?>"><?= $it['is_active'] ? te('Active') : te('Inactive') ?></span>
             <div class="d-flex gap-1">
@@ -54,10 +66,20 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                         <label class="form-label"><?= te('Folder') ?></label>
                         <input type="text" name="category" class="form-control" list="downloadCategoryList" value="<?= $e($it['category'] ?? '') ?>" placeholder="<?= $e(t('e.g. Grade 10 Papers, or Grade 11/Science/1st Term')) ?>">
                     </div>
+                    <?php if (empty($it['file_path'])): ?>
                     <div class="form-group">
                         <label class="form-label"><?= te('Link') ?></label>
-                        <input type="url" name="drive_url" class="form-control" value="<?= $e($it['drive_url']) ?>" required>
+                        <input type="url" name="drive_url" class="form-control" value="<?= $e($it['drive_url'] ?? '') ?>" required>
                     </div>
+                    <?php else: ?>
+                    <div class="form-group">
+                        <label class="form-label"><?= te('File') ?></label>
+                        <div class="form-control" style="background:var(--surface-sunken); border-style:dashed;">
+                            <?= $e($it['original_name'] ?? '') ?>
+                        </div>
+                        <div class="form-hint text-xs"><?= te('To put a different file in its place, delete this one and upload the new file.') ?></div>
+                    </div>
+                    <?php endif; ?>
                     <div class="form-group">
                         <label class="form-label"><?= te('Order (lower shows first)') ?></label>
                         <input type="number" name="sort_order" class="form-control" value="<?= (int) $it['sort_order'] ?>">
@@ -75,7 +97,52 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
 <?php endif; ?>
 
 <div class="card">
-    <h3 style="margin-top:0;"><?= te('Add a download') ?></h3>
+    <h3 style="margin-top:0;"><?= te('Add files') ?></h3>
+    <p class="text-sm text-muted" style="margin-top:0;">
+        <?= te('Choose as many files as you like -- hold Ctrl (or Cmd) to pick several, or select a whole folder\'s worth at once. Each one becomes its own item, named after the file.') ?>
+    </p>
+    <form method="POST" action="<?= BASE_URL ?>/downloads/manage" enctype="multipart/form-data">
+        <?= csrfField() ?>
+        <div class="form-group">
+            <label class="form-label" for="dlFiles"><?= te('Files') ?> <span class="required" style="color:var(--danger);">*</span></label>
+            <input type="file" id="dlFiles" name="files[]" class="form-control" multiple
+                   accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.txt,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+            <div class="form-hint text-xs">
+                <?php $__cap = min(20 * 1024 * 1024, upload_size_limit()); ?>
+                <?= te('PDF, Word, Excel, PowerPoint, pictures, text or zip. Up to {size} each.',
+                       ['size' => format_bytes($__cap)]) ?>
+            </div>
+            <div id="dlChosen" class="text-xs text-muted" style="margin-top:.4rem;"></div>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:.75rem;">
+            <div class="form-group">
+                <label class="form-label"><?= te('Folder') ?></label>
+                <input type="text" name="category" class="form-control" list="downloadCategoryList"
+                       placeholder="<?= te('e.g. Grade 10 Papers, or Grade 11/Science/1st Term') ?>">
+                <div class="form-hint text-xs"><?= te('Every file chosen above goes into this folder.') ?></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label"><?= te('Title (only when adding one file)') ?></label>
+                <input type="text" name="title" class="form-control" placeholder="<?= te('Leave blank to use each file\'s own name') ?>">
+            </div>
+            <div class="form-group">
+                <label class="form-label"><?= te('Order (lower shows first)') ?></label>
+                <input type="number" name="sort_order" class="form-control" value="0">
+            </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:.4rem; margin:.75rem 0;">
+            <input type="checkbox" name="is_active" value="1" checked>
+            <?= te('Active') ?>
+        </label>
+        <button type="submit" class="btn btn--primary"><?= te('Upload files') ?></button>
+    </form>
+</div>
+
+<div class="card mt-3">
+    <h3 style="margin-top:0;"><?= te('Or add a link') ?></h3>
+    <p class="text-sm text-muted" style="margin-top:0;">
+        <?= te('For a whole Drive folder, or a file too big to put up here.') ?>
+    </p>
     <form method="POST" action="<?= BASE_URL ?>/downloads/manage">
         <?= csrfField() ?>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:.75rem;">
@@ -100,6 +167,41 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
             <input type="checkbox" name="is_active" value="1" checked>
             <?= te('Active') ?>
         </label>
-        <button type="submit" class="btn btn--primary"><?= te('Add download') ?></button>
+        <button type="submit" class="btn btn--primary"><?= te('Add link') ?></button>
     </form>
 </div>
+
+<script>
+/**
+ * Say what was chosen, and refuse a file too big before it travels.
+ *
+ * Choosing thirty files and seeing only "30 files" tells the person
+ * nothing; and a file over the limit would otherwise be found out
+ * only after the whole upload had gone up and been thrown away.
+ */
+(function () {
+    var input = document.getElementById('dlFiles');
+    var out = document.getElementById('dlChosen');
+    if (!input || !out) { return; }
+    var cap = <?= (int) min(20 * 1024 * 1024, upload_size_limit()) ?>;
+
+    input.addEventListener('change', function () {
+        var files = Array.prototype.slice.call(input.files || []);
+        if (!files.length) { out.textContent = ''; return; }
+
+        var tooBig = files.filter(function (f) { return f.size > cap; });
+        if (tooBig.length) {
+            alert(<?= json_encode(t('These are too large to upload here: {names}. Put them on Drive and add a link instead.')) ?>
+                  .replace('{names}', tooBig.map(function (f) { return f.name; }).join(', ')));
+            input.value = '';
+            out.textContent = '';
+            return;
+        }
+
+        var total = files.reduce(function (n, f) { return n + f.size; }, 0);
+        var names = files.slice(0, 6).map(function (f) { return f.name; }).join(', ');
+        if (files.length > 6) { names += ', ...'; }
+        out.textContent = files.length + ' \u00b7 ' + (total / 1048576).toFixed(1) + ' MB \u00b7 ' + names;
+    });
+}());
+</script>

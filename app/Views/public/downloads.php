@@ -69,7 +69,7 @@ $renderFolder = static function (array $folder, int $depth, bool $openDefault) u
                 $videoItems = [];
                 $fileItems = [];
                 foreach ($folder['items'] as $it) {
-                    if ($youTubeId((string) $it['drive_url']) !== null) {
+                    if (empty($it['file_path']) && $youTubeId((string) ($it['drive_url'] ?? '')) !== null) {
                         $videoItems[] = $it;
                     } else {
                         $fileItems[] = $it;
@@ -93,12 +93,29 @@ $renderFolder = static function (array $folder, int $depth, bool $openDefault) u
                 </div>
             <?php endif; ?>
             <?php foreach ($fileItems as $it): ?>
-                <a class="ts-dl-item" href="<?= $e($it['drive_url']) ?>" target="_blank" rel="noopener noreferrer">
+                <?php
+                    // A file this site holds is handed over directly and
+                    // says how big it is, so nobody on mobile data taps a
+                    // 15MB paper by accident. A link still opens away.
+                    $isFile = !empty($it['file_path']);
+                    $size   = $isFile
+                        ? \App\Services\DownloadService::readableSize(isset($it['file_size']) ? (int) $it['file_size'] : null)
+                        : '';
+                ?>
+                <a class="ts-dl-item" href="<?= $e(\App\Services\DownloadService::href($it)) ?>"
+                   <?php if ($isFile): ?>download<?php else: ?>target="_blank" rel="noopener noreferrer"<?php endif; ?>>
                     <span class="ts-dl-item__icon" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg>
                     </span>
-                    <span class="ts-dl-item__title"><?= $e($it['title']) ?></span>
-                    <span class="ts-dl-item__open"><?= te('Open') ?> &rarr;</span>
+                    <span class="ts-dl-item__title">
+                        <?= $e($it['title']) ?>
+                        <?php if ($isFile): ?>
+                            <span class="ts-dl-item__meta">
+                                <?= $e(\App\Services\DownloadService::kindOf($it)) ?><?php if ($size !== ''): ?> &middot; <?= $e($size) ?><?php endif; ?>
+                            </span>
+                        <?php endif; ?>
+                    </span>
+                    <span class="ts-dl-item__open"><?= $isFile ? te('Download') : te('Open') ?> &rarr;</span>
                 </a>
             <?php endforeach; ?>
         </div>
@@ -178,6 +195,7 @@ $renderFolder = static function (array $folder, int $depth, bool $openDefault) u
 .ts-dl-item:hover { background: #EFF6FF; border-color: #BFDBFE; transform: translateX(2px); }
 .ts-dl-item__icon { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
 .ts-dl-item__title { flex: 1; min-width: 0; font-weight: 600; color: #1E293B; overflow-wrap: break-word; }
+.ts-dl-item__meta { display: block; margin-top: .15rem; font-size: .75rem; font-weight: 500; letter-spacing: .02em; color: #64748B; }
 .ts-dl-item__open { flex: 0 0 auto; font-size: .78rem; font-weight: 700; color: #1D4ED8; white-space: nowrap; }
 /* YouTube items (any youtube.com/youtu.be link): a thumbnail + play-button card,
    like e-thaksalawa's video tiles, instead of a plain file row. */

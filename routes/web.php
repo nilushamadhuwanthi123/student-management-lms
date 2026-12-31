@@ -175,6 +175,9 @@ $router->get('/timetable', ['App\Controllers\HomeController', 'classes']);
 $router->get('/branches/{id}', ['App\Controllers\HomeController', 'branch']);
 $router->post('/inquiry', ['App\Controllers\HomeController', 'inquiry']);
 $router->get('/downloads', ['App\Controllers\DownloadController', 'index']);
+// An uploaded file is handed over by the controller, not linked
+// straight into the uploads folder: see DownloadController::file().
+$router->get('/downloads/{id}/file', ['App\Controllers\DownloadController', 'file']);
 $router->get('/events', ['App\Controllers\PublicController', 'events']);
 $router->get('/enroll', ['App\Controllers\EnrollmentController', 'form']);
 $router->post('/enroll', ['App\Controllers\EnrollmentController', 'store']);
