@@ -132,10 +132,8 @@ class AuthController extends BaseController
         session_set('user_display_id', $displayId);
         session_set('user_type', $userType);
 
-        // Generate session fingerprint (IP + User-Agent hash)
-        $fingerprint = hash('sha256',
-            ($_SERVER['REMOTE_ADDR'] ?? '') . ($_SERVER['HTTP_USER_AGENT'] ?? '')
-        );
+        // Generate session fingerprint (see AuthMiddleware::fingerprint)
+        $fingerprint = AuthMiddleware::fingerprint((string) session_get('user_type'));
         session_set('session_fingerprint', $fingerprint);
 
         // Track session activity

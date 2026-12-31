@@ -142,25 +142,53 @@ class AuthMiddleware
     }
 
     /**
+     * What ties a session to the device that signed in.
+     *
+     * Office accounts: the browser and the network address. They can see
+     * every family's details and money, and they sit in one place.
+     *
+     * Students and parents: the browser only. A phone gets a new address
+     * each time it moves between Wi-Fi and mobile data, and that used to
+     * sign a student out in the middle of a timed quiz.
+     */
+    public static function fingerprint(string $userType): string
+    {
+        $agent = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+        if (in_array($userType, ['student', 'parent'], true)) {
+            return hash('sha256', 'device|' . $agent);
+        }
+
+        return hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . $agent);
+    }
+
+    /**
      * Verify the session fingerprint to detect session hijacking.
      */
     public static function verifyFingerprint(): void
     {
-        $storedFingerprint = session_get('session_fingerprint');
-
-        if ($storedFingerprint !== null) {
-            $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-            $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
-            $currentFingerprint = hash('sha256', $ip . $userAgent);
-
-            if ($storedFingerprint !== $currentFingerprint) {
-                session_destroy_all();
-                session_start();
-                session_flash('error', 'Your session has been invalidated for security reasons.');
-                header('Location: ' . BASE_URL . '/login');
-                exit;
-            }
+        $stored = session_get('session_fingerprint');
+        if ($stored === null) {
+            return;
         }
+
+        $current = self::fingerprint((string) session_get('user_type'));
+        if (hash_equals((string) $stored, $current)) {
+            return;
+        }
+
+        // Signed in before students and parents stopped being tied to an
+        // address: same phone, same address, so carry the session over.
+        if (hash_equals((string) $stored, self::fingerprint('user'))) {
+            session_set('session_fingerprint', $current);
+
+            return;
+        }
+
+        session_destroy_all();
+        session_start();
+        session_flash('error', 'Your session has been invalidated for security reasons.');
+        header('Location: ' . BASE_URL . '/login');
+        exit;
     }
 
     /**
