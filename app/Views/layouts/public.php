@@ -1135,5 +1135,81 @@ if ($__season !== null) {
     </script>
     <?php require BASE_PATH . '/app/Views/partials/chatbot.php'; ?>
     <?php require BASE_PATH . '/app/Views/partials/site-popup.php'; ?>
+<script>
+/**
+ * Stop a second click from making a second record.
+ *
+ * None of these forms is idempotent and most of the tables have no
+ * unique key to fall back on, so a double click -- or an impatient
+ * second tap on a slow phone -- quietly creates the thing twice. The
+ * office finds two identical students a week later and nobody knows
+ * why.
+ *
+ * On submit the form is marked, its submit buttons are disabled, and
+ * any further submit of that same form is dropped. A disabled button
+ * is not sent with the form, so the button's own name and value are
+ * copied into a hidden field first -- forms that branch on which
+ * button was pressed (Save versus Publish) would otherwise lose that
+ * and take the wrong path.
+ *
+ * It lets go again after eight seconds and whenever the page is shown
+ * from the back/forward cache, so a form that failed to go anywhere
+ * is not left dead.
+ */
+(function () {
+    var HOLD_MS = 8000;
+
+    function release(form) {
+        form.removeAttribute('data-submitting');
+        form.querySelectorAll('[type="submit"], button:not([type="button"]):not([type="reset"])')
+            .forEach(function (b) { b.disabled = false; b.removeAttribute('aria-busy'); });
+    }
+
+    document.addEventListener('submit', function (ev) {
+        var form = ev.target;
+        if (!form || form.tagName !== 'FORM') { return; }
+
+        // Only a form that writes. A search or filter form is a GET:
+        // it creates nothing and people re-submit it freely, so
+        // holding it shut would just make the page feel broken.
+        if ((form.getAttribute('method') || 'get').toLowerCase() !== 'post') { return; }
+        if (form.hasAttribute('data-allow-resubmit')) { return; }
+
+        if (form.getAttribute('data-submitting') === '1') {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            return;
+        }
+
+        var btn = ev.submitter;
+        if (btn && btn.name && !form.querySelector('input[type="hidden"][data-submitter]')) {
+            var keep = document.createElement('input');
+            keep.type = 'hidden';
+            keep.name = btn.name;
+            keep.value = btn.value || '';
+            keep.setAttribute('data-submitter', '1');
+            form.appendChild(keep);
+        }
+
+        form.setAttribute('data-submitting', '1');
+
+        // After the browser has taken the form, not before: disabling a
+        // button during the submit event can cancel the submit itself
+        // in some browsers.
+        setTimeout(function () {
+            form.querySelectorAll('[type="submit"], button:not([type="button"]):not([type="reset"])')
+                .forEach(function (b) { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
+        }, 0);
+
+        setTimeout(function () { release(form); }, HOLD_MS);
+    }, true);
+
+    // Coming back with the back button must not leave a dead form.
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('form[data-submitting="1"]').forEach(release);
+    });
+}());
+</script>
+
 </body>
 </html>
