@@ -97,7 +97,7 @@ $totalStudents = $totalStudents ?? 0;
                         <td>
                             <div class="d-flex items-center gap-1">
                                 <div class="avatar avatar--sm">
-                                    <?= strtoupper(mb_substr($student['full_name'] ?? 'S', 0, 1)) ?>
+                                    <?= htmlspecialchars(strtoupper(mb_substr($student['full_name'] ?? 'S', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
                                 </div>
                                 <div>
                                     <div class="font-medium"><?= htmlspecialchars($student['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>

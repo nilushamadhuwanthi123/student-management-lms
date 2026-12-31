@@ -47,6 +47,20 @@ spl_autoload_register(function (string $class): void {
 });
 
 // ──────────────────────────────────────────────────────────
+// Query strings are plain values
+// ──────────────────────────────────────────────────────────
+// PHP turns ?date[]=x into an array, and trim() or strtotime() on an
+// array is a fatal error: 34 pages answered 500 to it. Only the
+// student report really takes a list (sections[]), so any other list
+// is dropped and the page falls back to its default.
+foreach ($_GET as $_qk => $_qv) {
+    if (is_array($_qv) && $_qk !== 'sections') {
+        unset($_GET[$_qk]);
+    }
+}
+unset($_qk, $_qv);
+
+// ──────────────────────────────────────────────────────────
 // Load configuration
 // ──────────────────────────────────────────────────────────
 require_once BASE_PATH . '/config/app.php';

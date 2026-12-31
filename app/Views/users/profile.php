@@ -36,7 +36,7 @@ $roleBadge = match ($role) {
                 <img src="<?= htmlspecialchars($user['profile_photo'], ENT_QUOTES, 'UTF-8') ?>" alt="Profile" class="profile-card__photo">
             <?php else: ?>
                 <div class="avatar avatar--xl" style="margin:0 auto 1rem;">
-                    <?= strtoupper(mb_substr($user['full_name'] ?? 'U', 0, 1)) ?>
+                    <?= htmlspecialchars(strtoupper(mb_substr($user['full_name'] ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
                 </div>
             <?php endif; ?>
 

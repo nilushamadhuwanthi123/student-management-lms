@@ -137,7 +137,7 @@ foreach ($workflows as $wf) {
                     <?php if (!empty($student['profile_photo'])): ?>
                         <img src="<?= $e($student['profile_photo']) ?>" alt="Photo">
                     <?php else: ?>
-                        <?= strtoupper(mb_substr($student['full_name'] ?? 'S', 0, 1)) ?>
+                        <?= htmlspecialchars(strtoupper(mb_substr($student['full_name'] ?? 'S', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
                     <?php endif; ?>
                 </div>
                 <div class="s360-profile__name"><?= $e($student['full_name']) ?></div>

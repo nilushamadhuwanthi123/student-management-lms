@@ -9,9 +9,9 @@
  *
  * The guard is in the layouts: a POST form is held shut after its
  * first submit. This checks it is on every page that has a form to
- * submit -- so it cannot quietly be dropped from a layout later --
- * and it measures the real browser behaviour by counting how many
- * records a page can be made to create.
+ * submit, so it cannot quietly be dropped from a layout later, and
+ * that it stands aside when something else stopped the submit. It
+ * reads the pages; it does not itself click anything.
  *
  * It is honest about its limit: the guard is in the browser. A
  * request replayed outside a browser still writes twice, and the
@@ -48,6 +48,8 @@ foreach ($layouts as $name) {
     $src = (string) @file_get_contents($root . '/app/Views/layouts/' . $name . '.php');
     ok("the $name layout holds a form shut after the first submit",
        str_contains($src, "data-submitting"), 'not found in the layout');
+    ok("and stands aside when the confirm box or a warning stopped it",
+       str_contains($src, 'ev.defaultPrevented'), 'a stopped form would stay locked');
     ok("and lets a search form through",
        str_contains($src, "!== 'post'"), 'the method check is missing');
 }
@@ -79,7 +81,7 @@ printf("  %d of %d tables have no unique key of their own: %s\n",
 echo "  Those rely on the guard in the browser, which is why it is checked above.\n";
 
 // ---- the real thing, in a real browser --------------------------------
-echo "\nIn a browser, clicking twice\n";
+echo "\nOn the pages themselves\n";
 
 $u = $db->query(
     "SELECT id, full_name, COALESCE(credential_version,1) cv

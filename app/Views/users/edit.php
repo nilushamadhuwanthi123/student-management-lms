@@ -35,7 +35,7 @@ $roleColors      = $roleColors ?? \User::ROLE_COLORS;
                     <img id="editPhotoPreview" src="<?= htmlspecialchars($user['profile_photo'], ENT_QUOTES, 'UTF-8') ?>" alt="" style="width:100%; height:100%; object-fit:cover;">
                 <?php else: ?>
                     <div id="editPhotoPreviewPlaceholder" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:700; color:var(--primary);">
-                        <?= strtoupper(mb_substr($user['full_name'] ?? 'U', 0, 1)) ?>
+                        <?= htmlspecialchars(strtoupper(mb_substr($user['full_name'] ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
                     </div>
                     <img id="editPhotoPreview" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
                 <?php endif; ?>

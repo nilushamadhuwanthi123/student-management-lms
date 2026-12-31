@@ -14,7 +14,15 @@
  * or a database error in the log is a fault -- it means a value from
  * the address went somewhere that assumed it was clean.
  *
- * Usage:  php tests/rubbish_in_the_url.php [--verbose] [--max=N]
+ * Each parameter is also sent as a list (page[]=x). PHP hands that
+ * over as an array, and trim() or strtotime() on an array is a 500.
+ *
+ * EVERY page gets EVERY parameter. An earlier version stopped after a
+ * fixed number of requests and so only ever reached the first few
+ * pages of the alphabet while reporting on all of them.
+ *
+ * Usage:  php tests/rubbish_in_the_url.php [--verbose] [--quick]
+ *         --quick sends each page four parameters instead of all.
  */
 declare(strict_types=1);
 
@@ -25,10 +33,7 @@ $BASE = crawl_base_url();
 $root = dirname(__DIR__);
 
 $verbose = in_array('--verbose', array_slice($argv, 1), true);
-$max = 400;
-foreach (array_slice($argv, 1) as $a) {
-    if (preg_match('/^--max=(\d+)$/', $a, $m)) { $max = (int) $m[1]; }
-}
+$quick = in_array('--quick', array_slice($argv, 1), true);
 
 /** The values a tester reaches for. */
 const RUBBISH = [
@@ -59,18 +64,21 @@ $u = $db->query(
 )->fetch(PDO::FETCH_ASSOC);
 if ($u === false) { fwrite(STDERR, "No active super admin.\n"); exit(2); }
 
-$sid = 'rb' . bin2hex(random_bytes(9));
-$data = [
-    'user_id' => (int) $u['id'], 'user_name' => $u['full_name'], 'user_role' => 'super_admin',
-    'user_status' => 'active', 'user_institute_id' => null, 'user_display_id' => null,
-    'user_type' => 'user', 'credential_version' => (int) $u['cv'],
-    'last_activity' => time(), 'lang' => 'en',
-];
-$enc = '';
-foreach ($data as $k => $v) { $enc .= $k . '|' . serialize($v); }
 $dir = session_save_path() ?: sys_get_temp_dir();
-$sessFile = rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . 'sess_' . $sid;
-file_put_contents($sessFile, $enc);
+$sids = [];
+for ($i = 0; $i < 6; $i++) {
+    $one = 'rb' . bin2hex(random_bytes(9));
+    $data = [
+        'user_id' => (int) $u['id'], 'user_name' => $u['full_name'], 'user_role' => 'super_admin',
+        'user_status' => 'active', 'user_institute_id' => null, 'user_display_id' => null,
+        'user_type' => 'user', 'credential_version' => (int) $u['cv'],
+        'last_activity' => time(), 'lang' => 'en',
+    ];
+    $enc = '';
+    foreach ($data as $k => $v) { $enc .= $k . '|' . serialize($v); }
+    file_put_contents(rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . 'sess_' . $one, $enc);
+    $sids[] = $one;
+}
 
 /** Every GET route the router knows, with its placeholders filled in. */
 function getRoutes(string $root, PDO $db): array
@@ -115,18 +123,29 @@ function getRoutes(string $root, PDO $db): array
     return $out;
 }
 
-function hit(string $url, string $sid): int
+/** Fetch a batch at once, one session each. @return list<int> */
+function hitAll(array $urls, array $sids): array
 {
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
-        CURLOPT_TIMEOUT => 30, CURLOPT_COOKIE => 'STUDENT_MGMT_SESSID=' . $sid . '; lms_lang=en',
-    ]);
-    curl_exec($ch);
-    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    $mh = curl_multi_init();
+    $chs = [];
+    foreach ($urls as $i => $url) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_TIMEOUT => 40, CURLOPT_COOKIE => 'STUDENT_MGMT_SESSID=' . $sids[$i] . '; lms_lang=en',
+        ]);
+        curl_multi_add_handle($mh, $ch);
+        $chs[] = $ch;
+    }
+    do { curl_multi_exec($mh, $running); if ($running) { curl_multi_select($mh, 0.5); } } while ($running);
+    $codes = [];
+    foreach ($chs as $ch) {
+        $codes[] = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_multi_remove_handle($mh, $ch);
+    }
+    curl_multi_close($mh);
 
-    return $code;
+    return $codes;
 }
 
 /** The Apache error log, and how long it is now. */
@@ -152,27 +171,33 @@ if ($log === null) {
     echo "  (no server log found, so only the status codes are checked)\n\n";
 }
 
+$jobs = [];
+foreach ($routes as $r => $path) {
+    foreach (PARAMS as $i => $param) {
+        if ($quick && ($i + $r) % 5 !== 0) { continue; }
+        $value = RUBBISH[($i + $r) % count(RUBBISH)];
+        $jobs[] = [$path, $param . '=' . rawurlencode($value)];
+        $jobs[] = [$path, $param . '[]=x'];
+    }
+}
+
 $tried = 0;
 $broke = [];
-
-foreach ($routes as $path) {
-    // One rubbish value per parameter, cycling, so the whole matrix is
-    // covered across the pages without trying every pair.
-    foreach (PARAMS as $i => $param) {
-        if ($tried >= $max) { break 2; }
-        $value = RUBBISH[($i + strlen($path)) % count(RUBBISH)];
-        $url = $BASE . $path . '?' . $param . '=' . rawurlencode($value);
-        $code = hit($url, $sid);
+$opened = [];
+foreach (array_chunk($jobs, count($sids)) as $batch) {
+    $codes = hitAll(array_map(static fn ($j) => $BASE . $j[0] . '?' . $j[1], $batch), $sids);
+    foreach ($batch as $k => [$path, $qs]) {
         $tried++;
-
-        if ($code >= 500 || $code === 0) {
-            $broke[] = ['url' => $path . '?' . $param . '=' . $value, 'code' => $code];
-            if ($verbose) { printf("  HTTP %d  %s\n", $code, $url); }
+        if ($codes[$k] === 200) { $opened[$path] = true; }
+        if ($codes[$k] >= 500 || $codes[$k] === 0) {
+            $broke[] = ['url' => $path . '?' . rawurldecode($qs), 'code' => $codes[$k]];
         }
     }
 }
 
-printf("  %d requests sent\n\n", $tried);
+printf("  %d requests sent to all %d pages\n", $tried, count($routes));
+printf("  %d pages opened; the other %d sent this account away (student and\n", count($opened), count($routes) - count($opened));
+echo "  parent pages do), so their own code was not reached here\n\n";
 
 $pass = 0;
 $fail = 0;
@@ -182,7 +207,7 @@ $ok = static function (string $what, bool $good, string $detail = '') use (&$pas
 };
 
 $ok('no page answered with a server error', $broke === [], count($broke) . ' did');
-foreach (array_slice($broke, 0, 12) as $b) {
+foreach (array_slice($broke, 0, $verbose ? 500 : 25) as $b) {
     printf("            HTTP %d  %s\n", $b['code'], $b['url']);
 }
 
@@ -205,7 +230,7 @@ if ($log !== null) {
     }
 }
 
-@unlink($sessFile);
+foreach ($sids as $one) { @unlink(rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . 'sess_' . $one); }
 
 echo "\n" . str_repeat('=', 72) . "\n";
 printf("%d checks, %d failed.\n", $pass + $fail, $fail);

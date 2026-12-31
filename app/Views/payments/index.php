@@ -80,7 +80,7 @@ $currentMonth = $currentMonth ?? date('Y-m');
                         <td>
                             <div class="d-flex items-center gap-1">
                                 <div class="avatar avatar--sm">
-                                    <?= strtoupper(mb_substr($pmt['student_name'] ?? 'S', 0, 1)) ?>
+                                    <?= htmlspecialchars(strtoupper(mb_substr($pmt['student_name'] ?? 'S', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
                                 </div>
                                 <span class="font-medium"><?= htmlspecialchars($pmt['student_name'] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
                             </div>

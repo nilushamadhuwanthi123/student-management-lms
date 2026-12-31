@@ -122,7 +122,7 @@ $filters = $filters ?? [];
                                         <img src="<?= htmlspecialchars($r['profile_photo'], ENT_QUOTES, 'UTF-8') ?>" alt="" style="width:28px; height:28px; border-radius:50%; object-fit:cover;">
                                     <?php else: ?>
                                         <div class="avatar avatar--sm" style="width:28px; height:28px; font-size:0.75rem;">
-                                            <?= strtoupper(mb_substr($r['student_name'] ?? 'S', 0, 1)) ?>
+                                            <?= htmlspecialchars(strtoupper(mb_substr($r['student_name'] ?? 'S', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
                                         </div>
                                     <?php endif; ?>
                                     <span style="font-weight:600;"><?= htmlspecialchars($r['student_name'] ?? '', ENT_QUOTES, 'UTF-8') ?></span>

@@ -164,7 +164,7 @@ $cfg = $roleColors[$role] ?? [
                     <img src="<?= htmlspecialchars($user['profile_photo'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="id-card__photo">
                 <?php else: ?>
                     <div class="id-card__photo" style="display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:700; color:<?= $cfg['primary'] ?>;">
-                        <?= strtoupper(mb_substr($user['full_name'] ?? 'U', 0, 1)) ?>
+                        <?= htmlspecialchars(strtoupper(mb_substr($user['full_name'] ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
                     </div>
                 <?php endif; ?>
 
