@@ -34,10 +34,10 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                 </div>
                 <div class="text-sm text-muted">
                     <?= $e($r['class_name'] ?? '') ?><?= !empty($r['grade']) ? ' &middot; ' . $e($r['grade']) : '' ?>
-                    &middot; <?= te('Payment type:') ?> <?= $e(ucwords(str_replace('_', ' ', (string) $r['scholarship_type']))) ?>
+                    &middot; <?= te('Payment type:') ?> <?= te(ucwords(str_replace('_', ' ', (string) $r['scholarship_type']))) ?>
                     <?php if (!empty($r['amount'])): ?> &middot; LKR <?= number_format((float) $r['amount'], 2) ?><?php endif; ?>
-                    <?php if (!empty($r['paid_on'])): ?> &middot; <?= $e(date('j M Y', strtotime((string) $r['paid_on']))) ?><?php endif; ?>
-                    &middot; <?= $e(date('j M Y, g:i a', strtotime((string) $r['created_at']))) ?>
+                    <?php if (!empty($r['paid_on'])): ?> &middot; <?= $e(lang_date('j M Y', strtotime((string) $r['paid_on']))) ?><?php endif; ?>
+                    &middot; <?= $e(lang_date('j M Y, g:i a', strtotime((string) $r['created_at']))) ?>
                 </div>
                 <div style="margin-top:.4rem;">
                     <a href="<?= BASE_URL ?>/enrollment-requests/<?= (int) $r['id'] ?>/slip" target="_blank" class="btn btn--ghost btn--sm">&#128206; <?= te('View bank slip') ?></a>

@@ -58,7 +58,7 @@ class Attendance extends BaseModel
             return [
                 'success' => false,
                 'status'  => 'not_found',
-                'message' => "Student record not found for code: '{$identifier}'",
+                'message' => t('No student was found for the code "{code}".', ['code' => $identifier]),
             ];
         }
 
@@ -94,13 +94,13 @@ class Attendance extends BaseModel
                 'is_deactivated' => true,
                 'alert_sound'    => true, // triggers 5-second loud alarm in frontend
                 'header'         => 'Account Deactivated',
-                'message'        => 'Your account has been automatically deactivated because the monthly fee was not received within the grace period. Please make a payment to reactivate your access.',
+                'message'        => t('Your account has been automatically deactivated because the monthly fee was not received within the grace period. Please make a payment to reactivate your access.'),
                 'student'        => [
                     'id'                 => $student['id'],
                     'student_id_display' => $student['student_id_display'],
                     'full_name'          => $student['full_name'],
                     'class_name'         => $student['primary_class_name'] ?? 'Class',
-                    'profile_photo'      => $student['profile_photo'] ?? null,
+                    'profile_photo'      => photo_src($student['profile_photo'] ?? null) ?: null,
                 ],
                 'check_in_time'  => date('g:i:s A', strtotime($now)),
             ];
@@ -134,13 +134,13 @@ class Attendance extends BaseModel
             return [
                 'success'       => true,
                 'status'        => 'already_checked_in',
-                'message'       => 'Attendance already marked for today at ' . date('g:i A', strtotime($existing['check_in_time'])),
+                'message'       => t('Already marked today at {time}.', ['time' => lang_names(date('g:i A', strtotime((string) $existing['check_in_time'])))]),
                 'student'       => [
                     'id'                 => $student['id'],
                     'student_id_display' => $student['student_id_display'],
                     'full_name'          => $student['full_name'],
                     'class_name'         => $student['primary_class_name'] ?? 'Class',
-                    'profile_photo'      => $student['profile_photo'] ?? null,
+                    'profile_photo'      => photo_src($student['profile_photo'] ?? null) ?: null,
                 ],
                 'check_in_time' => date('g:i:s A', strtotime($existing['check_in_time'])),
             ];
@@ -164,14 +164,14 @@ class Attendance extends BaseModel
             'success'        => true,
             'status'         => 'present',
             'is_deactivated' => false,
-            'message'        => 'Attendance marked successfully: Present',
+            'message'        => t('Marked present.'),
             'student'        => [
                 'id'                 => $student['id'],
                 'student_id_display' => $student['student_id_display'],
                 'full_name'          => $student['full_name'],
                 'class_name'         => $student['primary_class_name'] ?? 'Class',
                 'institute_name'     => $student['institute_name'] ?? '',
-                'profile_photo'      => $student['profile_photo'] ?? null,
+                'profile_photo'      => photo_src($student['profile_photo'] ?? null) ?: null,
             ],
             'check_in_time'  => date('g:i:s A', strtotime($now)),
         ];

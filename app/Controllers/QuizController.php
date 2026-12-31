@@ -93,7 +93,7 @@ class QuizController extends BaseController
         ]);
 
         if ($errors !== []) {
-            $this->flash('error', implode(' ', $errors));
+            $this->flash('error', implode(' ', array_map('t', $errors)));
             $this->redirect("/classes/{$classId}/quizzes/create");
         }
 
@@ -262,7 +262,7 @@ class QuizController extends BaseController
 
         $total = $this->quizzes->syncTotalMarks((int) $id);
 
-        $this->flash('success', "Question {$next} added. The paper is now worth {$total} marks.");
+        $this->flash('success', t('Question {n} added. The paper is now worth {total} marks.', ['n' => $next, 'total' => $total]));
         $this->redirect("/classes/{$classId}/quizzes/{$id}");
     }
 
@@ -401,7 +401,7 @@ class QuizController extends BaseController
         $scores = array_map(static fn (array $r): float => (float) $r['percentage'], $sat);
 
         $this->view('quizzes/results', [
-            'pageTitle' => 'Results: ' . $quiz['title'],
+            'pageTitle' => t('Results') . ': ' . $quiz['title'],
             'class'     => $class,
             'quiz'      => $quiz,
             'rows'      => $rows,

@@ -99,7 +99,7 @@ $applicable = array_filter(
                             <td><?= $index++ ?></td>
                             <td>
                                 <strong><?= te($featureLabel) ?></strong>
-                                <div class="text-xs text-muted">feature_key: <code><?= $featureKey ?></code></div>
+                                <div class="text-xs text-muted"><?= te('Key') ?>: <code><?= $featureKey ?></code></div>
                             </td>
                             <td style="text-align:center;">
                                 <select

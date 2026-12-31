@@ -33,7 +33,7 @@ $roleBadge = match ($role) {
     <div style="flex:0 0 300px; min-width:280px;">
         <div class="profile-card">
             <?php if (!empty($user['profile_photo'])): ?>
-                <img src="<?= htmlspecialchars($user['profile_photo'], ENT_QUOTES, 'UTF-8') ?>" alt="Profile" class="profile-card__photo">
+                <img src="<?= htmlspecialchars(photo_src($user['profile_photo']), ENT_QUOTES, 'UTF-8') ?>" alt="Profile" class="profile-card__photo">
             <?php else: ?>
                 <div class="avatar avatar--xl" style="margin:0 auto 1rem;">
                     <?= htmlspecialchars(strtoupper(mb_substr($user['full_name'] ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
@@ -45,7 +45,7 @@ $roleBadge = match ($role) {
             <span class="badge <?= $roleBadge ?> mt-1"><?= te(ucwords(str_replace('_', ' ', $role))) ?></span>
 
             <div style="margin-top:1.5rem;" class="text-xs text-muted">
-                <?= !empty($user['created_at']) ? htmlspecialchars(t('Member since {date}', ['date' => date('M d, Y', strtotime($user['created_at']))]), ENT_QUOTES, 'UTF-8') : te('Member since -') ?>
+                <?= !empty($user['created_at']) ? htmlspecialchars(t('Member since {date}', ['date' => lang_date('M d, Y', strtotime($user['created_at']))]), ENT_QUOTES, 'UTF-8') : te('Member since -') ?>
             </div>
         </div>
     </div>

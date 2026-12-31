@@ -161,7 +161,7 @@ $cfg = $roleColors[$role] ?? [
 
             <div class="id-card__body">
                 <?php if (!empty($user['profile_photo'])): ?>
-                    <img src="<?= htmlspecialchars($user['profile_photo'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="id-card__photo">
+                    <img src="<?= htmlspecialchars(photo_src($user['profile_photo']), ENT_QUOTES, 'UTF-8') ?>" alt="" class="id-card__photo">
                 <?php else: ?>
                     <div class="id-card__photo" style="display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:700; color:<?= $cfg['primary'] ?>;">
                         <?= htmlspecialchars(strtoupper(mb_substr($user['full_name'] ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
@@ -169,7 +169,7 @@ $cfg = $roleColors[$role] ?? [
                 <?php endif; ?>
 
                 <div class="id-card__name"><?= htmlspecialchars($user['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
-                <div class="id-card__role"><?= $cfg['label'] ?></div>
+                <div class="id-card__role"><?= te((string) $cfg['label']) ?></div>
                 <div class="id-card__id"><?= htmlspecialchars($user['user_id_display'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
 
                 <table class="id-card__info-table">

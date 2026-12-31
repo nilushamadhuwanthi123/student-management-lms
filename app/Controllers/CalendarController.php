@@ -130,7 +130,7 @@ class CalendarController extends BaseController
         }
 
         if ($errors !== []) {
-            $this->flash('error', reset($errors));
+            $this->flash('error', t((string) reset($errors)));
             $this->redirect('/calendar?month=' . substr($data['event_date'] ?: date('Y-m-d'), 0, 7));
         }
 
@@ -151,8 +151,10 @@ class CalendarController extends BaseController
         } else {
             $this->insertEvent($data);
             $newId = (int) $this->db->lastInsertId();
-            $this->notifyParentsNow($data, $newId);
-            $this->flash('success', 'Added to the calendar. Parents and students have been notified.');
+            $told = $this->notifyFamiliesNow($data, $newId);
+            $this->flash('success', $told > 0
+                ? t('Added to the calendar. {n} students and parents were notified.', ['n' => $told])
+                : t('Added to the calendar.'));
         }
 
         $this->redirect('/calendar?month=' . substr($data['event_date'], 0, 7));
@@ -473,14 +475,16 @@ class CalendarController extends BaseController
     }
 
     /**
-     * Send immediate in-app notification to parents and students
-     * of the affected class when the teacher posts a new calendar event.
+     * Tell the families an entry concerns that it has been added.
+     *
+     * The entry is already saved when this runs, so a failure here is
+     * logged and never becomes an error page: the teacher would add the
+     * same test a second time, believing the first had not worked.
+     *
+     * @return int how many people were told
      */
-    private function notifyParentsNow(array $data, int $eventId): void
+    private function notifyFamiliesNow(array $data, int $eventId): int
     {
-        $classId = $data['class_id'] ?? null;
-        $notification = new \App\Models\Notification();
-
         $typeLabel = match ($data['event_type']) {
             'test'             => 'Test',
             'exam'             => 'Exam',
@@ -491,58 +495,28 @@ class CalendarController extends BaseController
             default            => 'Event',
         };
 
-        $title = "New {$typeLabel}: {$data['title']}";
-        $body  = date('l j F', strtotime($data['event_date']));
+        $body = date('l j F', (int) strtotime((string) $data['event_date']));
         if (!empty($data['start_time'])) {
-            $body .= ' at ' . $data['start_time'];
+            $body .= ' at ' . date('g:i a', (int) strtotime((string) $data['start_time']));
         }
         if (!empty($data['syllabus'])) {
-            $body .= ' — ' . $data['syllabus'];
+            $body .= ' - ' . $data['syllabus'];
         }
 
-        $recipients = [];
+        try {
+            $announcements = new \App\Services\AnnouncementService();
 
-        if ($classId !== null) {
-            $stmt = $this->db->prepare(
-                "SELECT s.user_id FROM enrollments e
-                 JOIN students s ON s.id = e.student_id AND s.status = 'active'
-                 WHERE e.class_id = :cid AND e.enrollment_status = 'active'"
+            return $announcements->notifyAll(
+                $announcements->familiesFor($data['class_id'], $data['institute_id']),
+                $typeLabel . ': ' . $data['title'],
+                $body,
+                'calendar_event',
+                $eventId
             );
-            $stmt->execute([':cid' => $classId]);
-            $studentUserIds = $stmt->fetchAll(\PDO::FETCH_COLUMN);
+        } catch (\Throwable $e) {
+            error_log('Calendar entry ' . $eventId . ' saved, but nobody was told: ' . $e->getMessage());
 
-            foreach ($studentUserIds as $uid) {
-                if ($uid) $recipients[] = (int) $uid;
-            }
-
-            // Parents of those students
-            if ($studentUserIds) {
-                $inList = implode(',', array_map('intval', $studentUserIds));
-                $parentIds = $this->db->query(
-                    "SELECT p.user_id FROM parents p
-                     JOIN students s ON s.id = p.student_id
-                     WHERE s.user_id IN ({$inList}) AND p.status = 'active' AND p.user_id IS NOT NULL"
-                )->fetchAll(\PDO::FETCH_COLUMN);
-                foreach ($parentIds as $pid) {
-                    if ($pid) $recipients[] = (int) $pid;
-                }
-            }
-        }
-
-        $recipients = array_unique($recipients);
-
-        foreach ($recipients as $userId) {
-            try {
-                $notification->send(
-                    recipientId:   $userId,
-                    recipientType: 'user',
-                    title:         $title,
-                    body:          $body,
-                    type:          'info'
-                );
-            } catch (\Throwable $e) {
-                error_log("CalendarController::notifyParentsNow failed for user {$userId}: " . $e->getMessage());
-            }
+            return 0;
         }
     }
 }

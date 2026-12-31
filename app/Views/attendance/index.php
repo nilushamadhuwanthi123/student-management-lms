@@ -28,18 +28,18 @@ $filters = $filters ?? [];
     <div class="kpi-card" style="border-left: 4px solid var(--primary);">
         <span class="kpi-card__label"><?= te('Total Check-Ins') ?></span>
         <span class="kpi-card__value"><?= (int) ($summary['total'] ?? 0) ?></span>
-        <span class="text-xs text-muted"><?= date('d M Y', strtotime($date)) ?></span>
+        <span class="text-xs text-muted"><?= lang_date('d M Y', strtotime($date)) ?></span>
     </div>
 
     <div class="kpi-card" style="border-left: 4px solid #2563EB;">
         <span class="kpi-card__label"><?= te('Present') ?></span>
-        <span class="kpi-card__value" style="color:#1D4ED8;"><?= (int) ($summary['present'] ?? 0) ?></span>
+        <span class="kpi-card__value" style="color:var(--primary);"><?= (int) ($summary['present'] ?? 0) ?></span>
         <span class="text-xs text-muted"><?= te('Normal Entry') ?></span>
     </div>
 
     <div class="kpi-card" style="border-left: 4px solid #F5B301;">
         <span class="kpi-card__label"><?= te('Late') ?></span>
-        <span class="kpi-card__value" style="color:#D99A00;"><?= (int) ($summary['late'] ?? 0) ?></span>
+        <span class="kpi-card__value" style="color:var(--warning);"><?= (int) ($summary['late'] ?? 0) ?></span>
         <span class="text-xs text-muted"><?= te('After Start Time') ?></span>
     </div>
 
@@ -112,14 +112,14 @@ $filters = $filters ?? [];
                     <?php foreach ($records as $r): 
                         $status = $r['status'] ?? 'present';
                     ?>
-                        <tr style="<?= $status === 'red_flag' ? 'background:#fff1f2;' : '' ?>">
+                        <tr style="<?= $status === 'red_flag' ? 'background:var(--danger-light);' : '' ?>">
                             <td>
                                 <strong style="font-family:monospace;"><?= htmlspecialchars($r['student_id_display'] ?? '', ENT_QUOTES, 'UTF-8') ?></strong>
                             </td>
                             <td>
                                 <div style="display:flex; align-items:center; gap:0.5rem;">
                                     <?php if (!empty($r['profile_photo'])): ?>
-                                        <img src="<?= htmlspecialchars($r['profile_photo'], ENT_QUOTES, 'UTF-8') ?>" alt="" style="width:28px; height:28px; border-radius:50%; object-fit:cover;">
+                                        <img src="<?= htmlspecialchars(photo_src($r['profile_photo']), ENT_QUOTES, 'UTF-8') ?>" alt="" style="width:28px; height:28px; border-radius:50%; object-fit:cover;">
                                     <?php else: ?>
                                         <div class="avatar avatar--sm" style="width:28px; height:28px; font-size:0.75rem;">
                                             <?= htmlspecialchars(strtoupper(mb_substr($r['student_name'] ?? 'S', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
@@ -167,7 +167,7 @@ $filters = $filters ?? [];
                         <td colspan="7">
                             <div class="empty-state">
                                 <div class="empty-state__icon">&#128197;</div>
-                                <div class="empty-state__title"><?= htmlspecialchars(t('No attendance records for {date}', ['date' => date('d M Y', strtotime($date))]), ENT_QUOTES, 'UTF-8') ?></div>
+                                <div class="empty-state__title"><?= htmlspecialchars(t('No attendance records for {date}', ['date' => lang_date('d M Y', strtotime($date))]), ENT_QUOTES, 'UTF-8') ?></div>
                                 <div class="empty-state__text"><?= te('Launch the QR Scan Terminal to begin scanning student QR entrance passes.') ?></div>
                             </div>
                         </td>

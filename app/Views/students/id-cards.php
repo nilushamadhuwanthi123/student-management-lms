@@ -58,6 +58,11 @@ $initials = static function (string $name): string {
 
     .empty { text-align:center; padding:3rem 1rem; color:#475569; }
 
+    /* The cards keep their real size for the printer; a phone shows one to a
+       row instead of cutting both in half. */
+    @media screen and (max-width: 720px) { .sheet { grid-template-columns: minmax(0, 86mm); } }
+    @media screen and (max-width: 360px) { .card { width: 100%; } }
+
     @media print {
         @page { size:A4 portrait; margin:10mm; }
         body { background:#fff; }

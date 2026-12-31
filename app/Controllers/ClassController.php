@@ -9,6 +9,36 @@ use App\Services\BranchScope;
 
 class ClassController extends BaseController
 {
+    /**
+     * What a class stores => what the office reads.
+     *
+     * The stored value is always "Grade 11", never "Grade 11 (O/L)".
+     * Both used to exist, and two spellings of one grade meant the edit
+     * form could not find the class's own grade in its list -- it showed
+     * "Grade 6" and saved that -- and sharing with "every Grade 11 class"
+     * silently missed the classes spelt the other way. Rows already saved
+     * the old way are matched by the queries, and put right on their
+     * next save.
+     */
+    private const GRADES = [
+        'Grade 6'  => 'Grade 6',
+        'Grade 7'  => 'Grade 7',
+        'Grade 8'  => 'Grade 8',
+        'Grade 9'  => 'Grade 9',
+        'Grade 10' => 'Grade 10',
+        'Grade 11' => 'Grade 11 (O/L)',
+        'Grade 12' => 'Grade 12 (A/L)',
+        'Grade 13' => 'Grade 13 (A/L)',
+    ];
+
+    /** "Grade 11 (O/L)" and "Grade 11" are the same grade. */
+    private static function plainGrade(string $grade): string
+    {
+        $grade = trim($grade);
+
+        return preg_match('/^(Grade \d{1,2})\b/i', $grade, $m) === 1 ? ucfirst(strtolower($m[1])) : $grade;
+    }
+
     private \ClassModel $classModel;
     private \Institute $instituteModel;
     private \User $userModel;
@@ -250,7 +280,7 @@ class ClassController extends BaseController
             'teachers'   => $teachers,
             'staff'      => $staff,
             'daysOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-            'grades'     => ['Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11 (O/L)', 'Grade 12 (A/L)', 'Grade 13 (A/L)'],
+            'grades'     => self::GRADES,
             'mediums'    => ['Sinhala', 'English', 'Tamil'],
         ], 'layouts/admin');
     }
@@ -273,7 +303,7 @@ class ClassController extends BaseController
         $className   = trim($_POST['class_name'] ?? '');
         $subject     = trim($_POST['subject'] ?? '');
         $medium      = trim($_POST['medium'] ?? '');
-        $grade       = trim($_POST['grade'] ?? '');
+        $grade       = self::plainGrade((string) ($_POST['grade'] ?? ''));
         $instituteId = !empty($_POST['institute_id']) ? (int) $_POST['institute_id'] : null;
         $room        = trim($_POST['room'] ?? '');
         $teacherId   = !empty($_POST['teacher_id']) ? (int) $_POST['teacher_id'] : null;
@@ -319,7 +349,7 @@ class ClassController extends BaseController
         }
 
         if (!empty($errors)) {
-            $this->flash('error', implode('<br>', $errors));
+            $this->flash('error', implode(' ', array_map('t', $errors)));
             $this->redirect('/classes/create');
         }
 
@@ -368,11 +398,11 @@ class ClassController extends BaseController
             }
 
             $this->logAudit('create_class', 'class', $id, ['name' => $className]);
-            $this->flash('success', "Class '{$className}' created successfully.");
+            $this->flash('success', t('Class "{name}" created.', ['name' => $className]));
             $this->redirect('/classes');
         } catch (\Throwable $e) {
             error_log('Class create error: ' . $e->getMessage());
-            $this->flash('error', 'Failed to create class: ' . $e->getMessage());
+            $this->flash('error', t('The class could not be saved. Nothing was changed. Please try again.'));
             $this->redirect('/classes/create');
         }
     }
@@ -410,14 +440,14 @@ class ClassController extends BaseController
         }
 
         $this->view('classes/edit', [
-            'pageTitle'    => 'Edit Class - ' . ($class['class_name'] ?? ''),
+            'pageTitle'    => t('Edit Class') . ' - ' . ($class['class_name'] ?? ''),
             'class'        => $class,
             'scheduleDays' => $scheduleDays,
             'institutes'   => $institutes,
             'teachers'     => $teachers,
             'staff'        => $staff,
             'daysOfWeek'   => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-            'grades'       => ['Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11 (O/L)', 'Grade 12 (A/L)', 'Grade 13 (A/L)'],
+            'grades'       => self::GRADES,
             'mediums'      => ['Sinhala', 'English', 'Tamil'],
         ], 'layouts/admin');
     }
@@ -445,7 +475,7 @@ class ClassController extends BaseController
         $className   = trim($_POST['class_name'] ?? '');
         $subject     = trim($_POST['subject'] ?? '');
         $medium      = trim($_POST['medium'] ?? '');
-        $grade       = trim($_POST['grade'] ?? '');
+        $grade       = self::plainGrade((string) ($_POST['grade'] ?? ''));
         $instituteId = !empty($_POST['institute_id']) ? (int) $_POST['institute_id'] : null;
         $room        = trim($_POST['room'] ?? '');
         $teacherId   = !empty($_POST['teacher_id']) ? (int) $_POST['teacher_id'] : null;
@@ -511,7 +541,7 @@ class ClassController extends BaseController
                 'start_time' => $startTime,
                 'end_time'   => $endTime,
             ]);
-            $this->flash('success', "Class '{$className}' updated successfully.");
+            $this->flash('success', t('Class "{name}" updated.', ['name' => $className]));
             $this->redirect('/classes');
         } catch (\Throwable $e) {
             error_log('Class update error: ' . $e->getMessage());
@@ -605,7 +635,7 @@ class ClassController extends BaseController
         $newStatus = $this->classModel->toggleStatus((int) $id);
         $this->logAudit('toggle_class_status', 'class', (int) $id, ['new_status' => $newStatus]);
 
-        $this->flash('success', "Class status updated to " . ucfirst($newStatus) . ".");
+        $this->flash('success', t('Status changed to {status}.', ['status' => t(ucfirst((string) $newStatus))]));
         $this->redirect('/classes');
     }
 
@@ -632,14 +662,14 @@ class ClassController extends BaseController
 
         $studentCount = $this->classModel->getStudentCount($classId);
         if ($studentCount > 0) {
-            $this->flash('error', "Cannot delete class '{$class['class_name']}' because it has {$studentCount} active enrolled student(s). Please unenroll students first.");
+            $this->flash('error', t('"{name}" cannot be deleted: {n} students are still enrolled. Take them out of the class first.', ['name' => $class['class_name'], 'n' => $studentCount]));
             $this->redirect('/classes');
         }
 
         $this->classModel->delete($classId);
         $this->logAudit('delete_class', 'class', $classId, ['name' => $class['class_name']]);
 
-        $this->flash('success', "Class '{$class['class_name']}' has been deleted.");
+        $this->flash('success', t('"{name}" has been deleted.', ['name' => $class['class_name']]));
         $this->redirect('/classes');
     }
 

@@ -344,6 +344,10 @@
             --on-primary: #0B1220;
         }
         :root {
+            --primary-solid: <?= $__pri ?>;
+            --secondary-solid: <?= $__sec ?>;
+            --primary-solid-rgb: <?= $__priRgb ?>;
+            --secondary-solid-rgb: <?= $__secRgb ?>;
             --ts-nav-bg: <?= $__nbg ?>;
             --ts-nav-text: <?= $__ntx ?>;
             --ts-nav-text-scrolled: <?= $__ntxScrolled ?>;
@@ -890,7 +894,7 @@ if ($__season !== null) {
             <span class="brand-text"><span class="font-semibold tracking-tight"><?= htmlspecialchars(\App\Services\PublicSite::teacherName() ?? t('Science classes'), ENT_QUOTES, 'UTF-8') ?></span><small><?= te('Science classes') ?> &middot; <?= te('Grades {r}', ['r' => \App\Services\PublicSite::gradeRange()]) ?></small></span>
         </a>
 
-        <button class="navbar__toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <button class="navbar__toggle" id="navToggle" aria-label="<?= te('Show or hide the menu') ?>" aria-expanded="false">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
 
@@ -944,7 +948,7 @@ if ($__season !== null) {
             </li>
             <?php endif; ?>
             <li>
-                <button type="button" class="btn btn--ghost btn--sm rounded-full" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+                <button type="button" class="btn btn--ghost btn--sm rounded-full" id="themeToggle" aria-label="<?= te('Toggle dark mode') ?>" title="<?= te('Toggle dark mode') ?>">
                     <span class="theme-icon-light">&#9790;</span>
                     <span class="theme-icon-dark" style="display:none;">&#9728;</span>
                 </button>

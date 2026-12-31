@@ -59,7 +59,7 @@ $enabled  = ($config[SmsService::KEY_ENABLED] ?? '0') === '1';
         <select id="sms_provider" name="sms_provider" class="form-control" style="max-width:420px;">
             <option value=""><?= te('Choose a gateway') ?></option>
             <?php foreach ($providers as $key => $label): ?>
-                <option value="<?= $e($key) ?>" <?= $provider === $key ? 'selected' : '' ?>><?= $e($label) ?></option>
+                <option value="<?= $e($key) ?>" <?= $provider === $key ? 'selected' : '' ?>><?= te((string) $label) ?></option>
             <?php endforeach; ?>
         </select>
         <div class="form-hint"><?= te('Notify.lk and Text.lk are Sri Lankan gateways. Choose "Other" to paste the address of any gateway that accepts a web request.') ?></div>

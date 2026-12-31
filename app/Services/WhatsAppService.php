@@ -145,12 +145,12 @@ class WhatsAppService
         $cfg = $this->config();
         $url = trim($cfg[self::KEY_GATEWAY_URL]);
         if (!filter_var($url, FILTER_VALIDATE_URL)) {
-            return ['ok' => false, 'message' => 'Invalid WA Client Gateway URL.'];
+            return ['ok' => false, 'message' => t('Invalid WA Client Gateway URL.')];
         }
 
         $normalised = self::normalisePhone($phone);
         if ($normalised === null) {
-            return ['ok' => false, 'message' => 'Invalid phone number format.'];
+            return ['ok' => false, 'message' => t('Invalid phone number format.')];
         }
 
         $method = strtoupper($cfg[self::KEY_METHOD] ?: 'POST');
@@ -209,7 +209,7 @@ class WhatsAppService
         }
 
         if ($status >= 200 && $status < 300) {
-            return ['ok' => true, 'response' => $response, 'message' => 'Message successfully dispatched to WA Client.'];
+            return ['ok' => true, 'response' => $response, 'message' => t('Message successfully dispatched to WA Client.')];
         }
 
         return ['ok' => false, 'status' => $status, 'message' => 'WA Client returned HTTP ' . $status . ': ' . mb_substr((string) $response, 0, 150)];

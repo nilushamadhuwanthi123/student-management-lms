@@ -393,7 +393,7 @@ class SettingsController extends BaseController
                 $this->settingModel->updateFeatureVisibility($role, (string) $key, $isVisible, $userId);
             }
             $this->logAudit('update_feature_visibility', 'settings', 0, ['role' => $role]);
-            $this->flash('success', 'Feature visibility updated for ' . $role . '.');
+            $this->flash('success', t('Feature visibility updated for {role}.', ['role' => t(ucwords(str_replace('_', ' ', (string) $role)))]));
         } catch (\Throwable $e) {
             error_log('Feature visibility update error: ' . $e->getMessage());
             $this->flash('error', 'Failed to update feature visibility.');

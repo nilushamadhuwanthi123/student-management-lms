@@ -33,7 +33,7 @@ $new = count(array_filter($items, static fn (array $m): bool => $m['status'] ===
                 </div>
                 <div class="text-sm text-muted">
                     <?= $e($m['subject']) ?><?= !empty($m['grade']) ? ' &middot; ' . te('Grade') . ' ' . $e($m['grade']) : '' ?><?= !empty($m['branch_name']) ? ' &middot; ' . $e($m['branch_name']) : '' ?><?= !empty($m['student_name']) ? ' &middot; ' . te('Student:') . ' ' . $e($m['student_name']) : '' ?>
-                    &middot; <?= $e(date('j M Y, g:i a', strtotime((string) $m['created_at']))) ?>
+                    &middot; <?= $e(lang_date('j M Y, g:i a', strtotime((string) $m['created_at']))) ?>
                 </div>
                 <?php if (!empty($m['message']) && $m['message'] !== '-'): ?><div style="margin-top:.45rem; white-space:pre-wrap; overflow-wrap:anywhere;"><?= $e($m['message']) ?></div><?php endif; ?>
             </div>

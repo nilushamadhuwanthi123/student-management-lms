@@ -48,7 +48,7 @@ $whenLabel = static function (array $item) use ($now): string {
 
 <style>
 .sh-hero { position:relative; overflow:hidden; border-radius:18px; padding:1.75rem 1.75rem 1.5rem;
-  background:linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%); color:#fff; margin-bottom:1.5rem; }
+  background:linear-gradient(135deg, var(--primary-solid) 0%, var(--primary-deep) 100%); color:#fff; margin-bottom:1.5rem; }
 .sh-hero::after { content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px;
   border-radius:50%; background:var(--accent); opacity:.18; }
 .sh-hero h1 { margin:0; font-size:1.7rem; color:#fff; }
@@ -439,7 +439,9 @@ $whenLabel = static function (array $item) use ($now): string {
         var ms = target - (serverNow + (Date.now() - started));
         if (ms <= 0) { el.textContent = <?= json_encode(t('Now')) ?>; return; }
         var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
-        el.textContent = d > 0 ? d + 'd ' + h + 'h' : (h > 0 ? h + 'h ' + mm + 'm' : mm + ' min');
+        var L = <?= json_encode(['d' => t('d'), 'h' => t('h'), 'm' => t('m'), 'min' => t('min')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
+        var g = document.documentElement.lang === 'si' ? ' ' : '';
+        el.textContent = d > 0 ? d + g + L.d + ' ' + h + g + L.h : (h > 0 ? h + g + L.h + ' ' + mm + g + L.m : mm + ' ' + L.min);
     }
     render();
     setInterval(render, 30000);

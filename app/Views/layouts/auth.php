@@ -41,7 +41,7 @@
         .login-cinematic {
             min-height: 100vh;
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
 
         @media (min-width: 1024px) {
@@ -116,6 +116,14 @@
         .login-glass-card .form-control:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 3px var(--ring), 0 2px 8px rgba(14,111,88,0.1);
+        }
+
+        /* A phone: two cards inside each other left the form 257px wide, and
+           the theme button sat on the corner of the card. */
+        @media (max-width: 640px) {
+            .login-form-side { padding: 4rem .85rem 1.5rem; }
+            .login-glass-card { padding: 1.5rem 1.1rem; min-width: 0; }
+            .login-glass-card .card { padding: 1.1rem; }
         }
 
         /* Reduced motion */

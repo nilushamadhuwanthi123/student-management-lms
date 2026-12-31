@@ -8,7 +8,7 @@
 ?>
 
 <?php if (!empty($breadcrumbs)): ?>
-<nav aria-label="Breadcrumb">
+<nav aria-label="<?= te('You are here') ?>">
     <ol class="breadcrumbs">
         <?php foreach ($breadcrumbs as $i => $crumb): ?>
             <?php $isLast = ($i === count($breadcrumbs) - 1); ?>

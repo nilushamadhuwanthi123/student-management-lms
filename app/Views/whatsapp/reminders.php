@@ -27,7 +27,7 @@ $totalOwed   = $totalOwed ?? 0.0;
         <p class="text-sm text-muted">
             <?= count($recipients) ?> <?= te('to send') ?>
             &middot; Rs. <?= number_format((float) $totalOwed, 2) ?> <?= te('outstanding') ?>
-            &middot; <?= date('F Y', strtotime($month)) ?>
+            &middot; <?= lang_date('F Y', strtotime($month)) ?>
         </p>
     </div>
     <div class="page-header__actions">
@@ -79,7 +79,7 @@ $totalOwed   = $totalOwed ?? 0.0;
                 <?php foreach ($templates as $t): ?>
                     <option value="<?= htmlspecialchars($t['template_key'], ENT_QUOTES, 'UTF-8') ?>"
                         <?= $t['template_key'] === $templateKey ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($t['name'], ENT_QUOTES, 'UTF-8') ?>
+                        <?= te((string) $t['name']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -100,7 +100,7 @@ $totalOwed   = $totalOwed ?? 0.0;
 <?php if ($recipients === [] && $noNumber === []): ?>
     <div class="card" style="padding:3rem 1.5rem; text-align:center;">
         <div style="font-size:2.5rem;">&#9989;</div>
-        <h4 style="margin:.75rem 0 .35rem;"><?= te('Everyone has paid for {month}', ['month' => date('F', strtotime($month))]) ?></h4>
+        <h4 style="margin:.75rem 0 .35rem;"><?= te('Everyone has paid for {month}', ['month' => lang_date('F', strtotime($month))]) ?></h4>
         <p class="text-sm text-muted" style="margin:0;"><?= te('Nothing to chase.') ?></p>
     </div>
 <?php else: ?>
@@ -233,7 +233,7 @@ $totalOwed   = $totalOwed ?? 0.0;
             var state = row.querySelector('[data-state]');
 
             btn.disabled = true;
-            btn.textContent = 'Opening...';
+            btn.textContent = <?= json_encode(t('Opening...'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
 
             // Logged before the link opens, so an attempt is recorded
             // even if the teacher never comes back to confirm.
@@ -252,7 +252,7 @@ $totalOwed   = $totalOwed ?? 0.0;
                     btn.textContent = 'WhatsApp';
                     state.style.display = '';
                     state.style.color = 'var(--danger)';
-                    state.textContent = res.message || 'Could not log that.';
+                    state.textContent = res.message || <?= json_encode(t('Could not log that.'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
                     return;
                 }
 
@@ -260,7 +260,7 @@ $totalOwed   = $totalOwed ?? 0.0;
                     btn.style.display = 'none';
                     state.style.display = '';
                     state.style.color = '#16a34a';
-                    state.innerHTML = '<strong style="color:#16a34a;">&#10003; ' + (window.__te ? window.__te('Sent via WA Client') : 'Sent via WA Client') + '</strong>';
+                    state.innerHTML = '<strong style="color:#16a34a;">&#10003; ' + <?= json_encode(t('Sent via WA Client'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?> + '</strong>';
                     return;
                 }
 
@@ -271,18 +271,18 @@ $totalOwed   = $totalOwed ?? 0.0;
                 btn.style.display = 'none';
                 state.style.display = '';
                 state.style.color = 'var(--text-secondary)';
-                state.innerHTML = 'Sent it? ';
+                state.textContent = <?= json_encode(t('Did you send it?'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?> + ' ';
 
                 var yes = document.createElement('button');
                 yes.type = 'button';
                 yes.className = 'btn btn--ghost btn--sm';
-                yes.textContent = 'Yes';
+                yes.textContent = <?= json_encode(t('Yes'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
                 yes.style.color = 'var(--success)';
 
                 var no = document.createElement('button');
                 no.type = 'button';
                 no.className = 'btn btn--ghost btn--sm';
-                no.textContent = 'No';
+                no.textContent = <?= json_encode(t('No'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
 
                 function settle(outcome, label, colour) {
                     post('<?= BASE_URL ?>/whatsapp/confirm', { id: res.id, outcome: outcome })
@@ -292,8 +292,8 @@ $totalOwed   = $totalOwed ?? 0.0;
                         });
                 }
 
-                yes.addEventListener('click', function () { settle('sent', 'Sent', 'var(--success)'); });
-                no.addEventListener('click', function () { settle('skipped', 'Skipped', 'var(--text-muted)'); });
+                yes.addEventListener('click', function () { settle('sent', <?= json_encode(t('Sent'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>, 'var(--success)'); });
+                no.addEventListener('click', function () { settle('skipped', <?= json_encode(t('Skipped'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>, 'var(--text-muted)'); });
 
                 state.appendChild(yes);
                 state.appendChild(no);

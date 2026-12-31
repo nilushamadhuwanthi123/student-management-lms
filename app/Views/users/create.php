@@ -42,7 +42,7 @@ $roleColors = $roleColors ?? \User::ROLE_COLORS;
         <div style="display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;">
             <div id="photoPreviewContainer" style="width:90px; height:90px; border-radius:50%; border:2px dashed var(--border); display:flex; align-items:center; justify-content:center; background:var(--surface-sunken); overflow:hidden;">
                 <span id="photoPreviewText" style="font-size:0.75rem; color:var(--text-muted); text-align:center;"><?= te('Preview') ?></span>
-                <img id="photoPreviewImg" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+                <img id="photoPreviewImg" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
             </div>
             <div style="flex:1; min-width:240px;">
                 <label class="form-label" for="profile_photo"><?= te('Upload Photo') ?></label>
@@ -209,15 +209,15 @@ $roleColors = $roleColors ?? \User::ROLE_COLORS;
 function handleRoleChange(role) {
     var hint = document.getElementById('rolePrefixHint');
     var prefixes = {
-        'admin': 'ADM - User ID will be ADM2026XXXX',
-        'coordinator': 'COD - User ID will be COD2026XXXX',
-        'staff': 'STF - User ID will be STF2026XXXX',
-        'teacher': 'TCH - User ID will be TCH2026XXXX'
+        'admin': <?= json_encode(t('User ID will be {id}', ['id' => 'ADM' . date('Y') . 'XXXX']), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>,
+        'coordinator': <?= json_encode(t('User ID will be {id}', ['id' => 'COD' . date('Y') . 'XXXX']), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>,
+        'staff': <?= json_encode(t('User ID will be {id}', ['id' => 'STF' . date('Y') . 'XXXX']), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>,
+        'teacher': <?= json_encode(t('User ID will be {id}', ['id' => 'TCH' . date('Y') . 'XXXX']), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>
     };
     if (prefixes[role]) {
         hint.textContent = prefixes[role];
     } else {
-        hint.textContent = 'Select role to see assigned ID prefix.';
+        hint.textContent = <?= json_encode(t('Select role to see assigned ID prefix.'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
     }
 }
 
@@ -239,7 +239,7 @@ function filterClassesByInstitute(instId) {
 
     if (visibleCount === 0) {
         noClassAlert.style.display = 'block';
-        noClassAlert.textContent = instId ? 'No active classes found for this institute.' : 'Please select an institute to view associated classes.';
+        noClassAlert.textContent = instId ? <?= json_encode(t('No active classes found for this institute.'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?> : <?= json_encode(t('Please select an institute to view associated classes.'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
     } else {
         noClassAlert.style.display = 'none';
     }

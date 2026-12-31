@@ -16,11 +16,19 @@
   /* Text */
   --text:            #0F172A;
   --text-secondary:  #475569;
-  --text-muted:      #8494AC;
+  --text-muted:      #5F6F88;
   --text-inverse:    #FFFFFF;
 
   /* Brand â€” blue primary, yellow accent, white surfaces */
   --primary:         #1D4ED8;
+  /* Writing that sits on a --primary block. White on the light theme; the dark
+     theme's blue is pale, so white there is nearly unreadable. */
+  --on-primary:      #FFFFFF;
+  --on-danger:       #FFFFFF;
+  /* The brand blue for big panels with white writing on them. It does not
+     change in the dark theme, where --primary turns pale. */
+  --primary-solid:   #1D4ED8;
+  --secondary-solid: #2563EB;
   /* The same blue as channels, for rgba() tints. color-mix() would be
      tidier but drops the whole declaration on older phones, which is
      how a hero overlay once vanished and left white text on white. */
@@ -71,6 +79,7 @@
   /* Misc */
   --radius-sm:       6px;
   --radius:          10px;
+  --radius-md:       10px;
   --radius-lg:       16px;
   --radius-xl:       20px;
   --radius-full:     9999px;
@@ -163,12 +172,14 @@ html[data-sidebar="collapsed"] .sidebar-collapse-btn svg { transform: rotate(180
 
   --text:            #EEF3FB;
   --text-secondary:  #A8B8D4;
-  --text-muted:      #70819E;
+  --text-muted:      #8D9DB8;
   --text-inverse:    #0B1220;
 
   /* On dark the blue has to lift off the background, so the lighter
      tints lead and the deep navy is only a surface. */
   --primary:         #7AA8FF;
+  --on-primary:      #0B1220;
+  --on-danger:       #2A0707;
   --primary-rgb:     122, 168, 255;
   --primary-hover:   #9CC0FF;
   --primary-light:   rgba(122,168,255,0.14);
@@ -465,7 +476,7 @@ p { margin-bottom: 1em; color: var(--text-secondary); }
 
 .btn--danger {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
   border-color: var(--danger);
 }
 
@@ -1055,6 +1066,9 @@ textarea.form-control { resize: vertical; min-height: 100px; }
   transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
+/* openModal() in app.js marks a pop-up .is-active; this file only knew .active,
+   so Deactivate, Delete and Reject opened a pop-up nobody could see. */
+.modal-backdrop.is-active,
 .modal-backdrop.active {
   opacity: 1;
   visibility: visible;
@@ -1072,6 +1086,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
   transition: transform 0.2s ease;
 }
 
+.modal-backdrop.is-active .modal,
 .modal-backdrop.active .modal {
   transform: translateY(0) scale(1);
 }
@@ -1982,7 +1997,7 @@ html[lang="si"] body { line-height: 1.6; }
   transition: background var(--transition), color var(--transition);
 }
 .lang-switch a:hover { color: var(--primary); }
-.lang-switch a.is-on { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25); }
+.lang-switch a.is-on { background: var(--primary); color: var(--on-primary); box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25); }
 .lang-switch--floating { position: fixed; top: 16px; right: 16px; z-index: 50; box-shadow: var(--shadow-md); }
 
 /* ==========================================================================
@@ -2003,3 +2018,55 @@ html[lang="si"] body { line-height: 1.6; }
     .card .d-flex > * { min-width: 0; }
     .card { max-width: 100%; }
 }
+
+/* ==========================================================================
+   33. Names some views use for the surface and the border
+   --------------------------------------------------------------------------
+   Several screens ask for --card-bg and --border-color, which were never
+   defined, so they always fell back to white and light grey -- white cards
+   with pale writing in the dark theme.
+   ========================================================================== */
+:root, [data-theme="dark"] {
+    --card-bg: var(--surface);
+    --border-color: var(--border);
+    --bg-subtle: var(--surface-sunken);
+}
+
+/* The top bar on a phone: the name does not fit beside four buttons and ran
+   off the right edge. The initial stays, and the menu it opens has the rest. */
+@media (max-width: 640px) {
+    .navbar-admin .user-dropdown-trigger__info,
+    .navbar-admin .navbar__breadcrumbs { display: none; }
+    .navbar-admin .navbar__right { gap: .35rem; }
+}
+
+/* One message: the date and "mark read" sit on the right, and under the
+   message on a phone, where they pushed the whole page sideways. */
+.notification-item { min-width: 0; }
+.notification-item__side { text-align: right; flex-shrink: 0; }
+@media (max-width: 640px) {
+    .notification-item { flex-wrap: wrap; }
+    .notification-item > :first-child { flex: 1 1 100% !important; min-width: 0; overflow-wrap: anywhere; }
+    .notification-item__side { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+}
+
+/* Sinhala button wording is longer than English. Inside a phone-width card it
+   wraps instead of dragging the page sideways. */
+@media (max-width: 640px) {
+    .btn { white-space: normal; max-width: 100%; }
+    .admin-main { overflow-wrap: anywhere; }
+    .admin-main .d-flex { flex-wrap: wrap; }
+    .admin-main .d-flex > * { min-width: 0; }
+}
+
+/* Buttons and badges the screens ask for by name that had no style, so they
+   came out as the browser's own grey button or as bare text. */
+.btn--xs { padding: 0.3rem 0.6rem; font-size: 0.75rem; border-radius: var(--radius-sm); }
+.btn--success { background: var(--success); color: var(--surface); border-color: var(--success); }
+.btn--success:hover { opacity: 0.9; }
+.badge--primary { background: var(--primary-light); color: var(--primary); }
+.badge--secondary { background: var(--surface-sunken); color: var(--text-secondary); }
+.badge--teal { background: var(--success-light); color: var(--success); }
+
+/* The unread count in the side menu, which is dark blue in both themes. */
+.sidebar .badge--danger { background: #DC2626; color: #FFFFFF; }

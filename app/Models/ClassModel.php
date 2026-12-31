@@ -55,7 +55,7 @@ class ClassModel extends BaseModel
         }
 
         if (!empty($filters['grade'])) {
-            $where[] = "c.grade = :grade";
+            $where[] = "SUBSTRING_INDEX(c.grade, ' (', 1) = SUBSTRING_INDEX(:grade, ' (', 1)";
             $params[':grade'] = $filters['grade'];
         }
 

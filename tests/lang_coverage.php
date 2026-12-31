@@ -52,6 +52,14 @@ foreach ($dirs as $dir) {
 $files[] = $root . '/app/Services/SiteContentService.php';
 $files[] = $root . '/app/Services/HomeFeatureCards.php';
 
+/** Refusals only a programmer or the error log ever sees. */
+$internal = [
+    'No fillable data provided for insert.',
+    'Could not generate a unique student id.',
+    'Nothing to encode.',
+    'SMTP STARTTLS negotiation failed.',
+];
+
 $wanted = [];   // string => list of files that ask for it
 foreach ($files as $file) {
     $src = (string) file_get_contents($file);
@@ -70,6 +78,52 @@ foreach ($files as $file) {
                 continue;
             }
             $wanted[$s][$rel] = true;
+        }
+    }
+
+    // What the screen says after a button is pressed. A controller writes
+    // flash('success', 'Slide added.') and the flash component translates
+    // it on the way out, so no t('...') ever appears in the source -- and
+    // this test reported full coverage while every one of those messages
+    // was still in English. The same goes for a refusal thrown by a
+    // service and for a field's own error.
+    if ($all && !str_contains(strtr($rel, '\\', '/'), '/Views/')) {
+        $spoken = [
+            "/flash\\(\\s*'[a-z]+',\\s*'((?:[^'\\\\]|\\\\.)*)'\\s*\\)/",
+            "/errors\\[[^\\]]*\\]\\s*=\\s*'((?:[^'\\\\]|\\\\.)*)'/",
+            "/(?:Runtime|Domain|InvalidArgument)Exception\\(\\s*'((?:[^'\\\\]|\\\\.)*)'\\s*[),]/",
+        ];
+        foreach ($spoken as $pattern) {
+            if (preg_match_all($pattern, $src, $mS)) {
+                foreach ($mS[1] as $raw) {
+                    $sTxt = str_replace(["\\'", '\\\\'], ["'", '\\'], $raw);
+                    // Never shown to anybody: they stop a programmer.
+                    if (in_array($sTxt, $internal, true) || !str_contains($sTxt, ' ')) {
+                        continue;
+                    }
+                    $wanted[$sTxt][$rel] = true;
+                }
+            }
+        }
+
+        // Values belong in {placeholders}. A sentence glued together with
+        // a dot or "{$name}" can never match an entry in lang/si.php.
+        if (preg_match_all('/flash\(\s*\'[a-z]+\',\s*("[^"\n]*"|\'[^\'\n]*\'\s*\.)/', $src, $mG0)) {
+            foreach ($mG0[1] as $raw) {
+                $wanted['(not translatable as written) ' . $raw][$rel] = true;
+            }
+        }
+    }
+
+    // The choice lists of the CMS and the switch lists of the settings
+    // screens: plain constants, printed through te($label).
+    if ($all && (str_ends_with($rel, 'SiteContentService.php') || str_ends_with(strtr($rel, '\\', '/'), 'Models/Setting.php'))
+        && preg_match_all('/public const (?:DOWNLOAD_OPEN_MODES|HOME_\w+_POSITIONS|NAV_STYLES|FONTS|PALETTES|SEASON_\w+|DASHBOARD_WIDGETS|FEATURE_MODULES) = \[(.*?)\n    \];/s', $src, $mC)) {
+        foreach ($mC[1] as $block) {
+            preg_match_all("/=>\s*\[?\s*'([A-Z](?:[^'\\\\]|\\\\.)*)'/", $block, $mCL);
+            foreach ($mCL[1] as $raw) {
+                $wanted[str_replace(["\\'", '\\\\'], ["'", '\\'], $raw)]['choice lists'] = true;
+            }
         }
     }
 

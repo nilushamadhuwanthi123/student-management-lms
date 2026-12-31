@@ -85,7 +85,7 @@ $currentVisibility = $widgetsByRole[$selectedRole] ?? [];
                             <td><?= $index++ ?></td>
                             <td>
                                 <strong><?= te($widgetLabel) ?></strong>
-                                <div class="text-xs text-muted">widget_key: <code><?= $widgetKey ?></code></div>
+                                <div class="text-xs text-muted"><?= te('Key') ?>: <code><?= $widgetKey ?></code></div>
                             </td>
                             <td style="text-align:center;">
                                 <select 

@@ -277,7 +277,7 @@ class StudentController extends BaseController
             'email'              => $email !== '' ? $email : null,
             'phone1'             => $phone !== '' ? $phone : null,
             'whatsapp'           => $whatsapp !== '' ? $whatsapp : null,
-            'date_of_birth'      => $dob !== '' ? $dob : date('Y-m-d'),
+            'date_of_birth'      => $dob !== '' ? $dob : null,
             'address'            => $address !== '' ? $address : null,
             'status'             => 'active',
             'password_hash'      => password_hash($studentPassword, PASSWORD_DEFAULT),
@@ -421,7 +421,7 @@ class StudentController extends BaseController
         $students->execute([':id' => $id]);
 
         $this->view('students/id-cards', [
-            'pageTitle' => 'ID cards - ' . ($class['class_name'] ?? ''),
+            'pageTitle' => t('ID cards') . ' - ' . ($class['class_name'] ?? ''),
             'class'     => $class,
             'students'  => $students->fetchAll(\PDO::FETCH_ASSOC),
         ], null); // no layout: this page is for the printer
@@ -665,7 +665,7 @@ class StudentController extends BaseController
 
         $data = [
             'full_name'     => $fullName,
-            'date_of_birth' => $dob !== '' ? $dob : ($student['date_of_birth'] ?? date('Y-m-d')),
+            'date_of_birth' => $dob !== '' ? $dob : (isset($_POST['date_of_birth']) || isset($_POST['dob']) ? null : ($student['date_of_birth'] ?? null)),
             'address'       => $address !== '' ? $address : null,
             'phone1'        => $phone !== '' ? $phone : null,
             'email'         => $email !== '' ? $email : null,
@@ -844,7 +844,7 @@ class StudentController extends BaseController
                 $this->db->rollBack();
             }
             error_log('Student update failed: ' . $e->getMessage());
-            $this->flash('error', 'Failed to update student: ' . $e->getMessage());
+            $this->flash('error', t('The student could not be saved. Nothing was changed. Please try again.'));
             $this->redirect(BASE_URL . "/students/{$id}/edit");
         }
     }
@@ -938,13 +938,13 @@ class StudentController extends BaseController
                 $this->flash(
                     'success',
                     t('Deactivation request sent. {role} has to approve it before the student is deactivated -- it is in Approvals until then.', [
-                        'role' => ucfirst(str_replace('_', ' ', $approverRole)),
+                        'role' => t(ucwords(str_replace('_', ' ', $approverRole))),
                     ])
                 );
             }
         } catch (\Throwable $e) {
             error_log('Deactivation failed: ' . $e->getMessage());
-            $this->flash('error', 'Failed to process deactivation: ' . $e->getMessage());
+            $this->flash('error', t('The student could not be deactivated. Nothing was changed. Please try again.'));
         }
 
         $this->redirect('/students/' . $id);
@@ -1056,7 +1056,7 @@ class StudentController extends BaseController
             }
         } catch (\Throwable $e) {
             error_log('Deletion workflow failed: ' . $e->getMessage());
-            $this->flash('error', 'Failed to process deletion: ' . $e->getMessage());
+            $this->flash('error', t('The student could not be deleted. Nothing was changed. Please try again.'));
         }
 
         $this->redirect('/students/' . $id);

@@ -122,7 +122,7 @@ class WhatsAppController extends BaseController
         $body = trim($_POST['body'] ?? '');
 
         if ($phone === null || $body === '') {
-            $this->json(['ok' => false, 'message' => 'That number or message is not usable.'], 422);
+            $this->json(['ok' => false, 'message' => t('That number or message is not usable.')], 422);
         }
 
         $scope = BranchScope::current();
@@ -132,7 +132,7 @@ class WhatsAppController extends BaseController
             && (($qClass === null && $qStudent === null)
                 || ($qClass !== null && !$scope->allowsClass($qClass))
                 || ($qStudent !== null && !$scope->allowsStudent($qStudent)))) {
-            $this->json(['ok' => false, 'message' => 'That family is not in your branch.'], 403);
+            $this->json(['ok' => false, 'message' => t('That family is not in your branch.')], 403);
         }
 
         $id = $this->wa->queue([
@@ -171,7 +171,7 @@ class WhatsAppController extends BaseController
         $userId = (int) session_get('user_id');
 
         if (!$this->messageInScope($id)) {
-            $this->json(['ok' => false, 'message' => 'That message is not in your branch.'], 403);
+            $this->json(['ok' => false, 'message' => t('That message is not in your branch.')], 403);
         }
 
         $ok = ($_POST['outcome'] ?? 'sent') === 'skipped'

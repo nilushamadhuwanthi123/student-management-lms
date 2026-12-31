@@ -112,8 +112,8 @@ $isSuperAdmin  = $role === 'super_admin';
                         </div>
                     </div>
 
-                    <div style="text-align:right; flex-shrink:0;">
-                        <span class="text-xs text-muted" style="display:block;"><?= date('d M Y, g:i A', strtotime($n['created_at'])) ?></span>
+                    <div class="notification-item__side">
+                        <span class="text-xs text-muted" style="display:block;"><?= lang_date('d M Y, g:i A', strtotime($n['created_at'])) ?></span>
                         <?php if (!$isRead): ?>
                             <form method="POST" action="<?= BASE_URL ?>/messages/<?= (int) $n['id'] ?>/read" style="margin-top:0.35rem;" onclick="event.stopPropagation();">
                                 <?php if (function_exists('csrfField')): ?><?= csrfField() ?><?php endif; ?>
@@ -140,16 +140,14 @@ $isSuperAdmin  = $role === 'super_admin';
     <div class="card" style="width:100%; max-width:540px; margin:1rem;">
         <div class="d-flex justify-between items-center mb-2 pb-2" style="border-bottom:1px solid var(--border);">
             <div class="d-flex items-center gap-1">
-                <span id="msgModalBadge" class="badge">Type</span>
-                <span class="text-xs text-muted" id="msgModalDate">Date</span>
+                <span id="msgModalBadge" class="badge"></span>
+                <span class="text-xs text-muted" id="msgModalDate"></span>
             </div>
             <button type="button" class="btn btn--ghost btn--xs" onclick="closeMsgModal()">&#10005;</button>
         </div>
 
-        <h3 id="msgModalTitle" style="margin-bottom:0.75rem; font-size:1.15rem;">Title</h3>
-        <div id="msgModalBody" style="font-size:0.925rem; color:var(--text); line-height:1.6; white-space:pre-wrap; background:var(--surface-sunken); padding:1rem; border-radius:8px; border:1px solid var(--border); margin-bottom:1.25rem;">
-            Body
-        </div>
+        <h3 id="msgModalTitle" style="margin-bottom:0.75rem; font-size:1.15rem;"></h3>
+        <div id="msgModalBody" style="font-size:0.925rem; color:var(--text); line-height:1.6; white-space:pre-wrap; background:var(--surface-sunken); padding:1rem; border-radius:8px; border:1px solid var(--border); margin-bottom:1.25rem;"></div>
 
         <div class="d-flex justify-end gap-1">
             <button type="button" class="btn btn--primary btn--sm" onclick="closeMsgModal()"><?= te('Close') ?></button>

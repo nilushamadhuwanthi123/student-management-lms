@@ -21,7 +21,7 @@ $q = $instituteId !== null ? '&institute_id=' . $instituteId : '';
     <div>
         <h1 class="page-header__title"><?= te('Calendar') ?></h1>
         <p class="text-sm text-muted">
-            <?= te('Classes, quizzes and tests together') ?> &middot; <?= date('F Y', strtotime($month . '-01')) ?>
+            <?= te('Classes, quizzes and tests together') ?> &middot; <?= lang_date('F Y', strtotime($month . '-01')) ?>
         </p>
     </div>
     <div class="page-header__actions" style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;">
@@ -73,7 +73,7 @@ $q = $instituteId !== null ? '&institute_id=' . $instituteId : '';
                         </div>
                         <div class="text-sm text-muted">
                             <?= te($item['detail']) ?>
-                            &middot; <?= date('D j M', strtotime($item['date'])) ?>
+                            &middot; <?= lang_date('D j M', strtotime($item['date'])) ?>
                             <?= $item['start_time'] !== null ? ' ' . te('at {time}', ['time' => $item['start_time']]) : '' ?>
                         </div>
                     </div>
@@ -118,7 +118,7 @@ $q = $instituteId !== null ? '&institute_id=' . $instituteId : '';
         <div class="form-group">
             <label class="form-label" for="ev-title"><?= te('Title') ?></label>
             <input type="text" name="title" id="ev-title" class="form-control" maxlength="255" required
-                   placeholder="Unit 3 test - Electricity">
+                   placeholder="<?= te('Unit 3 test - Electricity') ?>">
         </div>
 
         <div class="form-group">
@@ -151,7 +151,7 @@ $q = $instituteId !== null ? '&institute_id=' . $instituteId : '';
         <div class="form-group">
             <label class="form-label" for="ev-syllabus"><?= te('What it covers') ?></label>
             <textarea name="syllabus" id="ev-syllabus" class="form-control" rows="2"
-                      placeholder="Units 1-3. Bring a calculator."></textarea>
+                      placeholder="<?= te('Units 1-3. Bring a calculator.') ?>"></textarea>
         </div>
 
         <div class="form-group">

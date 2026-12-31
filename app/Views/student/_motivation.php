@@ -70,7 +70,15 @@ $ringR = 34; $ringC = 2 * M_PI * $ringR;
   border:1px solid rgba(29,78,216,.12); margin-bottom:.45rem; text-decoration:none; color:var(--text); font-size:.88rem; }
 a.mv-step:hover { border-color:var(--primary); }
 .mv-step__n { flex:0 0 24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:.75rem; font-weight:800;
-  background:var(--primary); color:#fff; }
+  background:var(--primary); color:var(--on-primary, #fff); }
+/* The card was written for the light theme only: pale writing on a white card
+   once the student switched to dark. */
+[data-theme="dark"] .mv-level { color:var(--text); background:linear-gradient(135deg, var(--surface) 0%, var(--surface-raised) 100%); border-color:var(--border); }
+[data-theme="dark"] .mv-level__name, [data-theme="dark"] .mv-steps h4 { color:var(--text); }
+[data-theme="dark"] .mv-msg { color:var(--text); }
+[data-theme="dark"] .mv-step { background:var(--surface-sunken); border-color:var(--border); }
+[data-theme="dark"] .mv-tile--fire .mv-tile__n { color:var(--accent); }
+[data-theme="dark"] .mv-a--on { background:var(--surface-raised); }
 .mv-note { font-size:.72rem; color:var(--text-muted); margin-top:.5rem; }
 .mv-streaks { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
 .mv-tile { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:.9rem 1rem; }
@@ -96,7 +104,7 @@ a.mv-step:hover { border-color:var(--primary); }
 .mv-pill--active { background:rgba(29,78,216,.10); color:var(--primary); }
 .mv-pill--achieved { background:rgba(21,128,61,.12); color:var(--success); }
 .mv-pill--missed { background:var(--surface-sunken); color:var(--text-muted); }
-.mv-pill--teacher { background:rgba(245,179,1,.2); color:#7a5600; }
+.mv-pill--teacher { background:rgba(245,179,1,.2); color:var(--accent-text, #7a5600); }
 .mv-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.6rem; margin-top:.75rem; }
 .mv-form label { font-size:.75rem; color:var(--text-muted); display:block; margin-bottom:.2rem; }
 .mv-form select, .mv-form input { width:100%; }

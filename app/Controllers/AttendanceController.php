@@ -113,21 +113,21 @@ class AttendanceController extends BaseController
         if (empty($code)) {
             $this->json([
                 'success' => false,
-                'message' => 'Please scan or enter a valid Student QR code or ID.',
+                'message' => t('Please scan or enter a valid Student QR code or ID.'),
             ], 400);
         }
 
         // A branch's scanner records its own classes and students only.
         $scope = BranchScope::current();
         if ($classId !== null && !$scope->allowsClass($classId)) {
-            $this->json(['success' => false, 'status' => 'not_allowed', 'message' => 'That class is not in your branch.'], 403);
+            $this->json(['success' => false, 'status' => 'not_allowed', 'message' => t('That class is not in your branch.')], 403);
         }
         if (!$scope->isGlobal()) {
             $lookup = $this->db->prepare('SELECT id FROM students WHERE student_id_display = :c OR id = :n LIMIT 1');
             $lookup->execute([':c' => $code, ':n' => ctype_digit($code) ? (int) $code : 0]);
             $found = $lookup->fetchColumn();
             if ($found !== false && !$scope->allowsStudent((int) $found)) {
-                $this->json(['success' => false, 'status' => 'not_allowed', 'message' => 'That student is not in your branch.'], 403);
+                $this->json(['success' => false, 'status' => 'not_allowed', 'message' => t('That student is not in your branch.')], 403);
             }
         }
 

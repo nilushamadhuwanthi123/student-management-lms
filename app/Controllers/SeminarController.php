@@ -80,7 +80,7 @@ class SeminarController extends BaseController
             'classes'    => $this->db->query(
                 "SELECT id, class_name FROM classes WHERE status = 'active'" . $scope->classSql('id') . " ORDER BY grade, class_name"
             )->fetchAll(PDO::FETCH_ASSOC),
-            'grades'     => $this->db->query("SELECT DISTINCT grade FROM classes WHERE grade IS NOT NULL ORDER BY grade")->fetchAll(PDO::FETCH_COLUMN),
+            'grades'     => $this->db->query("SELECT DISTINCT SUBSTRING_INDEX(grade, ' (', 1) AS g FROM classes WHERE grade IS NOT NULL AND grade <> '' ORDER BY CAST(SUBSTRING(g, 7) AS UNSIGNED), g")->fetchAll(PDO::FETCH_COLUMN),
             'isGlobal'   => $scope->isGlobal(),
             'canTargetGrade' => !$scope->isTeacher(),
         ]);
@@ -216,7 +216,7 @@ class SeminarController extends BaseController
             'classes'    => $this->db->query(
                 "SELECT id, class_name FROM classes WHERE status = 'active'" . $scope->classSql('id') . " ORDER BY grade, class_name"
             )->fetchAll(PDO::FETCH_ASSOC),
-            'grades'     => $this->db->query("SELECT DISTINCT grade FROM classes WHERE grade IS NOT NULL ORDER BY grade")->fetchAll(PDO::FETCH_COLUMN),
+            'grades'     => $this->db->query("SELECT DISTINCT SUBSTRING_INDEX(grade, ' (', 1) AS g FROM classes WHERE grade IS NOT NULL AND grade <> '' ORDER BY CAST(SUBSTRING(g, 7) AS UNSIGNED), g")->fetchAll(PDO::FETCH_COLUMN),
             'isGlobal'   => $scope->isGlobal(),
             'canTargetGrade' => !$scope->isTeacher(),
         ]);
@@ -302,7 +302,7 @@ class SeminarController extends BaseController
         $service = new SeminarService($this->db);
 
         $this->view('seminars/registrants', [
-            'pageTitle'  => 'Registrants: ' . $seminar['title'],
+            'pageTitle'  => t('Registrants') . ': ' . $seminar['title'],
             'activePage' => 'seminars',
             'seminar'    => $seminar,
             'registrants' => $service->registrants((int) $seminar['id']),
@@ -562,7 +562,13 @@ class SeminarController extends BaseController
     /** @return array<string, mixed>|null */
     private function findSeminar(int $id): ?array
     {
-        $s = $this->db->prepare("SELECT * FROM seminars WHERE id = :id AND status <> 'archived'");
+        $s = $this->db->prepare(
+            "SELECT s.*, i.name AS institute_name, c.class_name
+               FROM seminars s
+          LEFT JOIN institutes i ON i.id = s.institute_id
+          LEFT JOIN classes c ON c.id = s.class_id
+              WHERE s.id = :id AND s.status <> 'archived'"
+        );
         $s->execute([':id' => $id]);
         $row = $s->fetch(PDO::FETCH_ASSOC);
 

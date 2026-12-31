@@ -56,7 +56,7 @@ class AuthController extends BaseController
         ]);
 
         if (!empty($errors)) {
-            $this->flash('error', implode(' ', $errors));
+            $this->flash('error', implode(' ', array_map('t', $errors)));
             $this->redirect('/login');
         }
 
@@ -204,7 +204,7 @@ class AuthController extends BaseController
         ]);
 
         if (!empty($errors)) {
-            $this->flash('error', implode(' ', $errors));
+            $this->flash('error', implode(' ', array_map('t', $errors)));
             $this->redirect('/first-login-password');
         }
 
@@ -283,7 +283,7 @@ class AuthController extends BaseController
         ]);
 
         if (!empty($errors)) {
-            $this->flash('error', implode(' ', $errors));
+            $this->flash('error', implode(' ', array_map('t', $errors)));
             $this->back();
         }
 

@@ -153,20 +153,20 @@ $waBody = static function (array $it): string {
         display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .credential-card__name { font-weight: 600; font-size: 1.02rem; }
-    .credential-card__kind { font-size: .82rem; color: #64748B; }
-    .credential-card__body { background: #F8FAFC; border-radius: 8px; padding: .75rem .9rem; margin-bottom: .9rem; }
+    .credential-card__kind { font-size: .82rem; color: var(--text-secondary); }
+    .credential-card__body { background: var(--surface-sunken); border-radius: 8px; padding: .75rem .9rem; margin-bottom: .9rem; }
     .credential-row { display: flex; justify-content: space-between; align-items: center; padding: .3rem 0; gap: 1rem; }
-    .credential-row__label { color: #64748B; font-size: .85rem; }
+    .credential-row__label { color: var(--text-secondary); font-size: .85rem; }
     .credential-row__value { font-weight: 600; }
-    .credential-row__value--big { font-size: 1.2rem; letter-spacing: .06em; color: #4F46E5; }
-    .credential-card__hint { margin: .5rem 0 0; font-size: .82rem; color: #64748B; }
-    .credential-reset-link { display: inline-block; margin-top: .35rem; font-weight: 600; color: #4F46E5; word-break: break-all; }
+    .credential-row__value--big { font-size: 1.2rem; letter-spacing: .06em; color: var(--primary); }
+    .credential-card__hint { margin: .5rem 0 0; font-size: .82rem; color: var(--text-secondary); }
+    .credential-reset-link { display: inline-block; margin-top: .35rem; font-weight: 600; color: var(--primary); word-break: break-all; }
     .credential-card__actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
     .credential-send-form { display: inline-block; }
     .btn--sm { padding: .35rem .75rem; font-size: .85rem; }
     .credential-send-status { font-size: .85rem; }
-    .credential-send-status--ok { color: #16A34A; }
-    .credential-send-status--err { color: #DC2626; }
+    .credential-send-status--ok { color: var(--success); }
+    .credential-send-status--err { color: var(--danger); }
     .credential-page-actions { margin-top: 1rem; display: flex; gap: .5rem; }
     @media print {
         .credential-card__actions, .credential-page-actions { display: none; }

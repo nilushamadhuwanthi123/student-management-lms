@@ -51,7 +51,7 @@ $avgPerClass = ($totClasses > 0) ? round($totStudents / $totClasses, 1) : 0;
     </div>
     <div class="kpi-card" style="border-left: 4px solid #2563EB;">
         <span class="kpi-card__label"><?= te('Total Enrolled Students') ?></span>
-        <span class="kpi-card__value" style="color:#1D4ED8;"><?= $totStudents ?></span>
+        <span class="kpi-card__value" style="color:var(--primary);"><?= $totStudents ?></span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid #2563EB;">
         <span class="kpi-card__label"><?= te('Average per Class') ?></span>

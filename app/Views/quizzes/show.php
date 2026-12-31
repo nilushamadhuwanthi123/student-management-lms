@@ -44,8 +44,8 @@ $letters = ['a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D'];
                 &middot; <span class="text-muted"><?= htmlspecialchars($window['label'], ENT_QUOTES, 'UTF-8') ?></span>
             </div>
             <div class="text-sm text-muted">
-                <?= date('j M Y, g:i a', strtotime($quiz['opens_at'])) ?>
-                &rarr; <?= date('j M Y, g:i a', strtotime($quiz['closes_at'])) ?>
+                <?= lang_date('j M Y, g:i a', strtotime($quiz['opens_at'])) ?>
+                &rarr; <?= lang_date('j M Y, g:i a', strtotime($quiz['closes_at'])) ?>
                 <?php if (!empty($quiz['time_limit_minutes'])): ?>
                     &middot; <?= (int) $quiz['time_limit_minutes'] ?> <?= te('minute limit') ?>
                 <?php endif; ?>
@@ -58,7 +58,7 @@ $letters = ['a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D'];
             <?php if ($quiz['quiz_status'] !== 'published'): ?>
                 <input type="hidden" name="quiz_status" value="published">
                 <button type="submit" class="btn btn--primary"
-                    <?= $questions === [] ? 'disabled title="Add a question first"' : '' ?>>
+                    <?= $questions === [] ? 'disabled title="' . te('Add a question first') . '"' : '' ?>>
                     <?= te('Publish') ?>
                 </button>
             <?php else: ?>
@@ -217,7 +217,7 @@ $letters = ['a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D'];
                     <div class="form-group">
                         <label class="form-label" for="correct_text"><?= te('Model answer') ?></label>
                         <input type="text" id="correct_text" name="correct_text" class="form-control"
-                               maxlength="500" placeholder="Leave blank to mark it yourself">
+                               maxlength="500" placeholder="<?= te('Leave blank to mark it yourself') ?>">
                         <small class="text-muted">
                             Matched ignoring case, spacing and trailing punctuation. Anything
                             subtler comes to you to mark.

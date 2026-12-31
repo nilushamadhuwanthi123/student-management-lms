@@ -50,15 +50,15 @@ $deactivatedCount = (int) ($stats['deactivated_count'] ?? 0);
     </div>
     <div class="kpi-card" style="border-left: 4px solid #2563EB;">
         <span class="kpi-card__label"><?= te('Active Students') ?></span>
-        <span class="kpi-card__value" style="color:#1D4ED8;"><?= $activeCount ?></span>
+        <span class="kpi-card__value" style="color:var(--primary);"><?= $activeCount ?></span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid #F5B301;">
         <span class="kpi-card__label"><?= te('Inactive') ?></span>
-        <span class="kpi-card__value" style="color:#D99A00;"><?= $inactiveCount ?></span>
+        <span class="kpi-card__value" style="color:var(--warning);"><?= $inactiveCount ?></span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid #ef4444;">
         <span class="kpi-card__label"><?= te('Deactivated / Red-Flagged') ?></span>
-        <span class="kpi-card__value" style="color:#dc2626;"><?= $deactivatedCount ?></span>
+        <span class="kpi-card__value" style="color:var(--danger);"><?= $deactivatedCount ?></span>
     </div>
 </div>
 

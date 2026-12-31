@@ -72,7 +72,7 @@ $tone = [
                 <?php foreach ($messages as $m): ?>
                     <tr>
                         <td class="text-sm text-muted" style="white-space:nowrap;">
-                            <?= date('j M, g:i a', strtotime($m['created_at'])) ?>
+                            <?= lang_date('j M, g:i a', strtotime($m['created_at'])) ?>
                         </td>
                         <td>
                             <div style="font-weight:600;">

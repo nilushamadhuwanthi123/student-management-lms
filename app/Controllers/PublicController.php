@@ -400,7 +400,7 @@ class PublicController extends BaseController
             $errors['phone'] = t('Give a phone number or an email so the office can reply.');
         }
         if (!empty($errors)) {
-            $this->flash('error', implode(' ', $errors));
+            $this->flash('error', implode(' ', array_map('t', $errors)));
             $this->redirect('/contact');
         }
 

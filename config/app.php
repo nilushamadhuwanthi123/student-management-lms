@@ -1,5 +1,23 @@
 <?php
 /**
+ * Where a browser finds an uploaded photo.
+ *
+ * The database holds "/uploads/profiles/x.jpg", counted from the site's
+ * own folder. Printed as it is, it only worked when the site was at the
+ * top of the domain; in a sub-folder every profile photo was broken.
+ */
+function photo_src(?string $path): string
+{
+    $path = trim((string) $path);
+    if ($path !== '' && $path[0] === '/' && !str_starts_with($path, '//')
+        && (BASE_URL === '' || !str_starts_with($path, BASE_URL . '/'))) {
+        $path = BASE_URL . $path;
+    }
+
+    return $path;
+}
+
+/**
  * Application Configuration
  * Loads .env and provides global config access.
  */

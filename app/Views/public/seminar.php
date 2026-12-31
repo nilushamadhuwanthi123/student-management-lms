@@ -7,7 +7,7 @@ $e  = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8
 $s  = $seminar;
 $cover = \App\Services\SeminarService::coverSrc($s['cover_image_url'] ?? null);
 $dt = !empty($s['event_date']) ? date('Y-m-d', strtotime($s['event_date'])) : '';
-$day   = $dt ? date('l, j F Y', strtotime($dt)) : '';
+$day   = $dt ? lang_date('l, j F Y', strtotime($dt)) : '';
 $start = !empty($s['start_time']) ? date('g:i A', strtotime($s['start_time'])) : '';
 $end   = !empty($s['end_time'])   ? date('g:i A', strtotime($s['end_time']))   : '';
 ?>

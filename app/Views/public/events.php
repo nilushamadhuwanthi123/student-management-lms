@@ -130,7 +130,7 @@ require __DIR__ . '/_site.php';
                             <h3 style="margin:0 0 .3rem; font-size:1.02rem;"><?= $e($al['title']) ?></h3>
                             <div class="ts-muted" style="font-size:.84rem;">
                                 <?php if (!empty($al['event_date'])): ?>
-                                    <?= $e(date('j M Y', strtotime((string) $al['event_date']))) ?>
+                                    <?= $e(lang_date('j M Y', strtotime((string) $al['event_date']))) ?>
                                 <?php endif; ?>
                                 <?php if (!empty($al['branch_name'])): ?>
                                     &middot; <?= $e($al['branch_name']) ?>

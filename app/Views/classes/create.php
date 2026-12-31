@@ -57,8 +57,8 @@ $mediums    = $mediums ?? ['Sinhala', 'English', 'Tamil'];
             <div class="form-group">
                 <label class="form-label" for="grade"><?= te('Grade') ?></label>
                 <select id="grade" name="grade" class="form-control">
-                    <?php foreach ($grades as $g): ?>
-                        <option value="<?= $g ?>"><?= te($g) ?></option>
+                    <?php foreach ($grades as $g => $gLabel): ?>
+                        <option value="<?= $g ?>"><?= te($gLabel) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

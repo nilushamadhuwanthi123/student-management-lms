@@ -121,7 +121,7 @@ class InstituteController extends BaseController
         }
 
         if (!empty($errors)) {
-            $this->flash('error', implode('<br>', $errors));
+            $this->flash('error', implode(' ', array_map('t', $errors)));
             $this->redirect('/institutes/create');
         }
 
@@ -168,12 +168,12 @@ class InstituteController extends BaseController
                 // disappears without anyone knowing.
                 $this->flash('warning', t('Branch saved.') . ' ' . t($map['note']));
             } else {
-                $this->flash('success', "Institute '{$name}' registered successfully.");
+                $this->flash('success', t('Institute "{name}" registered.', ['name' => $name]));
             }
             $this->redirect('/institutes');
         } catch (\Throwable $e) {
             error_log('Institute create error: ' . $e->getMessage());
-            $this->flash('error', 'Failed to register institute: ' . $e->getMessage());
+            $this->flash('error', t('The institute could not be saved. Nothing was changed. Please try again.'));
             $this->redirect('/institutes/create');
         }
     }
@@ -203,7 +203,7 @@ class InstituteController extends BaseController
         $coordinators = $this->userModel->getByRole('coordinator');
 
         $this->view('institutes/edit', [
-            'pageTitle'    => 'Edit Institute - ' . ($institute['name'] ?? ''),
+            'pageTitle'    => t('Edit Institute') . ' - ' . ($institute['name'] ?? ''),
             'institute'    => $institute,
             'coordinators' => $coordinators,
         ], 'layouts/admin');
@@ -299,7 +299,7 @@ class InstituteController extends BaseController
             if (($map['note'] ?? null) !== null) {
                 $this->flash('warning', t('Branch updated.') . ' ' . t($map['note']));
             } else {
-                $this->flash('success', "Institute '{$name}' updated successfully.");
+                $this->flash('success', t('Institute "{name}" updated.', ['name' => $name]));
             }
             $this->redirect('/institutes');
         } catch (\Throwable $e) {
@@ -326,7 +326,7 @@ class InstituteController extends BaseController
         $newStatus = $this->instituteModel->toggleStatus((int) $id);
         $this->logAudit('toggle_institute_status', 'institute', (int) $id, ['new_status' => $newStatus]);
 
-        $this->flash('success', "Institute status updated to " . ucfirst($newStatus) . ".");
+        $this->flash('success', t('Status changed to {status}.', ['status' => t(ucfirst((string) $newStatus))]));
         $this->redirect('/institutes');
     }
 
@@ -361,14 +361,14 @@ class InstituteController extends BaseController
         $classes = $this->instituteModel->getClasses($instId);
         if (!empty($classes)) {
             $count = count($classes);
-            $this->flash('error', "Cannot delete this institute because it has {$count} active class(es) linked to it. Please reassign or delete the classes first.");
+            $this->flash('error', t('This institute cannot be deleted: {n} active classes belong to it. Move or delete those classes first.', ['n' => $count]));
             $this->redirect('/institutes');
         }
 
         $this->instituteModel->delete($instId);
         $this->logAudit('delete_institute', 'institute', $instId, ['name' => $institute['name']]);
 
-        $this->flash('success', "Institute '{$institute['name']}' has been deleted.");
+        $this->flash('success', t('"{name}" has been deleted.', ['name' => $institute['name']]));
         $this->redirect('/institutes');
     }
 

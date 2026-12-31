@@ -48,13 +48,18 @@ class WorkflowController extends BaseController
         // A branch admin sees requests about their own branch's students.
         $scope = \App\Services\BranchScope::current();
         if (!$scope->isGlobal()) {
+            // -- and any request that is waiting for them by name. When a branch
+            // has no admin of its own the request goes to another one, who was
+            // then never shown it, and it waited for ever.
             $pendingWorkflows = array_values(array_filter($pendingWorkflows, static fn (array $w): bool =>
-                ($w['entity_type'] ?? 'student') !== 'student' || $scope->allowsStudent((int) ($w['entity_id'] ?? 0))));
+                (int) ($w['current_approver_id'] ?? 0) === $userId
+                || ($w['entity_type'] ?? 'student') !== 'student' || $scope->allowsStudent((int) ($w['entity_id'] ?? 0))));
         }
 
         $this->view('workflows/index', [
             'pageTitle' => 'Pending Approvals',
             'workflows' => $pendingWorkflows,
+            'myId'      => $userId,
         ]);
     }
 
@@ -78,7 +83,7 @@ class WorkflowController extends BaseController
                 $this->logAudit('approve_workflow', 'workflow', (int) $id, [
                     'reason' => $reason,
                 ]);
-                $this->flash('success', 'Workflow step approved successfully.');
+                $this->flash('success', $this->afterApproval((int) $id));
             } else {
                 $this->flash('error', 'Unable to approve. You may not be the current approver for this workflow.');
             }
@@ -115,6 +120,7 @@ class WorkflowController extends BaseController
                 $this->logAudit('reject_workflow', 'workflow', (int) $id, [
                     'reason' => $reason,
                 ]);
+                $this->tellRequester((int) $id, 'Request rejected', $reason);
                 $this->flash('success', 'Workflow rejected.');
             } else {
                 $this->flash('error', 'Unable to reject. You may not be the current approver for this workflow.');
@@ -125,6 +131,84 @@ class WorkflowController extends BaseController
         }
 
         $this->redirect('/workflows');
+    }
+
+    /**
+     * What an approval leads to: the next person is told it is their turn,
+     * or -- when that was the last signature -- the thing that was asked
+     * for is done.
+     *
+     * That second half was missing. Every approver could agree, the request
+     * was filed as completed, and the student stayed active: nothing in the
+     * system ever read "completed" and acted on it.
+     *
+     * @return string what to tell the person who just approved
+     */
+    private function afterApproval(int $id): string
+    {
+        $wf = $this->workflowModel->find($id);
+        if ($wf === null) {
+            return 'Workflow step approved successfully.';
+        }
+
+        $studentId = (int) ($wf['entity_id'] ?? 0);
+        $students = new \Student();
+        $student = $students->find($studentId);
+        $name = (string) ($student['full_name'] ?? '');
+
+        if ($wf['status'] !== 'completed') {
+            try {
+                (new \Notification())->send(
+                    (int) $wf['current_approver_id'],
+                    'user',
+                    'Waiting for your approval: ' . $name,
+                    ucfirst(str_replace('_', ' ', (string) $wf['type'])) . '. Reason: ' . ($wf['reason'] ?? ''),
+                    'workflow',
+                    ['type' => 'workflow', 'id' => $id]
+                );
+            } catch (\Throwable $e) {
+                error_log('Next approver was not told: ' . $e->getMessage());
+            }
+
+            return 'Approved. It now waits for the next person.';
+        }
+
+        if ($student === null) {
+            return 'Workflow step approved successfully.';
+        }
+
+        if ($wf['type'] === 'deactivation') {
+            $students->deactivate($studentId);
+            $this->logAudit('deactivate_student', 'student', $studentId, ['reason' => $wf['reason'] ?? '', 'workflow_id' => $id]);
+            $this->tellRequester($id, 'Request approved', $name);
+
+            return t('Approved. {name} is now deactivated.', ['name' => $name]);
+        }
+
+        if ($wf['type'] === 'deletion') {
+            // The record goes first into the activity log: afterwards there
+            // is nothing left to look the name up in.
+            $this->logAudit('delete_student', 'student', $studentId, ['name' => $name, 'reason' => $wf['reason'] ?? '', 'workflow_id' => $id]);
+            $students->delete($studentId);
+            $this->tellRequester($id, 'Request approved', $name);
+
+            return t('Approved. {name} has been deleted.', ['name' => $name]);
+        }
+
+        return 'Workflow step approved successfully.';
+    }
+
+    /** Whoever asked is told how it ended. */
+    private function tellRequester(int $id, string $title, string $body): void
+    {
+        try {
+            $wf = $this->workflowModel->find($id);
+            if ($wf !== null && (int) ($wf['initiated_by'] ?? 0) > 0) {
+                (new \Notification())->send((int) $wf['initiated_by'], 'user', $title, $body, 'workflow', ['type' => 'workflow', 'id' => $id]);
+            }
+        } catch (\Throwable $e) {
+            error_log('Requester was not told: ' . $e->getMessage());
+        }
     }
 
     /**

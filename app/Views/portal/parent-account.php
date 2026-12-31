@@ -35,7 +35,7 @@ $initial = mb_strtoupper(mb_substr((string) ($parent['parent_name'] ?? 'P'), 0, 
         <div class="acct__head">
             <?php if (!empty($parent['profile_photo'])): ?>
                 <div class="acct__avatar" style="padding:0; overflow:hidden;">
-                    <img src="<?= $e($parent['profile_photo']) ?>" alt="" style="width:100%; height:100%; object-fit:cover;">
+                    <img src="<?= $e(photo_src($parent['profile_photo'])) ?>" alt="" style="width:100%; height:100%; object-fit:cover;">
                 </div>
             <?php else: ?>
                 <div class="acct__avatar" aria-hidden="true"><?= $e($initial) ?></div>

@@ -94,7 +94,7 @@ $passMark = $quiz['pass_mark'] !== null ? (float) $quiz['pass_mark'] : null;
                         <?= $pct !== null ? $pct . '%' : '&mdash;' ?>
                     </td>
                     <td class="text-sm text-muted">
-                        <?= $sat && $r['submitted_at'] ? date('j M, g:i a', strtotime($r['submitted_at'])) : '&mdash;' ?>
+                        <?= $sat && $r['submitted_at'] ? lang_date('j M, g:i a', strtotime($r['submitted_at'])) : '&mdash;' ?>
                     </td>
                     <td>
                         <?php if (!$sat): ?>

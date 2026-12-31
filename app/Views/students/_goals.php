@@ -27,7 +27,7 @@ $typeName = ['quiz_average' => 'Quiz average', 'attendance' => 'Attendance', 'ho
                         <td><?= te($typeName[$g['goal_type']] ?? $g['goal_type']) ?><?= !empty($g['topic_title']) ? ' &middot; ' . $hh($g['topic_title']) : '' ?><?= !empty($g['class_name']) ? ' &middot; ' . $hh($g['class_name']) : '' ?></td>
                         <td><?= $num($g['target_value']) ?>%</td>
                         <td><?= $g['value'] !== null ? $num($g['value']) . '%' : '&ndash;' ?></td>
-                        <td class="text-sm"><?= $hh(date('M d, Y', strtotime((string) $g['period_end']))) ?></td>
+                        <td class="text-sm"><?= $hh(lang_date('M d, Y', strtotime((string) $g['period_end']))) ?></td>
                         <td class="text-sm"><?= $g['set_by_type'] === 'student' ? te('Student') : $hh($g['set_by_name'] ?? '') ?></td>
                         <td>
                             <span class="badge badge--<?= match ($g['status']) { 'achieved' => 'success', 'missed' => 'neutral', default => 'info' } ?>">

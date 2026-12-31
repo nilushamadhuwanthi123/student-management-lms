@@ -85,7 +85,7 @@ $quizzes = $quizzes ?? [];
                                 <?= htmlspecialchars($q['title'], ENT_QUOTES, 'UTF-8') ?>
                             </div>
                             <div class="text-sm text-muted">
-                                <?= date('F Y', strtotime($q['month_year'])) ?>
+                                <?= lang_date('F Y', strtotime($q['month_year'])) ?>
                                 <?php if (!empty($q['time_limit_minutes'])): ?>
                                     &middot; <?= (int) $q['time_limit_minutes'] ?> <?= te('min limit') ?>
                                 <?php endif; ?>
@@ -103,8 +103,8 @@ $quizzes = $quizzes ?? [];
                             <?php endif; ?>
                         </td>
                         <td class="text-sm">
-                            <?= date('j M, g:i a', strtotime($q['opens_at'])) ?><br>
-                            <span class="text-muted"><?= te('to') ?> <?= date('j M, g:i a', strtotime($q['closes_at'])) ?></span>
+                            <?= lang_date('j M, g:i a', strtotime($q['opens_at'])) ?><br>
+                            <span class="text-muted"><?= te('to') ?> <?= lang_date('j M, g:i a', strtotime($q['closes_at'])) ?></span>
                         </td>
                         <td class="text-right"><?= (int) $q['question_count'] ?></td>
                         <td class="text-right"><?= rtrim(rtrim(number_format((float) $q['total_marks'], 2), '0'), '.') ?></td>
@@ -154,7 +154,7 @@ $quizzes = $quizzes ?? [];
                 background:var(--surface); border:1px solid var(--border);
                 border-radius:12px; padding:.7rem .9rem; margin-bottom:1rem; font-size:.84rem; }
     .qz-step { display:inline-flex; align-items:center; gap:.4rem; font-weight:600; }
-    .qz-step i { width:20px; height:20px; border-radius:50%; background:var(--primary); color:#fff;
+    .qz-step i { width:20px; height:20px; border-radius:50%; background:var(--primary); color:var(--on-primary, #fff);
                  font-style:normal; font-size:.72rem; font-weight:800;
                  display:inline-flex; align-items:center; justify-content:center; }
     .qz-arrow { color:var(--text-muted); }

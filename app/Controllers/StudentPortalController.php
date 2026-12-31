@@ -233,7 +233,13 @@ class StudentPortalController extends BaseController
                 ($_POST['answer_text'] ?? '') !== '' ? (string) $_POST['answer_text'] : null
             );
         } catch (RuntimeException $e) {
-            $this->json(['ok' => false, 'message' => $e->getMessage()], 409);
+            // The page reloads when the clock has run out. It is told so
+            // plainly: the wording is translated, so it cannot be read.
+            $this->json([
+                'ok'      => false,
+                'time_up' => str_contains($e->getMessage(), 'time ran out') || str_contains($e->getMessage(), 'already been submitted'),
+                'message' => t($e->getMessage()),
+            ], 409);
         }
 
         $this->json(['ok' => true]);
@@ -306,7 +312,7 @@ class StudentPortalController extends BaseController
         }
 
         $this->view('portal/quiz-result', [
-            'pageTitle' => 'Result: ' . $attempt['title'],
+            'pageTitle' => t('Result') . ': ' . $attempt['title'],
             'attempt'   => $attempt,
             'answers'   => $answers,
             'reveal'    => $reveal,

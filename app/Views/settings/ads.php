@@ -164,11 +164,11 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
 
 .adx-row { display: grid; gap: .45rem; }
 .adx-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
-.adx-tile { text-align: left; background: #fff; border: 1px solid var(--border-color, #E2E8F0);
+.adx-tile { text-align: left; background: var(--surface); border: 1px solid var(--border-color, #E2E8F0);
             border-radius: 10px; padding: .55rem .65rem; cursor: pointer; display: grid; gap: .15rem; }
 .adx-tile.is-on { border-color: #1D4ED8; box-shadow: 0 0 0 2px rgba(29,78,216,.14); }
 .adx-tile__name { font-weight: 700; font-size: .85rem; }
-.adx-tile__hint { font-size: .72rem; color: #64748B; line-height: 1.35; }
+.adx-tile__hint { font-size: .72rem; color: var(--text-secondary); line-height: 1.35; }
 
 .adx-ways { display: flex; flex-wrap: wrap; gap: .4rem; }
 .adx-way { border: none; border-radius: 999px; padding: .3rem .7rem; font-size: .76rem; font-weight: 700;
@@ -176,7 +176,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
 .adx-way span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
 .adx-hexes { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .35rem; }
-.adx-hexes label { display: grid; gap: .25rem; font-size: .76rem; font-weight: 600; color: #475569; }
+.adx-hexes label { display: grid; gap: .25rem; font-size: .76rem; font-weight: 600; color: var(--text-secondary); }
 .adx-hexes input[type=color] { width: 100%; height: 30px; padding: 0; border: 1px solid var(--border-color,#E2E8F0);
                                border-radius: 6px; background: none; cursor: pointer; }
 .adx-hexes .adx-hex { width: 104px; font-family: ui-monospace, monospace; font-size: .76rem; text-transform: uppercase; }
@@ -184,7 +184,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
 .adx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .75rem; }
 
 .adx-preview { border-top: 1px dashed var(--border-color, #DDD); padding-top: .85rem; }
-.adx-preview__label { font-size: .74rem; font-weight: 700; color: #15803D; text-transform: uppercase;
+.adx-preview__label { font-size: .74rem; font-weight: 700; color: var(--success); text-transform: uppercase;
                       letter-spacing: .04em; margin-bottom: .5rem; }
 .adx-preview__stage { background:
         linear-gradient(45deg, #F1F5F9 25%, transparent 25%, transparent 75%, #F1F5F9 75%),

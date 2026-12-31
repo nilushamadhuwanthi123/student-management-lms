@@ -99,9 +99,9 @@ $cards = [
 </div>
 
 <style>
-    .sb-hint { background: #F0F7FF; border: 1px solid #BFDBFE; border-left: 4px solid #1D4ED8;
-               border-radius: 10px; padding: .85rem 1rem; margin-bottom: 1.25rem; font-size: .9rem; color: #1E3A5F; }
-    .sb-hint strong { color: #15307E; }
+    .sb-hint { background: var(--primary-light); border: 1px solid var(--border-strong); border-left: 4px solid var(--primary);
+               border-radius: 10px; padding: .85rem 1rem; margin-bottom: 1.25rem; font-size: .9rem; color: var(--text); }
+    .sb-hint strong { color: var(--primary); }
 
     .sb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; }
     .sb-card { display: flex; flex-direction: column; gap: .75rem; padding: 1.1rem 1.15rem;
@@ -114,9 +114,9 @@ $cards = [
     .sb-card__icon { font-size: 1.7rem; line-height: 1; }
     .sb-card__body { display: grid; gap: .3rem; }
     .sb-card__title { font-weight: 700; font-size: 1.02rem; color: var(--text, #1C2538); }
-    .sb-card__text { font-size: .86rem; color: #64748B; line-height: 1.5; }
+    .sb-card__text { font-size: .86rem; color: var(--text-secondary); line-height: 1.5; }
     .sb-card__tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .35rem; }
-    .sb-tag { font-size: .72rem; font-weight: 600; color: #15307E; background: #EFF4FF;
-              border: 1px solid #DBE5FF; border-radius: 999px; padding: .15rem .55rem; }
-    .sb-card__cta { margin-top: auto; font-size: .85rem; font-weight: 700; color: #1D4ED8; }
+    .sb-tag { font-size: .72rem; font-weight: 600; color: var(--primary); background: var(--primary-light);
+              border: 1px solid var(--border); border-radius: 999px; padding: .15rem .55rem; }
+    .sb-card__cta { margin-top: auto; font-size: .85rem; font-weight: 700; color: var(--primary); }
 </style>

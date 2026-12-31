@@ -127,7 +127,7 @@ class MaterialController extends BaseController
         ]);
 
         if ($errors !== []) {
-            $this->flash('error', implode(' ', $errors));
+            $this->flash('error', implode(' ', array_map('t', $errors)));
             $this->redirect("/classes/{$classId}/materials/create");
         }
 

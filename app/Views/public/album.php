@@ -28,7 +28,7 @@ require __DIR__ . '/_site.php';
         <p class="ts-muted" style="margin:.4rem 0 0;">
             <?php if ($typeLabel !== ''): ?><?= te($typeLabel) ?><?php endif; ?>
             <?php if (!empty($album['event_date'])): ?>
-                &middot; <?= $e(date('j F Y', strtotime((string) $album['event_date']))) ?>
+                &middot; <?= $e(lang_date('j F Y', strtotime((string) $album['event_date']))) ?>
             <?php endif; ?>
             <?php if (!empty($album['branch_name'])): ?>
                 &middot; <?= $e($album['branch_name']) ?>

@@ -58,8 +58,20 @@ $mediums      = $mediums ?? ['Sinhala', 'English', 'Tamil'];
             <div class="form-group">
                 <label class="form-label" for="grade"><?= te('Grade') ?></label>
                 <select id="grade" name="grade" class="form-control">
-                    <?php foreach ($grades as $g): ?>
-                        <option value="<?= $g ?>" <?= ($class['grade'] ?? '') === $g ? 'selected' : '' ?>><?= te($g) ?></option>
+                    <?php
+                    // The class's own grade is always in its own list. If it
+                    // were not, the browser would quietly pick the first one
+                    // and saving any other change would move the class.
+                    $ownGrade = trim((string) ($class['grade'] ?? ''));
+                    if (preg_match('/^(Grade \d{1,2})\b/i', $ownGrade, $gm) === 1 && isset($grades[$gm[1]])) {
+                        $ownGrade = $gm[1];
+                    }
+                    if (!isset($grades[$ownGrade])) {
+                        $grades = [$ownGrade => $ownGrade !== '' ? $ownGrade : 'No grade set'] + $grades;
+                    }
+                    ?>
+                    <?php foreach ($grades as $g => $gLabel): ?>
+                        <option value="<?= htmlspecialchars((string) $g, ENT_QUOTES, 'UTF-8') ?>" <?= $ownGrade === (string) $g ? 'selected' : '' ?>><?= te((string) $gLabel) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

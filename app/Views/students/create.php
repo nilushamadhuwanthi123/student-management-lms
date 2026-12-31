@@ -50,14 +50,14 @@ $fromInquiry = $fromInquiry ?? null;
             <label class="form-label" for="full_name"><?= te('Full Name') ?> <span class="required">*</span></label>
             <input type="text" id="full_name" name="full_name" maxlength="255" class="form-control <?= isset($errors['full_name']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars($old['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
             <?php if (isset($errors['full_name'])): ?>
-                <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['full_name'], ENT_QUOTES, 'UTF-8') ?></div>
+                <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['full_name']) ?></div>
             <?php endif; ?>
         </div>
         <div class="form-group">
             <label class="form-label" for="date_of_birth"><?= te('Date of Birth') ?></label>
             <input type="date" id="date_of_birth" name="date_of_birth" class="form-control <?= isset($errors['date_of_birth']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars($old['date_of_birth'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
             <?php if (isset($errors['date_of_birth'])): ?>
-                <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['date_of_birth'], ENT_QUOTES, 'UTF-8') ?></div>
+                <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['date_of_birth']) ?></div>
             <?php endif; ?>
         </div>
     </div>
@@ -67,21 +67,21 @@ $fromInquiry = $fromInquiry ?? null;
             <label class="form-label" for="phone1"><?= te('Phone') ?></label>
             <input type="tel" id="phone1" name="phone1" maxlength="20" class="form-control <?= isset($errors['phone1']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars($old['phone1'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="+94 XX XXX XXXX">
             <?php if (isset($errors['phone1'])): ?>
-                <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['phone1'], ENT_QUOTES, 'UTF-8') ?></div>
+                <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['phone1']) ?></div>
             <?php endif; ?>
         </div>
         <div class="form-group">
             <label class="form-label" for="whatsapp"><?= te('WhatsApp') ?></label>
             <input type="tel" id="whatsapp" name="whatsapp" maxlength="20" class="form-control <?= isset($errors['whatsapp']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars($old['whatsapp'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="+94 XX XXX XXXX">
             <?php if (isset($errors['whatsapp'])): ?>
-                <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['whatsapp'], ENT_QUOTES, 'UTF-8') ?></div>
+                <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['whatsapp']) ?></div>
             <?php endif; ?>
         </div>
         <div class="form-group">
             <label class="form-label" for="email"><?= te('Email') ?></label>
             <input type="email" id="email" name="email" class="form-control <?= isset($errors['email']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars($old['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
             <?php if (isset($errors['email'])): ?>
-                <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['email'], ENT_QUOTES, 'UTF-8') ?></div>
+                <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['email']) ?></div>
             <?php endif; ?>
         </div>
     </div>
@@ -90,7 +90,7 @@ $fromInquiry = $fromInquiry ?? null;
         <label class="form-label" for="address"><?= te('Address') ?></label>
         <textarea id="address" name="address" class="form-control <?= isset($errors['address']) ? 'is-invalid' : '' ?>" rows="2"><?= htmlspecialchars($old['address'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
         <?php if (isset($errors['address'])): ?>
-            <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['address'], ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['address']) ?></div>
         <?php endif; ?>
     </div>
 
@@ -128,7 +128,7 @@ $fromInquiry = $fromInquiry ?? null;
             <?php endforeach; ?>
         </select>
         <?php if (isset($errors['institute_id'])): ?>
-            <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['institute_id'], ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['institute_id']) ?></div>
         <?php endif; ?>
     </div>
 
@@ -160,7 +160,7 @@ $fromInquiry = $fromInquiry ?? null;
             <?php endif; ?>
         </div>
         <?php if (isset($errors['class_ids'])): ?>
-            <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['class_ids'], ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['class_ids']) ?></div>
         <?php endif; ?>
     </div>
 
@@ -176,8 +176,17 @@ var TL = <?= json_encode([
     'selectInstitute' => te('Select an institute to see available classes.'),
     'noClasses'       => te('No classes available for this institute.'),
     'fullPayment'     => te('Full Payment'),
+    'halfPayment'     => te('Half Payment (50%)'),
+    'freeCard'        => te('Free Card (100%)'),
     'failedLoad'      => te('Failed to load classes. Please try again.'),
 ], JSON_UNESCAPED_UNICODE) ?>;
+// Names go onto the page as text: a class or a student is called whatever
+// somebody typed, and a "<" in it must stay a "<".
+function escHtml(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
 </script>
 <script>
 // AJAX load classes when institute changes (and once on load if an inquiry
@@ -208,17 +217,17 @@ document.getElementById('institute_id').addEventListener('change', function () {
         }
         var html = '';
         classes.forEach(function (cls) {
-            var fee = cls.fee ? ' (LKR ' + parseFloat(cls.fee).toLocaleString('en-LK', {minimumFractionDigits: 2}) + ')' : '';
+            var fee = cls.monthly_fee ? ' (LKR ' + parseFloat(cls.monthly_fee).toLocaleString('en-LK', {minimumFractionDigits: 2}) + ')' : '';
             html += '<div class="card" style="padding:0.75rem 1rem;">'
                 + '<div class="d-flex items-center justify-between flex-wrap gap-1">'
                 + '<label class="form-check" style="margin-bottom:0;">'
                 + '<input type="checkbox" name="class_ids[]" value="' + cls.id + '"> '
-                + cls.name + '<span class="text-muted text-sm">' + fee + '</span>'
+                + escHtml(cls.class_name) + '<span class="text-muted text-sm">' + fee + '</span>'
                 + '</label>'
                 + '<select name="scholarship_type[' + cls.id + ']" class="form-control" style="width:auto;min-width:160px;">'
                 + '<option value="full_payment">' + TL.fullPayment + '</option>'
-                + '<option value="half_payment">Half Payment (50%)</option>'
-                + '<option value="free_card">Free Card (100%)</option>'
+                + '<option value="half_payment">' + TL.halfPayment + '</option>'
+                + '<option value="free_card">' + TL.freeCard + '</option>'
                 + '</select>'
                 + '</div></div>';
         });

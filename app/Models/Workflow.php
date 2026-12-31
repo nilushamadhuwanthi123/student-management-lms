@@ -192,11 +192,13 @@ class Workflow extends BaseModel
         $sql = "SELECT w.*,
                        s.full_name AS student_name,
                        u.full_name AS initiated_by_name,
+                       ap.full_name AS approver_name,
                        ws.step_number AS step_order,
                        ws.id AS step_id
                 FROM {$this->table} w
                 LEFT JOIN students s ON w.entity_id = s.id
                 LEFT JOIN users u ON w.initiated_by = u.id
+                LEFT JOIN users ap ON ap.id = w.current_approver_id
                 INNER JOIN workflow_steps ws ON w.id = ws.workflow_id
                 WHERE ws.approver_id = :uid AND ws.action = 'pending' AND w.status = 'pending'
                 ORDER BY w.created_at DESC";
@@ -211,11 +213,13 @@ class Workflow extends BaseModel
         $sql = "SELECT w.*,
                        s.full_name AS student_name,
                        u.full_name AS initiated_by_name,
+                       ap.full_name AS approver_name,
                        (SELECT COUNT(*) FROM workflow_steps ws WHERE ws.workflow_id = w.id) AS total_steps,
                        (SELECT COUNT(*) FROM workflow_steps ws WHERE ws.workflow_id = w.id AND ws.action = 'approved') AS completed_steps
                 FROM {$this->table} w
                 LEFT JOIN students s ON w.entity_id = s.id
                 LEFT JOIN users u ON w.initiated_by = u.id
+                LEFT JOIN users ap ON ap.id = w.current_approver_id
                 WHERE w.entity_id = :eid AND w.entity_type = :etype
                 ORDER BY w.created_at DESC";
         $workflows = $this->query($sql, [':eid' => $entityId, ':etype' => $entityType])->fetchAll();
@@ -265,11 +269,13 @@ class Workflow extends BaseModel
         $sql = "SELECT w.*,
                        s.full_name AS student_name,
                        u.full_name AS initiated_by_name,
+                       ap.full_name AS approver_name,
                        (SELECT COUNT(*) FROM workflow_steps ws WHERE ws.workflow_id = w.id) AS total_steps,
                        (SELECT COUNT(*) FROM workflow_steps ws WHERE ws.workflow_id = w.id AND ws.action = 'approved') AS completed_steps
                 FROM {$this->table} w
                 LEFT JOIN students s ON w.entity_id = s.id
                 LEFT JOIN users u ON w.initiated_by = u.id
+                LEFT JOIN users ap ON ap.id = w.current_approver_id
                 {$whereClause}
                 ORDER BY w.id DESC";
 
@@ -298,10 +304,12 @@ class Workflow extends BaseModel
 
         $sql = "SELECT w.*,
                        s.full_name AS student_name,
-                       u.full_name AS initiated_by_name
+                       u.full_name AS initiated_by_name,
+                       ap.full_name AS approver_name
                 FROM {$this->table} w
                 LEFT JOIN students s ON w.entity_id = s.id
                 LEFT JOIN users u ON w.initiated_by = u.id
+                LEFT JOIN users ap ON ap.id = w.current_approver_id
                 WHERE w.status = 'pending'
                 ORDER BY w.created_at DESC";
         return $this->query($sql)->fetchAll();

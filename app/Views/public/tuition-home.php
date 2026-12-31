@@ -53,15 +53,15 @@ if (!empty($seminars)) {
                         <div style="width:100%; aspect-ratio:16/9; background:linear-gradient(135deg,#1D4ED8,#172554); border-radius:12px 12px 0 0; display:grid; place-items:center; color:#fff; font-size:2.5rem;">&#127891;</div>
                     <?php endif; ?>
                     <div style="padding:1rem; flex:1; display:flex; flex-direction:column;">
-                        <h3 style="margin:0 0 .4rem; font-size:1.05rem; color:#1E293B;"><?= htmlspecialchars($sem['title'] ?? '', ENT_QUOTES, 'UTF-8') ?></h3>
+                        <h3 style="margin:0 0 .4rem; font-size:1.05rem; color:var(--text);"><?= htmlspecialchars($sem['title'] ?? '', ENT_QUOTES, 'UTF-8') ?></h3>
                         <?php if (!empty($sem['event_date'])): ?>
-                            <div style="font-size:.85rem; color:#64748B; margin-bottom:.3rem;">&#128197; <?= date('l, j M Y', strtotime($sem['event_date'])) ?></div>
+                            <div style="font-size:.85rem; color:var(--text-secondary); margin-bottom:.3rem;">&#128197; <?= lang_date('l, j M Y', strtotime($sem['event_date'])) ?></div>
                         <?php endif; ?>
                         <?php if (!empty($sem['venue'])): ?>
-                            <div style="font-size:.85rem; color:#64748B;">&#128205; <?= htmlspecialchars($sem['venue'], ENT_QUOTES, 'UTF-8') ?></div>
+                            <div style="font-size:.85rem; color:var(--text-secondary);">&#128205; <?= htmlspecialchars($sem['venue'], ENT_QUOTES, 'UTF-8') ?></div>
                         <?php endif; ?>
                         <div style="margin-top:auto; padding-top:.8rem;">
-                            <span style="color:#1D4ED8; font-weight:600; font-size:.9rem;"><?= te('View details') ?> &rarr;</span>
+                            <span style="color:var(--primary); font-weight:600; font-size:.9rem;"><?= te('View details') ?> &rarr;</span>
                         </div>
                     </div>
                 </a>

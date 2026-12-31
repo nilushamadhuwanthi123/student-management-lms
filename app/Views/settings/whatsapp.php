@@ -87,7 +87,7 @@ $messageParam  = (string) ($config[WhatsAppService::KEY_MESSAGE_PARAM] ?? 'messa
         <select id="wa_client_mode" name="wa_client_mode" class="form-control" style="max-width:540px;" onchange="toggleGatewaySection(this.value)">
             <?php foreach ($modes as $key => $label): ?>
                 <option value="<?= $e($key) ?>" <?= $activeMode === $key ? 'selected' : '' ?>>
-                    <?= $e($label) ?>
+                    <?= te((string) $label) ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -135,7 +135,7 @@ $messageParam  = (string) ($config[WhatsAppService::KEY_MESSAGE_PARAM] ?? 'messa
             <div class="form-group">
                 <label class="form-label" for="wa_method"><?= te('HTTP Method') ?></label>
                 <select id="wa_method" name="wa_method" class="form-control">
-                    <option value="POST" <?= $method === 'POST' ? 'selected' : '' ?>>POST (Recommended)</option>
+                    <option value="POST" <?= $method === 'POST' ? 'selected' : '' ?>><?= te('POST (Recommended)') ?></option>
                     <option value="GET" <?= $method === 'GET' ? 'selected' : '' ?>>GET</option>
                 </select>
                 <div class="form-hint"><?= te('Most REST WA clients use POST.') ?></div>

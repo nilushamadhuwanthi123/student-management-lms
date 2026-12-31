@@ -115,14 +115,14 @@ $classes = $classes ?? [];
             <!-- Last Scanned Result Overlay Card -->
             <div id="scanResultCard" style="display:none; max-width:480px; margin:1.5rem auto 0 auto; padding:1.25rem; border-radius:12px; animation:slideUp 0.3s ease;">
                 <div style="display:flex; align-items:center; gap:1rem; text-align:left;">
-                    <div id="resPhoto" style="width:64px; height:64px; border-radius:50%; background:#e2e8f0; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:700; flex-shrink:0; overflow:hidden;">
+                    <div id="resPhoto" style="width:64px; height:64px; border-radius:50%; background:#e2e8f0; color:#0F172A; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:700; flex-shrink:0; overflow:hidden;">
                         S
                     </div>
                     <div style="flex:1;">
-                        <div id="resStatusBadge" class="badge mb-1">Status</div>
-                        <h3 id="resName" style="margin:0 0 0.2rem 0; font-size:1.15rem;">Student Name</h3>
+                        <div id="resStatusBadge" class="badge mb-1"></div>
+                        <h3 id="resName" style="margin:0 0 0.2rem 0; font-size:1.15rem;"></h3>
                         <div id="resId" style="font-family:monospace; font-weight:700; font-size:0.875rem; color:var(--primary);">STU20260001</div>
-                        <div id="resMsg" class="text-xs text-muted mt-1">Message</div>
+                        <div id="resMsg" class="text-xs text-muted mt-1"></div>
                     </div>
                 </div>
             </div>
@@ -153,7 +153,7 @@ $classes = $classes ?? [];
      is welcome; this is for the desk to mention the outstanding months
      while the family is still standing there. -->
 <div id="feeOverdueModal" style="display:none; position:fixed; inset:0; background:rgba(180, 83, 9, 0.40); backdrop-filter:blur(6px); z-index:10000; align-items:center; justify-content:center; animation:fadeIn 0.2s ease;">
-    <div style="background:#ffffff; border:3px solid #D97706; border-radius:16px; width:100%; max-width:540px; margin:1rem; padding:1.9rem; box-shadow:0 25px 50px -12px rgba(217,119,6,0.35);">
+    <div style="background:#ffffff; color:#1C2538; border:3px solid #D97706; border-radius:16px; width:100%; max-width:540px; margin:1rem; padding:1.9rem; box-shadow:0 25px 50px -12px rgba(217,119,6,0.35);">
         <div style="text-align:center;">
             <div style="width:68px; height:68px; border-radius:50%; background:#FEF3C7; color:#B45309; display:flex; align-items:center; justify-content:center; font-size:2.2rem; margin:0 auto .9rem auto;">
                 &#128181;
@@ -191,7 +191,7 @@ $classes = $classes ?? [];
 </style>
 
 <div id="deactivatedAlertModal" style="display:none; position:fixed; inset:0; background:rgba(220, 38, 38, 0.45); backdrop-filter:blur(6px); z-index:10000; align-items:center; justify-content:center; animation:fadeIn 0.2s ease;">
-    <div style="background:#ffffff; border:3px solid #dc2626; border-radius:16px; width:100%; max-width:540px; margin:1rem; padding:2rem; box-shadow:0 25px 50px -12px rgba(220,38,38,0.35); text-align:center;">
+    <div style="background:#ffffff; color:#1C2538; border:3px solid #dc2626; border-radius:16px; width:100%; max-width:540px; margin:1rem; padding:2rem; box-shadow:0 25px 50px -12px rgba(220,38,38,0.35); text-align:center;">
         <div style="width:72px; height:72px; border-radius:50%; background:#fee2e2; color:#dc2626; display:flex; align-items:center; justify-content:center; font-size:2.5rem; margin:0 auto 1rem auto; animation:bounce 1s infinite;">
             &#9888;
         </div>
@@ -486,9 +486,14 @@ function showScanSuccess(data) {
 
     var photoEl = document.getElementById('resPhoto');
     if (s.profile_photo) {
-        photoEl.innerHTML = '<img src="' + s.profile_photo + '" style="width:100%;height:100%;object-fit:cover;">';
+        var img = document.createElement('img');
+        img.src = s.profile_photo;
+        img.alt = '';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+        photoEl.textContent = '';
+        photoEl.appendChild(img);
     } else {
-        photoEl.innerHTML = (s.full_name ? s.full_name.charAt(0).toUpperCase() : 'S');
+        photoEl.textContent = (s.full_name ? s.full_name.charAt(0).toUpperCase() : 'S');
     }
 }
 
@@ -507,22 +512,26 @@ function addFeedItem(data, status) {
     item.style.padding = '0.5rem 0.75rem';
     item.style.borderRadius = '8px';
     item.style.borderLeft = isRed ? '4px solid #dc2626' : '4px solid #16a34a';
-    item.style.background = isRed ? '#fef2f2' : 'var(--surface-sunken)';
+    item.style.background = isRed ? 'var(--danger-light)' : 'var(--surface-sunken)';
     item.style.fontSize = '0.8125rem';
     item.style.animation = 'slideUp 0.2s ease';
 
+    // A student's name is whatever somebody typed on the enrolment form, so it
+    // goes in as text. As HTML, a name holding a tag would run on this screen.
     item.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>${s.full_name || TL.student}</strong>
+            <strong data-feed="name"></strong>
             <span class="badge ${isRed ? 'badge--danger' : 'badge--success'}" style="font-size:0.65rem;">
                 ${isRed ? TL.redFlag : TL.present}
             </span>
         </div>
         <div class="text-xs text-muted" style="display:flex; justify-content:space-between; margin-top:0.2rem;">
-            <span>${s.student_id_display || ''}</span>
+            <span data-feed="id"></span>
             <span>${data.check_in_time || new Date().toLocaleTimeString()}</span>
         </div>
     `;
+    item.querySelector('[data-feed="name"]').textContent = s.full_name || TL.student;
+    item.querySelector('[data-feed="id"]').textContent = s.student_id_display || '';
 
     list.insertBefore(item, list.firstChild);
 }

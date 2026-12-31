@@ -119,7 +119,7 @@ $roleColors = $roleColors ?? \User::ROLE_COLORS;
 }
 .user-kpi-row { display:flex; justify-content:space-between; align-items:center; padding:.5rem .75rem; background:var(--surface-sunken); border-radius:var(--radius-sm); border-left:4px solid var(--primary); }
 .user-kpi-row__label { font-weight:600; color:var(--text); }
-.user-kpi-row .badge { background:var(--primary) !important; color:#fff !important; }
+.user-kpi-row .badge { background:var(--primary) !important; color:var(--on-primary, #fff) !important; }
 .user-cards-container {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -278,7 +278,7 @@ $roleColors = $roleColors ?? \User::ROLE_COLORS;
                             <!-- Header: Avatar + Name + Role -->
                             <div class="user-card__header">
                                 <?php if (!empty($u['profile_photo'])): ?>
-                                    <img src="<?= htmlspecialchars($u['profile_photo'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="user-card__avatar">
+                                    <img src="<?= htmlspecialchars(photo_src($u['profile_photo']), ENT_QUOTES, 'UTF-8') ?>" alt="" class="user-card__avatar">
                                 <?php else: ?>
                                     <div class="user-card__avatar" style="background: <?= $cfg['bg'] ?>; color: <?= $cfg['primary'] ?>; border-color: <?= $cfg['border'] ?>;">
                                         <?= $initial ?>
@@ -310,7 +310,7 @@ $roleColors = $roleColors ?? \User::ROLE_COLORS;
                                     <span><?= htmlspecialchars($u['phone1'] ?? '-', ENT_QUOTES, 'UTF-8') ?></span>
                                     <?php if (!empty($u['whatsapp'])): ?>
                                         <span class="text-xs text-muted" style="margin-left:auto;">
-                                            <span style="color:#25D366; font-weight:bold;">WA:</span> <?= htmlspecialchars($u['whatsapp'], ENT_QUOTES, 'UTF-8') ?>
+                                            <span style="color:var(--success); font-weight:bold;">WhatsApp:</span> <?= htmlspecialchars($u['whatsapp'], ENT_QUOTES, 'UTF-8') ?>
                                         </span>
                                     <?php endif; ?>
                                 </div>

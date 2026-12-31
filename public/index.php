@@ -60,6 +60,30 @@ foreach ($_GET as $_qk => $_qv) {
 }
 unset($_qk, $_qv);
 
+// The same for a posted form: title[]=x sent to any form with a title
+// answered 500. These are the fields that really are lists; anything else
+// that arrives as one is treated as not filled in, so the form gives its
+// ordinary "this is required" answer. tests/posted_lists_are_known.php
+// fails if a form gains a list field that is not named here.
+$_postLists = [
+    'branches', 'classes', 'class_ids', 'features', 'fields', 'hide', 'icons',
+    'icons_present', 'photo_captions', 'remove_images', 'schedule_days',
+    'settings', 'widgets',
+];
+$_path = (string) ($_SERVER['REQUEST_URI'] ?? '');
+foreach ($_POST as $_qk => $_qv) {
+    if (!is_array($_qv) || in_array($_qk, $_postLists, true)) {
+        continue;
+    }
+    // Two names are a list on one screen and a single value everywhere else.
+    if (($_qk === 'status' && str_contains($_path, '/attendance/register'))
+        || ($_qk === 'scholarship_type' && str_contains($_path, '/students'))) {
+        continue;
+    }
+    unset($_POST[$_qk]);
+}
+unset($_qk, $_qv, $_path, $_postLists);
+
 // ──────────────────────────────────────────────────────────
 // Load configuration
 // ──────────────────────────────────────────────────────────

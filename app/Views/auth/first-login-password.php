@@ -40,7 +40,7 @@
                 </button>
             </div>
             <?php if (!empty($errors['new_password'])): ?>
-                <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['new_password'], ENT_QUOTES, 'UTF-8') ?></div>
+                <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['new_password']) ?></div>
             <?php endif; ?>
 
             <!-- Password Strength Indicator -->
@@ -73,7 +73,7 @@
                 </button>
             </div>
             <?php if (!empty($errors['new_password_confirmation'])): ?>
-                <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['new_password_confirmation'], ENT_QUOTES, 'UTF-8') ?></div>
+                <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['new_password_confirmation']) ?></div>
             <?php endif; ?>
         </div>
 
@@ -93,7 +93,7 @@
             input.type = isPassword ? 'text' : 'password';
             btn.querySelector('.pw-icon-show').style.display = isPassword ? 'none' : 'inline';
             btn.querySelector('.pw-icon-hide').style.display = isPassword ? 'inline' : 'none';
-            btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+            btn.setAttribute('aria-label', isPassword ? <?= json_encode(t('Hide password'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?> : <?= json_encode(t('Show password'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>);
         });
     });
 
@@ -113,7 +113,7 @@
             if (/[^a-zA-Z0-9]/.test(val)) score++;
 
             var colors = ['var(--danger)', 'var(--warning)', 'var(--info)', 'var(--success)'];
-            var labels = ['Weak', 'Fair', 'Good', 'Strong'];
+            var labels = [<?= json_encode(t('Weak'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>, <?= json_encode(t('Fair'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>, <?= json_encode(t('Good'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>, <?= json_encode(t('Strong'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>];
 
             bars.forEach(function (bar, i) {
                 bar.style.background = i < score ? colors[score - 1] : 'var(--border)';

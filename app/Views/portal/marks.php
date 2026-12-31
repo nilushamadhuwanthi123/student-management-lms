@@ -52,7 +52,7 @@ $tone = static fn (float $p, float $pass): string => $p >= 80 ? 'var(--success)'
 .mk-stat__n { font-size:1.75rem; font-weight:800; line-height:1.1; }
 .mk-stat__l { font-size:.8rem; color:var(--text-muted); margin-top:.15rem; }
 .mk-target { grid-column:1 / -1; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; padding:1rem 1.2rem; border-radius:14px; color:#fff;
-  background:linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%); }
+  background:linear-gradient(135deg, var(--primary-solid) 0%, var(--primary-deep) 100%); }
 .mk-target strong { color:var(--accent); font-size:1.4rem; }
 
 .mk-layout { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:1.25rem; align-items:start; }
@@ -65,7 +65,7 @@ $tone = static fn (float $p, float $pass): string => $p >= 80 ? 'var(--success)'
 
 .mk-item { display:grid; grid-template-columns:64px minmax(0,1fr) auto; gap:.9rem; align-items:center; padding:.9rem 0; border-top:1px solid var(--divider); }
 .mk-item:first-child { border-top:none; padding-top:0; }
-.mk-pct { width:64px; height:64px; border-radius:16px; display:grid; place-items:center; font-weight:800; font-size:1.05rem; color:#fff; }
+.mk-pct { width:64px; height:64px; border-radius:16px; display:grid; place-items:center; font-weight:800; font-size:1.05rem; color:var(--surface); }
 .mk-title { font-weight:700; font-size:.95rem; }
 .mk-meta { font-size:.8rem; color:var(--text-muted); margin-top:.15rem; }
 .mk-chips { display:flex; gap:.35rem; flex-wrap:wrap; margin-top:.4rem; }

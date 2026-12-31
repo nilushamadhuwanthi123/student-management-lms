@@ -57,7 +57,7 @@ $timeFmt = static function (?string $t): string {
 <?php if ($institutes === []): ?>
     <div class="card"><div class="card__body"><p class="text-muted"><?= te('No branch is available to you.') ?></p></div></div>
 <?php elseif (!empty($conflicts)): ?>
-    <div class="card mb-3" style="border-left:4px solid #DC2626; background:#FEF2F2;">
+    <div class="card mb-3" style="border-left:4px solid #DC2626; background:var(--danger-light);">
         <div class="card__body">
             <strong style="color:#991B1B;">&#9888; <?= te('Hall double-booking found') ?></strong>
             <ul style="margin:0.5rem 0 0 1.25rem; color:#991B1B;">
@@ -72,7 +72,7 @@ $timeFmt = static function (?string $t): string {
         </div>
     </div>
 <?php else: ?>
-    <div class="card mb-3" style="border-left:4px solid #16A34A; background:#F0FDF4;">
+    <div class="card mb-3" style="border-left:4px solid #16A34A; background:var(--success-light);">
         <div class="card__body" style="color:#166534;">
             &#10003; <?= te('No hall clashes in this branch. New bookings that would clash are blocked automatically when a class is saved.') ?>
         </div>

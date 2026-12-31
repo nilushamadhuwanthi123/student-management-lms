@@ -84,7 +84,7 @@ $postKinds = [
             <div style="font-size:1.75rem; font-weight:700; color:var(--primary); margin-top:.35rem;">
                 <?= (int) ($counts[$key] ?? 0) ?>
             </div>
-            <div class="text-sm text-muted"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="text-sm text-muted"><?= te((string) $label) ?></div>
         </div>
     <?php endforeach; ?>
 </div>
@@ -92,7 +92,7 @@ $postKinds = [
 <div class="card">
     <div class="card__header" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
         <div>
-            <h3 style="margin:0;"><?= date('F Y', strtotime($month)) ?></h3>
+            <h3 style="margin:0;"><?= lang_date('F Y', strtotime($month)) ?></h3>
             <p class="text-sm text-muted" style="margin:.25rem 0 0;">
                 <?= te("Students who have settled this month's fee can open everything below.") ?>
             </p>
@@ -117,7 +117,7 @@ $postKinds = [
     <?php if ($materials === []): ?>
         <div style="padding:3rem 1.5rem; text-align:center;">
             <div style="font-size:2.5rem;">&#128230;</div>
-            <h4 style="margin:.75rem 0 .35rem;"><?= htmlspecialchars(t('Nothing posted for {month} yet', ['month' => date('F', strtotime($month))]), ENT_QUOTES, 'UTF-8') ?></h4>
+            <h4 style="margin:.75rem 0 .35rem;"><?= htmlspecialchars(t('Nothing posted for {month} yet', ['month' => lang_date('F', strtotime($month))]), ENT_QUOTES, 'UTF-8') ?></h4>
             <p class="text-sm text-muted" style="margin:0 0 1.25rem;">
                 <?= te('Post the lesson recording, the notes and any video you want the class to have.') ?>
             </p>
@@ -159,9 +159,9 @@ $postKinds = [
                                 </div>
                             <?php endif; ?>
                         </td>
-                        <td class="text-sm"><?= htmlspecialchars($types[$m['material_type']] ?? $m['material_type'], ENT_QUOTES, 'UTF-8') ?></td>
+                        <td class="text-sm"><?= te((string) ($types[$m['material_type']] ?? $m['material_type'])) ?></td>
                         <td class="text-sm">
-                            <?= !empty($m['lesson_date']) ? date('j M Y', strtotime($m['lesson_date'])) : '&mdash;' ?>
+                            <?= !empty($m['lesson_date']) ? lang_date('j M Y', strtotime($m['lesson_date'])) : '&mdash;' ?>
                         </td>
                         <td class="text-right">
                             <strong><?= (int) ($m['view_count'] ?? 0) ?></strong>
@@ -221,7 +221,7 @@ $postKinds = [
     .mk-card__hint { font-size:.78rem; color:var(--text-secondary); line-height:1.45; flex:1 1 auto; }
     /* The button itself, so the card cannot be mistaken for a picture. */
     .mk-card__go { align-self:flex-start; font-size:.8rem; font-weight:700;
-                   color:#fff; background:var(--primary);
+                   color:var(--on-primary, #fff); background:var(--primary);
                    padding:.4rem .75rem; border-radius:999px; }
     .mk-card:hover .mk-card__go { filter:brightness(1.08); }
 </style>

@@ -58,7 +58,7 @@ $status = $status ?? '';
     </div>
     <div class="kpi-card" style="border-left: 4px solid #2563EB;">
         <span class="kpi-card__label"><?= te('Active Users') ?></span>
-        <span class="kpi-card__value" style="color:#1D4ED8;"><?= (int) ($kpi['active_users'] ?? 0) ?></span>
+        <span class="kpi-card__value" style="color:var(--primary);"><?= (int) ($kpi['active_users'] ?? 0) ?></span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid #2563eb;">
         <span class="kpi-card__label"><?= te('Teachers (Active/Tot)') ?></span>

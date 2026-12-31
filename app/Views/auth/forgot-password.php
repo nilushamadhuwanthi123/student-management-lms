@@ -43,7 +43,7 @@
     </p>
 
 <style>
-    .forgot-divider { display:flex; align-items:center; gap:.75rem; margin:1.25rem 0 1rem; color:#94A3B8; font-size:.8rem; }
-    .forgot-divider::before, .forgot-divider::after { content:""; flex:1; height:1px; background:#E2E8F0; }
+    .forgot-divider { display:flex; align-items:center; gap:.75rem; margin:1.25rem 0 1rem; color:var(--text-muted); font-size:.8rem; }
+    .forgot-divider::before, .forgot-divider::after { content:""; flex:1; height:1px; background:var(--border); }
 </style>
 </div>

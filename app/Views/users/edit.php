@@ -32,12 +32,12 @@ $roleColors      = $roleColors ?? \User::ROLE_COLORS;
         <div style="display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;">
             <div style="width:90px; height:90px; border-radius:50%; border:2px solid var(--border); overflow:hidden; background:var(--surface-sunken);">
                 <?php if (!empty($user['profile_photo'])): ?>
-                    <img id="editPhotoPreview" src="<?= htmlspecialchars($user['profile_photo'], ENT_QUOTES, 'UTF-8') ?>" alt="" style="width:100%; height:100%; object-fit:cover;">
+                    <img id="editPhotoPreview" src="<?= htmlspecialchars(photo_src($user['profile_photo']), ENT_QUOTES, 'UTF-8') ?>" alt="" style="width:100%; height:100%; object-fit:cover;">
                 <?php else: ?>
                     <div id="editPhotoPreviewPlaceholder" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:700; color:var(--primary);">
                         <?= htmlspecialchars(strtoupper(mb_substr($user['full_name'] ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
                     </div>
-                    <img id="editPhotoPreview" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+                    <img id="editPhotoPreview" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
                 <?php endif; ?>
             </div>
             <div style="flex:1; min-width:240px;">

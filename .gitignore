@@ -15,6 +15,14 @@ Thumbs.db
 # Uploads (keep structure, ignore actual uploaded files)
 public/uploads/profiles/*
 !public/uploads/profiles/.gitkeep
+# Photos, videos and files the office uploads: the live site's own, never source
+public/uploads/downloads/
+public/uploads/event-albums/
+public/uploads/hero-media/
+public/uploads/institutes/
+public/uploads/seminars/
+public/uploads/site-ads/
+public/uploads/site-content/
 storage/uploads/profiles/*
 !storage/uploads/profiles/.gitkeep
 

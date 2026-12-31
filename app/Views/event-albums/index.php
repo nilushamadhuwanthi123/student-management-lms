@@ -40,7 +40,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                 <tr>
                     <td><strong><?= $e($a['title']) ?></strong></td>
                     <td class="text-sm text-muted"><?= te($types[$a['event_type']] ?? $a['event_type']) ?></td>
-                    <td class="text-sm"><?= $a['event_date'] ? $e(date('j M Y', strtotime((string) $a['event_date']))) : '<span class="text-muted">&mdash;</span>' ?></td>
+                    <td class="text-sm"><?= $a['event_date'] ? $e(lang_date('j M Y', strtotime((string) $a['event_date']))) : '<span class="text-muted">&mdash;</span>' ?></td>
                     <td class="text-sm"><?= $a['branch_name'] ? $e($a['branch_name']) : '<span class="text-muted">' . te('All branches') . '</span>' ?></td>
                     <td class="text-right"><?= (int) $a['photo_count'] ?></td>
                     <td>

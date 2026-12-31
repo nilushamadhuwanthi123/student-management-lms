@@ -62,8 +62,8 @@ class SeminarService
                   OR (s.target_scope = 'branch' AND s.institute_id IN
                         (SELECT c2.institute_id FROM enrollments e2 JOIN classes c2 ON c2.id = e2.class_id
                           WHERE e2.student_id = :s2 AND e2.enrollment_status = 'active'))
-                  OR (s.target_scope = 'grade' AND s.grade IN
-                        (SELECT c3.grade FROM enrollments e3 JOIN classes c3 ON c3.id = e3.class_id
+                  OR (s.target_scope = 'grade' AND SUBSTRING_INDEX(s.grade, ' (', 1) IN
+                        (SELECT SUBSTRING_INDEX(c3.grade, ' (', 1) FROM enrollments e3 JOIN classes c3 ON c3.id = e3.class_id
                           WHERE e3.student_id = :s3 AND e3.enrollment_status = 'active')
                       AND (s.institute_id IS NULL OR s.institute_id IN
                         (SELECT c4.institute_id FROM enrollments e4 JOIN classes c4 ON c4.id = e4.class_id

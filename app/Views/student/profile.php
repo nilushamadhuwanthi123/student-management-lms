@@ -27,7 +27,7 @@ $statusClass = ['paid' => 'pf-pill--ok', 'waived' => 'pf-pill--ok', 'pending' =>
 
 <style>
 .pf-hero { display:flex; gap:1.25rem; align-items:center; flex-wrap:wrap; padding:1.5rem 1.6rem; border-radius:20px; color:#fff;
-  background:linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%); margin-bottom:1.25rem; position:relative; overflow:hidden; }
+  background:linear-gradient(135deg, var(--primary-solid) 0%, var(--primary-deep) 100%); margin-bottom:1.25rem; position:relative; overflow:hidden; }
 .pf-hero::after { content:""; position:absolute; right:-70px; top:-90px; width:260px; height:260px; border-radius:50%; background:var(--accent); opacity:.15; }
 .pf-avatar { width:84px; height:84px; border-radius:50%; background:var(--accent); color:#1a1300; font-size:1.9rem; font-weight:800;
   display:grid; place-items:center; flex:0 0 84px; box-shadow:0 0 0 5px rgba(255,255,255,.18); position:relative; z-index:1; }
@@ -245,7 +245,7 @@ $statusClass = ['paid' => 'pf-pill--ok', 'waived' => 'pf-pill--ok', 'pending' =>
                     'Phone'         => $student['phone1'] ?? null,
                     'WhatsApp'      => $student['whatsapp'] ?? null,
                     'Email'         => $student['email'] ?? null,
-                    'Date of birth' => !empty($student['date_of_birth']) ? lang_date('j F Y', (string) $student['date_of_birth']) : null,
+                    'Date of birth' => !empty($student['date_of_birth']) && $student['date_of_birth'] !== substr((string) ($student['created_at'] ?? ''), 0, 10) ? lang_date('j F Y', (string) $student['date_of_birth']) : null,
                     'Address'       => $student['address'] ?? null,
                     'District'      => $student['district'] ?? null,
                 ] as $label => $value): if ($value === null || $value === '') { continue; } ?>

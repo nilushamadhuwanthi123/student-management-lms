@@ -64,7 +64,7 @@ $partName = ['marks' => 'quiz marks', 'attendance' => 'attendance', 'material' =
 <style>
 .pg-hero { display:grid; grid-template-columns:auto 1fr; gap:1.75rem; align-items:center; padding:1.6rem 1.75rem;
   border-radius:20px; color:#fff; margin-bottom:1.25rem; position:relative; overflow:hidden;
-  background:linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%); }
+  background:linear-gradient(135deg, var(--primary-solid) 0%, var(--primary-deep) 100%); }
 .pg-hero::after { content:""; position:absolute; right:-80px; bottom:-120px; width:300px; height:300px; border-radius:50%;
   background:var(--accent); opacity:.14; }
 .pg-hero h1 { color:#fff; margin:0 0 .35rem; font-size:1.55rem; }
@@ -90,7 +90,7 @@ $partName = ['marks' => 'quiz marks', 'attendance' => 'attendance', 'material' =
 .pg-goal { display:flex; gap:.75rem; align-items:center; padding:.75rem .85rem; border-radius:12px; background:var(--surface-sunken);
   margin-bottom:.55rem; text-decoration:none; color:inherit; }
 .pg-goal:hover { background:var(--primary-light); }
-.pg-goal__n { flex:0 0 30px; height:30px; border-radius:50%; background:var(--primary); color:#fff; font-weight:800;
+.pg-goal__n { flex:0 0 30px; height:30px; border-radius:50%; background:var(--primary); color:var(--on-primary, #fff); font-weight:800;
   display:grid; place-items:center; font-size:.85rem; }
 
 .pg-badges { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:.7rem; }

@@ -165,8 +165,10 @@
         document.body.classList.add('modal-open');
 
         // Focus trap — focus the first focusable element
-        var focusable = modal.querySelector('input, button, select, textarea, [tabindex]');
-        if (focusable) focusable.focus();
+        var focusable = modal.querySelector('textarea, select, input:not([type="hidden"])')
+            || modal.querySelector('button, [tabindex]');
+        // After the fade: something still invisible cannot take the focus.
+        if (focusable) setTimeout(function () { focusable.focus(); }, 220);
     };
 
     window.closeModal = function (modalId) {
@@ -180,16 +182,16 @@
     function initModals() {
         // Close modal on backdrop click
         document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
-            backdrop.addEventListener('click', function () {
-                var modal = backdrop.closest('.modal');
-                if (modal) closeModal(modal.id);
+            // The .modal sits inside its backdrop, and the backdrop has the id.
+            backdrop.addEventListener('click', function (e) {
+                if (e.target === backdrop) closeModal(backdrop.id);
             });
         });
 
         // Close modal on close button
         document.querySelectorAll('[data-dismiss="modal"]').forEach(function (btn) {
             btn.addEventListener('click', function () {
-                var modal = btn.closest('.modal');
+                var modal = btn.closest('.modal-backdrop');
                 if (modal) closeModal(modal.id);
             });
         });
@@ -197,7 +199,7 @@
         // Close modal on Escape key
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
-                var active = document.querySelector('.modal.is-active');
+                var active = document.querySelector('.modal-backdrop.is-active');
                 if (active) closeModal(active.id);
             }
         });

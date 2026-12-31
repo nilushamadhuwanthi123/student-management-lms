@@ -24,8 +24,8 @@ $baseUrl      = defined('BASE_URL') ? BASE_URL : '';
         <?php foreach ($workflows as $wf): ?>
             <div class="approval-card animate-slide-up">
                 <div class="approval-card__header">
-                    <span class="approval-card__type"><?= htmlspecialchars($wf['type'] ?? te('Approval'), ENT_QUOTES, 'UTF-8') ?></span>
-                    <span class="approval-card__date"><?= htmlspecialchars($wf['created_at'] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="approval-card__type"><?= te(ucfirst(str_replace('_', ' ', (string) ($wf['type'] ?? 'Approval')))) ?></span>
+                    <span class="approval-card__date"><?= !empty($wf['created_at']) ? htmlspecialchars(lang_date('j M Y, g:i a', (string) $wf['created_at']), ENT_QUOTES, 'UTF-8') : '' ?></span>
                 </div>
                 <div class="approval-card__title"><?= htmlspecialchars($wf['student_name'] ?? te('Unknown Student'), ENT_QUOTES, 'UTF-8') ?></div>
                 <div class="approval-card__meta">
@@ -37,22 +37,33 @@ $baseUrl      = defined('BASE_URL') ? BASE_URL : '';
                 <?php if (!empty($wf['current_step'])): ?>
                     <div class="text-sm text-muted">
                         <?= te('Current step:') ?> <strong><?= (int) $wf['current_step'] ?>/<?= (int) ($wf['total_steps'] ?? 1) ?></strong>
-                        <?php if (!empty($wf['current_approver'])): ?>
-                            (<?= te('awaiting') ?> <?= htmlspecialchars($wf['current_approver'], ENT_QUOTES, 'UTF-8') ?>)
+                        <?php if (!empty($wf['approver_name'])): ?>
+                            (<?= te('awaiting') ?> <?= htmlspecialchars($wf['approver_name'], ENT_QUOTES, 'UTF-8') ?>)
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
+                <?php // Only the person whose turn it is can decide; for anyone else the
+                      // buttons did nothing but answer "you may not be the approver". ?>
+                <?php if ((int) ($wf['current_approver_id'] ?? 0) === (int) ($myId ?? 0)): ?>
                 <div class="approval-card__actions">
                     <form method="POST" action="<?= $baseUrl ?>/workflows/<?= (int) $wf['id'] ?>/approve" style="display:inline;">
                         <?php if (function_exists('csrfField')): ?><?= csrfField() ?><?php endif; ?>
-                        <button type="submit" class="btn btn--primary btn--sm" data-confirm="<?= te('Approve this workflow?') ?>">
+                        <button type="submit" class="btn btn--primary btn--sm" data-confirm="<?php
+                            $last = (int) ($wf['current_step'] ?? 1) >= (int) ($wf['total_steps'] ?? 1);
+                            echo $last && ($wf['type'] ?? '') === 'deletion'
+                                ? te('This is the last approval. {name} and every record of theirs -- marks, attendance, payments -- will be deleted and cannot be brought back. Continue?', ['name' => (string) ($wf['student_name'] ?? '')])
+                                : ($last && ($wf['type'] ?? '') === 'deactivation'
+                                    ? te('This is the last approval. {name} will be deactivated straight away. Continue?', ['name' => (string) ($wf['student_name'] ?? '')])
+                                    : te('Approve this workflow?'));
+                        ?>">
                             <?= te('Approve') ?>
                         </button>
                     </form>
-                    <button type="button" class="btn btn--danger btn--sm" onclick="openRejectModal(<?= (int) $wf['id'] ?>, '<?= htmlspecialchars($wf['student_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>')">
+                    <button type="button" class="btn btn--danger btn--sm" data-student="<?= htmlspecialchars($wf['student_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>" onclick="openRejectModal(<?= (int) $wf['id'] ?>, this.getAttribute('data-student'))">
                         <?= te('Reject') ?>
                     </button>
                 </div>
+                <?php endif; ?>
             </div>
         <?php endforeach; ?>
     </div>

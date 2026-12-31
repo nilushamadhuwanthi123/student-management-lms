@@ -251,7 +251,7 @@ class UserController extends BaseController
         }
 
         if (!empty($errors)) {
-            $this->flash('error', implode('<br>', $errors));
+            $this->flash('error', implode(' ', array_map('t', $errors)));
             $this->redirect('/users/create');
         }
 
@@ -355,7 +355,7 @@ class UserController extends BaseController
         $assignedBranches = array_map('intval', $branchStmt->fetchAll(\PDO::FETCH_COLUMN));
 
         $this->view('users/edit', [
-            'pageTitle'       => 'Edit User - ' . ($user['full_name'] ?? ''),
+            'pageTitle'       => t('Edit User') . ' - ' . ($user['full_name'] ?? ''),
             'user'            => $user,
             'institutes'      => $institutes,
             'classes'         => $classes,
@@ -466,7 +466,7 @@ class UserController extends BaseController
             }
 
             $this->logAudit('update_user', 'user', (int) $id, ['name' => $fullName]);
-            $this->flash('success', "User {$fullName} updated successfully.");
+            $this->flash('success', t('{name} updated.', ['name' => $fullName]));
             $this->redirect('/users');
         } catch (\Throwable $e) {
             error_log('User update error: ' . $e->getMessage());
@@ -491,7 +491,7 @@ class UserController extends BaseController
         $newStatus = $this->userModel->toggleStatus((int) $id);
         $this->logAudit('toggle_user_status', 'user', (int) $id, ['new_status' => $newStatus]);
 
-        $this->flash('success', "User status updated to " . ucfirst($newStatus) . ".");
+        $this->flash('success', t('Status changed to {status}.', ['status' => t(ucfirst((string) $newStatus))]));
         $this->redirect('/users');
     }
 
@@ -549,7 +549,7 @@ class UserController extends BaseController
         $this->requireUserInScope((int) $user['id']);
 
         $this->view('users/id-card', [
-            'pageTitle'  => 'ID Card - ' . ($user['full_name'] ?? ''),
+            'pageTitle'  => t('ID Card') . ' - ' . ($user['full_name'] ?? ''),
             'user'       => $user,
             'roleColors' => \User::ROLE_COLORS,
         ], null); // Render without layout for printing
@@ -618,7 +618,7 @@ class UserController extends BaseController
         $this->userModel->delete($userId);
         $this->logAudit('delete_user', 'user', $userId, ['name' => $user['full_name']]);
 
-        $this->flash('success', "User {$user['full_name']} has been deleted.");
+        $this->flash('success', t('"{name}" has been deleted.', ['name' => $user['full_name']]));
         $this->redirect('/users');
     }
 

@@ -77,6 +77,8 @@ $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
             --primary: <?= \App\Services\PublicSite::color('theme_primary') ?>;
             --primary-hover: <?= \App\Services\PublicSite::color('theme_primary') ?>;
             --secondary: <?= \App\Services\PublicSite::color('theme_secondary') ?>;
+            --primary-solid: <?= \App\Services\PublicSite::color('theme_primary') ?>;
+            --secondary-solid: <?= \App\Services\PublicSite::color('theme_secondary') ?>;
         }
     </style>
     <?php endif; ?>
@@ -135,7 +137,7 @@ $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
             font-weight: 700;
             line-height: 18px;
             text-align: center;
-            color: #fff;
+            color: var(--on-danger, #fff);
             background: var(--danger);
             border-radius: var(--radius-full);
         }
@@ -216,7 +218,7 @@ $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
             font-weight: 600;
         }
         .admin-content-wrapper {
-            padding-top: 64px;
+            padding-top: calc(64px + 1.25rem);
         }
         .sidebar-toggle-mobile {
             display: inline-flex;
@@ -245,7 +247,7 @@ $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
 
     <!-- Navbar -->
     <nav class="navbar navbar--solid navbar-admin">
-        <button type="button" class="sidebar-toggle-mobile" id="sidebarToggle" aria-label="Show or hide the menu" title="Show or hide the menu">
+        <button type="button" class="sidebar-toggle-mobile" id="sidebarToggle" aria-label="<?= te('Show or hide the menu') ?>" title="<?= te('Show or hide the menu') ?>">
             &#9776;
         </button>
 
@@ -265,13 +267,13 @@ $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
             </div>
 
             <!-- Theme Toggle -->
-            <button type="button" class="theme-toggle-btn" data-toggle="theme" aria-label="Toggle theme">
+            <button type="button" class="theme-toggle-btn" data-toggle="theme" aria-label="<?= te('Toggle dark mode') ?>" title="<?= te('Toggle dark mode') ?>">
                 <span class="theme-icon-light">&#9790;</span>
                 <span class="theme-icon-dark" style="display:none;">&#9728;</span>
             </button>
 
             <!-- Messages & Notifications -->
-            <button type="button" class="notification-bell" aria-label="Messages" onclick="window.location.href='<?= BASE_URL ?>/messages'">
+            <button type="button" class="notification-bell" aria-label="<?= te('Messages') ?>" title="<?= te('Messages') ?>" onclick="window.location.href='<?= BASE_URL ?>/messages'">
                 &#128276;
                 <?php if ($notificationCount > 0): ?>
                     <span class="notification-bell__count"><?= (int) $notificationCount ?></span>
@@ -324,7 +326,7 @@ $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
             </a>
 
             <button type="button" class="sidebar-collapse-btn" id="sidebarCollapse"
-                    aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"
+                    aria-label="<?= te('Collapse sidebar') ?>" aria-expanded="true" title="<?= te('Collapse sidebar') ?>"
                     style="margin-left:auto;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -789,7 +791,7 @@ $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
         </main>
         <footer class="admin-dashboard-footer" style="padding: 1.25rem 2rem; border-top: 1px solid var(--border); margin-top: auto; color: var(--text-muted); font-size: 0.8125rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; background: var(--surface);">
             <div>&copy; <?= date('Y') ?> <?= htmlspecialchars($__brand, ENT_QUOTES, 'UTF-8') ?></div>
-            <div>Developed by <a href="https://www.facebook.com/chandilagroups/" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: underline; font-weight: 500;">Chandila</a></div>
+            <div><?= te('Developed by') ?> <a href="https://www.facebook.com/chandilagroups/" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: underline; font-weight: 500;">Chandila</a></div>
         </footer>
     </div>
 
@@ -863,8 +865,8 @@ $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
                     root.removeAttribute('data-sidebar');
                 }
                 collapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-                collapseBtn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
-                collapseBtn.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+                collapseBtn.setAttribute('aria-label', collapsed ? <?= json_encode(t('Expand sidebar'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?> : <?= json_encode(t('Collapse sidebar'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>);
+                collapseBtn.title = collapsed ? <?= json_encode(t('Expand sidebar'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?> : <?= json_encode(t('Collapse sidebar'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
 
                 // Collapsed links show only an icon, so each one needs its
                 // own tooltip to stay identifiable.

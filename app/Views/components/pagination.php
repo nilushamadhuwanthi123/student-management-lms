@@ -38,12 +38,12 @@ if ($endPage - $startPage < $maxVisible - 1) {
     <?= te('Page {current} of {total}', ['current' => $currentPage, 'total' => $totalPages]) ?>
 </div>
 
-<nav aria-label="Pagination">
+<nav aria-label="<?= te('Pagination') ?>">
     <ul class="pagination">
         <!-- Previous -->
         <li>
             <?php if ($currentPage > 1): ?>
-                <a href="<?= $pageUrl($currentPage - 1) ?>" class="pagination__item" aria-label="Previous page">
+                <a href="<?= $pageUrl($currentPage - 1) ?>" class="pagination__item" aria-label="<?= te('Previous page') ?>">
                     &laquo; <?= te('Prev') ?>
                 </a>
             <?php else: ?>
@@ -81,7 +81,7 @@ if ($endPage - $startPage < $maxVisible - 1) {
         <!-- Next -->
         <li>
             <?php if ($currentPage < $totalPages): ?>
-                <a href="<?= $pageUrl($currentPage + 1) ?>" class="pagination__item" aria-label="Next page">
+                <a href="<?= $pageUrl($currentPage + 1) ?>" class="pagination__item" aria-label="<?= te('Next page') ?>">
                     <?= te('Next') ?> &raquo;
                 </a>
             <?php else: ?>

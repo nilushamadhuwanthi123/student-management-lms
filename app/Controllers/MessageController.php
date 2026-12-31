@@ -152,7 +152,7 @@ class MessageController extends BaseController
             }
             $alsoParents = !empty($_POST['also_parents']);
             $count = $this->notificationModel->broadcastToClass($classId, $title, $body, $type, $alsoParents);
-            $this->flash('success', "Message sent to {$count} recipient(s) in that class.");
+            $this->flash('success', t('Message sent to {n} people in that class.', ['n' => $count]));
             $this->redirect('/messages');
         }
 
@@ -171,7 +171,7 @@ class MessageController extends BaseController
         }
 
         $count = $this->notificationModel->broadcast($title, $body, $type, $targetRole);
-        $this->flash('success', "System notification broadcasted to {$count} user(s).");
+        $this->flash('success', t('Message sent to {n} people.', ['n' => $count]));
         $this->redirect('/messages');
     }
 

@@ -78,7 +78,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                             <?= !empty($r['topic_title']) ? $e(lang_current() === 'si' && !empty($r['topic_title_si']) ? $r['topic_title_si'] : $r['topic_title']) : '&mdash;' ?>
                         </td>
                         <td class="text-sm">
-                            <?= !empty($r['recording_date']) ? date('j M Y', strtotime((string) $r['recording_date'])) : '&mdash;' ?>
+                            <?= !empty($r['recording_date']) ? lang_date('j M Y', strtotime((string) $r['recording_date'])) : '&mdash;' ?>
                         </td>
                         <td>
                             <span class="badge" style="background:<?= $r['status'] === 'published' ? 'var(--success-light); color:var(--success)' : 'var(--warning-light); color:var(--warning)' ?>;">

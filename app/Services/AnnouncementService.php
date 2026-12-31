@@ -277,7 +277,9 @@ class AnnouncementService
      */
     public function familiesForGrade(string $grade, ?int $instituteId, bool $students = true, bool $parents = true): array
     {
-        $where = 'c.grade = :grade';
+        // "Grade 11" and "Grade 11 (O/L)" are one grade: older classes were
+        // saved with the second spelling, and both are still in the table.
+        $where = "SUBSTRING_INDEX(c.grade, ' (', 1) = SUBSTRING_INDEX(:grade, ' (', 1)";
         $param = [':grade' => $grade];
         if ($instituteId !== null) {
             $where .= ' AND c.institute_id = :iid';

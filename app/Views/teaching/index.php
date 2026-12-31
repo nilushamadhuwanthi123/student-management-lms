@@ -20,7 +20,7 @@ $month    = $month ?? date('Y-m-01');
         <p class="text-sm text-muted">
             <?= (int) ($totals['classes'] ?? 0) ?> classes
             &middot; <?= (int) ($totals['students'] ?? 0) ?> students
-            &middot; <?= date('F Y', strtotime($month)) ?>
+            &middot; <?= lang_date('F Y', strtotime($month)) ?>
         </p>
     </div>
     <div class="page-header__actions">
@@ -143,7 +143,7 @@ $ce = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8
                 <div class="tc-grade">
                     <div class="tc-grade__head">
                         <span class="tc-grade__name">
-                            <?= $g['grade'] !== '' ? $ce($g['grade']) : te('No grade set') ?>
+                            <?= $g['grade'] !== '' ? te((string) $g['grade']) : te('No grade set') ?>
                         </span>
                         <span class="tc-grade__sat"><?= (int) $g['sat'] === 1
                             ? te('1 paper marked')
@@ -415,8 +415,8 @@ $ce = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8
     .tc-fill { display:block; height:100%; border-radius:999px; }
     .tc-fill--good { background:#15803D; } .tc-fill--mid { background:#B45309; } .tc-fill--bad { background:#B3261E; }
     .tc-bar__foot { display:flex; justify-content:space-between; gap:.6rem; margin-top:.25rem; font-size:.72rem; color:var(--text-muted); }
-    .tc-pct--good { color:#15803D; font-weight:700; } .tc-pct--mid { color:#B45309; font-weight:700; } .tc-pct--bad { color:#B3261E; font-weight:700; }
-    .tc-missing { margin-top:.2rem; font-size:.72rem; font-weight:600; color:#9A3412; }
+    .tc-pct--good { color:var(--success); font-weight:700; } .tc-pct--mid { color:var(--warning); font-weight:700; } .tc-pct--bad { color:var(--danger); font-weight:700; }
+    .tc-missing { margin-top:.2rem; font-size:.72rem; font-weight:600; color:var(--warning); }
 
     .tc-grades { display:grid; gap:1.1rem; }
     .tc-grade { border:1px solid var(--border); border-radius:11px; padding:.85rem .95rem; }
@@ -424,16 +424,16 @@ $ce = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8
     .tc-grade__name { font-weight:800; font-size:.92rem; }
     .tc-grade__sat { font-size:.74rem; color:var(--text-muted); }
 
-    .tc-range { position:relative; height:12px; border-radius:999px; background:#F1F5F9; }
+    .tc-range { position:relative; height:12px; border-radius:999px; background:var(--surface-sunken); }
     .tc-range__band { position:absolute; top:0; bottom:0; border-radius:999px;
                       background:linear-gradient(90deg,#FCA5A5,#FDE047,#86EFAC); }
     .tc-range__avg { position:absolute; top:-3px; bottom:-3px; width:3px; border-radius:2px;
-                     background:#15307E; transform:translateX(-1.5px); }
+                     background:var(--text); transform:translateX(-1.5px); }
     .tc-range__labels { display:flex; justify-content:space-between; margin-top:.3rem; font-size:.72rem; color:var(--text-secondary); }
-    .tc-range__labels b { color:#1C2538; }
+    .tc-range__labels b { color:var(--text); }
 
     .tc-bands { margin-top:.7rem; }
-    .tc-stack { display:flex; height:8px; border-radius:999px; overflow:hidden; background:#F1F5F9; }
+    .tc-stack { display:flex; height:8px; border-radius:999px; overflow:hidden; background:var(--surface-sunken); }
     .tc-seg { display:block; height:100%; }
     .tc-seg--top { background:#15803D; } .tc-seg--mid { background:#2563EB; }
     .tc-seg--low { background:#B45309; } .tc-seg--bottom { background:#B3261E; }
@@ -443,6 +443,6 @@ $ce = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8
     .tc-dot--top { background:#15803D; } .tc-dot--mid { background:#2563EB; }
     .tc-dot--low { background:#B45309; } .tc-dot--bottom { background:#B3261E; }
 
-    .tc-flag { margin-top:.6rem; font-size:.75rem; font-weight:600; color:#9A3412;
-               background:#FFF7ED; border:1px solid #FED7AA; border-radius:8px; padding:.35rem .6rem; }
+    .tc-flag { margin-top:.6rem; font-size:.75rem; font-weight:600; color:var(--warning);
+               background:var(--warning-light); border:1px solid var(--warning); border-radius:8px; padding:.35rem .6rem; }
 </style>

@@ -100,7 +100,7 @@ class RecordingController extends BaseController
             'video_url' => 'required|max:1000',
         ]);
         if ($errors !== []) {
-            $this->flash('error', implode(' ', $errors));
+            $this->flash('error', implode(' ', array_map('t', $errors)));
             $this->redirect("/classes/{$classId}/recordings/create");
         }
 

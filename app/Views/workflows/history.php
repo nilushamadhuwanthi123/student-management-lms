@@ -58,7 +58,7 @@ $baseUrl     = defined('BASE_URL') ? BASE_URL : '';
                     <tr class="card--clickable" onclick="toggleWorkflowDetails(this)" style="cursor:pointer;">
                         <td class="font-medium">#<?= (int) ($wf['id'] ?? 0) ?></td>
                         <td>
-                            <span class="badge badge--info"><?= ucfirst(htmlspecialchars($wf['type'] ?? '', ENT_QUOTES, 'UTF-8')) ?></span>
+                            <span class="badge badge--info"><?= te(ucfirst((string) ($wf['type'] ?? ''))) ?></span>
                         </td>
                         <td><?= htmlspecialchars($wf['student_name'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($wf['initiated_by_name'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
@@ -72,7 +72,7 @@ $baseUrl     = defined('BASE_URL') ? BASE_URL : '';
                                 default                 => 'badge--neutral',
                             };
                             ?>
-                            <span class="badge <?= $wfBadge ?>"><?= ucfirst(htmlspecialchars($wfStatus, ENT_QUOTES, 'UTF-8')) ?></span>
+                            <span class="badge <?= $wfBadge ?>"><?= te(ucfirst((string) $wfStatus)) ?></span>
                         </td>
                         <td class="text-sm"><?= (int) ($wf['completed_steps'] ?? 0) ?>/<?= (int) ($wf['total_steps'] ?? 0) ?></td>
                         <td class="text-sm"><?= htmlspecialchars($wf['created_at'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>
@@ -94,9 +94,9 @@ $baseUrl     = defined('BASE_URL') ? BASE_URL : '';
                                             };
                                             ?>
                                             <span class="badge <?= $stepBadge ?>" style="min-width:70px;justify-content:center;">
-                                                <?= ucfirst(htmlspecialchars($stepAction, ENT_QUOTES, 'UTF-8')) ?>
+                                                <?= te(ucfirst((string) $stepAction)) ?>
                                             </span>
-                                            <span class="text-sm font-medium"><?= htmlspecialchars($step['approver_role'] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
+                                            <span class="text-sm font-medium"><?= te(ucwords(str_replace('_', ' ', (string) ($step['approver_role'] ?? '')))) ?></span>
                                             <?php if (!empty($step['approver_name'])): ?>
                                                 <span class="text-sm text-muted">(<?= htmlspecialchars($step['approver_name'], ENT_QUOTES, 'UTF-8') ?>)</span>
                                             <?php endif; ?>

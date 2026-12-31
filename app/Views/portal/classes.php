@@ -50,7 +50,7 @@ $barTone = static fn (?float $v): string => $v === null ? 'var(--border)' : ($v 
 
 .mc-panel { background:var(--surface); border:1px solid var(--border); border-radius:18px; overflow:hidden; margin-bottom:1.5rem; }
 .mc-head { padding:1.25rem 1.4rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap;
-  background:linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%); color:#fff; position:relative; overflow:hidden; }
+  background:linear-gradient(135deg, var(--primary-solid) 0%, var(--primary-deep) 100%); color:#fff; position:relative; overflow:hidden; }
 .mc-head::after { content:""; position:absolute; right:-40px; top:-70px; width:190px; height:190px; border-radius:50%; background:var(--accent); opacity:.16; }
 .mc-panel--locked .mc-head { background:linear-gradient(135deg, #475569 0%, #1e293b 100%); }
 .mc-head h2 { margin:0; font-size:1.3rem; color:#fff; }

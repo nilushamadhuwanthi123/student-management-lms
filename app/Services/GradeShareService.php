@@ -56,7 +56,7 @@ class GradeShareService
         $sql = "SELECT c.id, c.class_name, i.name AS institute_name
                   FROM classes c
              LEFT JOIN institutes i ON i.id = c.institute_id
-                 WHERE c.grade = :grade
+                 WHERE SUBSTRING_INDEX(c.grade, ' (', 1) = SUBSTRING_INDEX(:grade, ' (', 1)
                    AND c.id <> :class_id
                    AND c.status = 'active'";
 

@@ -129,7 +129,7 @@ class PaymentController extends BaseController
         $studentName = $student['full_name'] ?? trim(($student['first_name'] ?? '') . ' ' . ($student['last_name'] ?? ''));
 
         $this->view('payments/student', [
-            'pageTitle' => 'Payments - ' . $studentName,
+            'pageTitle' => t('Payments') . ' - ' . $studentName,
             'student'   => $student,
             'payments'  => $payments,
         ]);
@@ -229,7 +229,7 @@ class PaymentController extends BaseController
                 'month_year' => $monthYear,
                 'count'      => $count,
             ]);
-            $this->flash('success', "Generated {$count} payment records for {$monthYear}.");
+            $this->flash('success', t('Generated {n} payment records for {month}.', ['n' => $count, 'month' => $monthYear]));
         } catch (\Throwable $e) {
             error_log('Generate payments error: ' . $e->getMessage());
             $this->flash('error', 'Failed to generate monthly payments.');

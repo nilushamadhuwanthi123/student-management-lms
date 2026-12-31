@@ -117,24 +117,24 @@ class Quiz extends BaseModel
         $now ??= date('Y-m-d H:i:s');
 
         if (($quiz['quiz_status'] ?? '') === 'draft') {
-            return ['state' => 'draft', 'label' => 'Draft', 'tone' => 'muted'];
+            return ['state' => 'draft', 'label' => t('Draft'), 'tone' => 'muted'];
         }
 
         if (($quiz['quiz_status'] ?? '') === 'closed' || $now > $quiz['closes_at']) {
-            return ['state' => 'closed', 'label' => 'Closed', 'tone' => 'muted'];
+            return ['state' => 'closed', 'label' => t('Closed'), 'tone' => 'muted'];
         }
 
         if ($now < $quiz['opens_at']) {
             return [
                 'state' => 'scheduled',
-                'label' => 'Opens ' . date('j M, g:i a', strtotime($quiz['opens_at'])),
+                'label' => t('Opens {when}', ['when' => lang_date('j M, g:i a', (string) $quiz['opens_at'])]),
                 'tone'  => 'info',
             ];
         }
 
         return [
             'state' => 'open',
-            'label' => 'Open until ' . date('j M, g:i a', strtotime($quiz['closes_at'])),
+            'label' => t('Open until {when}', ['when' => lang_date('j M, g:i a', (string) $quiz['closes_at'])]),
             'tone'  => 'success',
         ];
     }

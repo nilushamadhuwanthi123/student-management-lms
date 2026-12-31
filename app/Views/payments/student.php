@@ -112,7 +112,7 @@ foreach ($payments as $p) {
                             <span class="badge badge--neutral"><?= htmlspecialchars($schLabel, ENT_QUOTES, 'UTF-8') ?></span>
                         </td>
                         <td>
-                            <span class="badge <?= $badgeClass ?>"><?= ucfirst(htmlspecialchars($pStatus, ENT_QUOTES, 'UTF-8')) ?></span>
+                            <span class="badge <?= $badgeClass ?>"><?= te(ucfirst((string) $pStatus)) ?></span>
                         </td>
                         <td class="text-xs text-muted"><?= !empty($pmt['paid_at']) ? htmlspecialchars($pmt['paid_at'], ENT_QUOTES, 'UTF-8') : '-' ?></td>
                         <td>

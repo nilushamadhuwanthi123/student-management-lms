@@ -62,7 +62,7 @@ foreach ($workflows as $wf) {
             <?= te('This student stays active until it is approved.') ?>
             <?php $who = trim(str_replace('_', ' ', (string) ($pendingDeactivation['current_approver_role'] ?? ''))); ?>
             <?php if ($who !== ''): ?>
-                <?= te('Waiting on: {role}.', ['role' => ucfirst($who)]) ?>
+                <?= te('Waiting on: {role}.', ['role' => t(ucfirst($who))]) ?>
             <?php endif; ?>
             <?php if (!empty($pendingDeactivation['reason'])): ?>
                 <br><span class="text-muted text-sm"><?= te('Reason') ?>: <?= $e((string) $pendingDeactivation['reason']) ?></span>
@@ -77,7 +77,8 @@ foreach ($workflows as $wf) {
 @media (max-width: 900px) { .s360-grid { grid-template-columns: 1fr; } }
 
 .s360-profile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
-.s360-profile__header { background: linear-gradient(135deg, var(--primary), #2563EB); padding: 2rem 1.5rem 1.5rem; text-align: center; color: #fff; }
+.s360-profile__header .badge { background: var(--surface); }
+.s360-profile__header { background: linear-gradient(135deg, var(--primary-solid), #2563EB); padding: 2rem 1.5rem 1.5rem; text-align: center; color: #fff; }
 .s360-profile__avatar { width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 2rem; font-weight: 700; color: #fff; border: 3px solid rgba(255,255,255,0.4); overflow: hidden; }
 .s360-profile__avatar img { width: 100%; height: 100%; object-fit: cover; }
 .s360-profile__name { font-size: 1.125rem; font-weight: 700; margin-bottom: 0.25rem; }
@@ -135,14 +136,14 @@ foreach ($workflows as $wf) {
             <div class="s360-profile__header">
                 <div class="s360-profile__avatar">
                     <?php if (!empty($student['profile_photo'])): ?>
-                        <img src="<?= $e($student['profile_photo']) ?>" alt="Photo">
+                        <img src="<?= $e(photo_src($student['profile_photo'])) ?>" alt="Photo">
                     <?php else: ?>
                         <?= htmlspecialchars(strtoupper(mb_substr($student['full_name'] ?? 'S', 0, 1)), ENT_QUOTES, 'UTF-8') ?>
                     <?php endif; ?>
                 </div>
                 <div class="s360-profile__name"><?= $e($student['full_name']) ?></div>
                 <div class="s360-profile__id"><?= $e($student['student_id_display']) ?></div>
-                <span class="badge <?= $badgeClass ?>" style="font-size:0.75rem;"><?= ucfirst($e($status)) ?></span>
+                <span class="badge <?= $badgeClass ?>" style="font-size:0.75rem;"><?= te(ucfirst((string) $status)) ?></span>
             </div>
 
             <div class="s360-profile__body">
@@ -167,8 +168,10 @@ foreach ($workflows as $wf) {
                     <span class="s360-profile__value"><?= $e($student['email'] ?? '-') ?></span>
                 </div>
                 <div class="s360-profile__row">
-                    <span class="s360-profile__label">DOB</span>
-                    <span class="s360-profile__value"><?= !empty($student['date_of_birth']) ? date('M d, Y', strtotime($student['date_of_birth'])) : '-' ?></span>
+                    <span class="s360-profile__label"><?= te('Date of Birth') ?></span>
+                    <span class="s360-profile__value"><?php // Left blank, the form used to store the day of registration as the
+                    // birthday. Nobody registers on the day they are born.
+                    $dobKnown = !empty($student['date_of_birth']) && $student['date_of_birth'] !== substr((string) ($student['created_at'] ?? ''), 0, 10); ?><?= $dobKnown ? lang_date('M d, Y', strtotime($student['date_of_birth'])) : '-' ?></span>
                 </div>
                 <div class="s360-profile__row">
                     <span class="s360-profile__label"><?= te('Address') ?></span>
@@ -188,7 +191,7 @@ foreach ($workflows as $wf) {
                 <?php endif; ?>
                 <div class="s360-profile__row">
                     <span class="s360-profile__label"><?= te('Registered') ?></span>
-                    <span class="s360-profile__value"><?= !empty($student['created_at']) ? date('M d, Y', strtotime($student['created_at'])) : '-' ?></span>
+                    <span class="s360-profile__value"><?= !empty($student['created_at']) ? lang_date('M d, Y', strtotime($student['created_at'])) : '-' ?></span>
                 </div>
                 <?php if ($createdByName !== ''): ?>
                 <div class="s360-profile__row">
@@ -258,7 +261,7 @@ foreach ($workflows as $wf) {
                             <div style="color:var(--text-muted);"><?= te('WhatsApp:') ?> <?= $e($parent['whatsapp']) ?></div>
                         <?php endif; ?>
                         <span class="badge <?= ($parent['status'] ?? 'active') === 'active' ? 'badge--success' : 'badge--danger' ?>" style="font-size:0.6875rem; margin-top:0.25rem;">
-                            <?= ucfirst($e($parent['status'] ?? 'active')) ?>
+                            <?= te(ucfirst((string) ($parent['status'] ?? 'active'))) ?>
                         </span>
                         <?php if (in_array(session_get('user_role'), ['super_admin', 'admin', 'coordinator'], true) && !empty($parent['phone1'])): ?>
                             <form method="POST" action="<?= BASE_URL ?>/parents/<?= (int) $parent['id'] ?>/reset-code" style="display:inline; margin-left:.5rem;"
@@ -354,7 +357,7 @@ foreach ($workflows as $wf) {
                                             $days = json_decode($days, true);
                                         }
                                         if (is_array($days) && !empty($days)) {
-                                            $shortDays = array_map(fn($d) => substr($d, 0, 3), $days);
+                                            $shortDays = array_map(fn($d) => lang_names(substr($d, 0, 3)), $days);
                                             echo $e(implode(', ', $shortDays));
                                         } else {
                                             echo '-';
@@ -378,10 +381,10 @@ foreach ($workflows as $wf) {
                                     <td>
                                         <?php
                                         $enrStatus = $enr['enrollment_status'] ?? 'active';
-                                        echo '<span class="badge badge--' . ($enrStatus === 'active' ? 'success' : 'neutral') . '">' . ucfirst($e($enrStatus)) . '</span>';
+                                        echo '<span class="badge badge--' . ($enrStatus === 'active' ? 'success' : 'neutral') . '">' . te(ucfirst((string) $enrStatus)) . '</span>';
                                         ?>
                                     </td>
-                                    <td class="text-sm"><?= !empty($enr['enrolled_at']) ? date('M d, Y', strtotime($enr['enrolled_at'])) : '-' ?></td>
+                                    <td class="text-sm"><?= !empty($enr['enrolled_at']) ? lang_date('M d, Y', strtotime($enr['enrolled_at'])) : '-' ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php else: ?>
@@ -429,7 +432,7 @@ foreach ($workflows as $wf) {
                                     <td class="font-medium">
                                         <?php
                                         $monthVal = $pmt['month_year'] ?? $pmt['month'] ?? '';
-                                        echo $monthVal ? date('M Y', strtotime($monthVal)) : '-';
+                                        echo $monthVal ? lang_date('M Y', strtotime($monthVal)) : '-';
                                         ?>
                                     </td>
                                     <td><?= $e($pmt['class_name'] ?? '') ?></td>
@@ -446,9 +449,9 @@ foreach ($workflows as $wf) {
                                             default   => 'badge--neutral',
                                         };
                                         ?>
-                                        <span class="badge <?= $pmtBadge ?>"><?= ucfirst($e($pmtStatus)) ?></span>
+                                        <span class="badge <?= $pmtBadge ?>"><?= te(ucfirst((string) $pmtStatus)) ?></span>
                                     </td>
-                                    <td class="text-sm"><?= !empty($pmt['paid_at']) ? date('M d, Y g:i A', strtotime($pmt['paid_at'])) : '-' ?></td>
+                                    <td class="text-sm"><?= !empty($pmt['paid_at']) ? lang_date('M d, Y g:i A', strtotime($pmt['paid_at'])) : '-' ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php else: ?>
@@ -497,7 +500,7 @@ foreach ($workflows as $wf) {
                         <?php if (!empty($attendanceRecords)): ?>
                             <?php foreach ($attendanceRecords as $att): ?>
                                 <tr>
-                                    <td class="font-medium"><?= $e(!empty($att['date']) ? date('M d, Y', strtotime($att['date'])) : '-') ?></td>
+                                    <td class="font-medium"><?= $e(!empty($att['date']) ? lang_date('M d, Y', strtotime($att['date'])) : '-') ?></td>
                                     <td><?= $e($att['class_name'] ?? '-') ?></td>
                                     <td class="text-sm"><?= $e(!empty($att['check_in_time']) ? date('g:i A', strtotime($att['check_in_time'])) : '-') ?></td>
                                     <td>
@@ -511,13 +514,13 @@ foreach ($workflows as $wf) {
                                             default    => 'badge--neutral',
                                         };
                                         $attLabel = match ($attStatus) {
-                                            'red_flag' => te('Red Flag'),
-                                            default    => ucfirst($attStatus),
+                                            'red_flag' => t('Red Flag'),
+                                            default    => t(ucfirst((string) $attStatus)),
                                         };
                                         ?>
                                         <span class="badge <?= $attBadge ?>"><?= $e($attLabel) ?></span>
                                     </td>
-                                    <td class="text-sm"><?= ucfirst($e($att['scan_method'] ?? 'qr_scan')) ?></td>
+                                    <td class="text-sm"><?= te(ucfirst(str_replace('_', ' ', (string) ($att['scan_method'] ?? 'qr_scan')))) ?></td>
                                     <td class="text-sm" style="max-width:200px;"><?= $e($att['flagged_reason'] ?? '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
@@ -550,12 +553,12 @@ foreach ($workflows as $wf) {
                                     <td>
                                         <?php $riskState = $fr['risk_state'] ?? 'safe'; ?>
                                         <span class="risk-badge risk-badge--<?= $e($riskState) ?>">
-                                            <?= ucfirst(str_replace('_', ' ', $e($riskState))) ?>
+                                            <?= te(ucfirst(str_replace('_', ' ', (string) $riskState))) ?>
                                         </span>
                                     </td>
-                                    <td class="text-sm"><?= !empty($fr['grace_start_date']) ? date('M d, Y', strtotime($fr['grace_start_date'])) : '-' ?></td>
-                                    <td class="text-sm"><?= !empty($fr['deactivation_date']) ? date('M d, Y', strtotime($fr['deactivation_date'])) : '-' ?></td>
-                                    <td class="text-sm"><?= !empty($fr['temp_access_until']) ? date('M d, Y', strtotime($fr['temp_access_until'])) : '-' ?></td>
+                                    <td class="text-sm"><?= !empty($fr['grace_start_date']) ? lang_date('M d, Y', strtotime($fr['grace_start_date'])) : '-' ?></td>
+                                    <td class="text-sm"><?= !empty($fr['deactivation_date']) ? lang_date('M d, Y', strtotime($fr['deactivation_date'])) : '-' ?></td>
+                                    <td class="text-sm"><?= !empty($fr['temp_access_until']) ? lang_date('M d, Y', strtotime($fr['temp_access_until'])) : '-' ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -592,14 +595,14 @@ foreach ($workflows as $wf) {
                             <div class="s360-timeline__dot <?= $dotClass ?>"></div>
                             <div class="s360-section" style="margin-bottom:0; padding:0.875rem;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-                                    <span class="font-medium" style="text-transform:capitalize;"><?= $e($wf['type'] ?? '') ?></span>
+                                    <span class="font-medium" style="text-transform:capitalize;"><?= te(ucfirst((string) ($wf['type'] ?? ''))) ?></span>
                                     <span class="badge <?= ($wf['status'] ?? '') === 'completed' ? 'badge--success' : (($wf['status'] ?? '') === 'rejected' ? 'badge--danger' : 'badge--warning') ?>">
-                                        <?= ucfirst($e($wf['status'] ?? '')) ?>
+                                        <?= te(ucfirst((string) ($wf['status'] ?? ''))) ?>
                                     </span>
                                 </div>
                                 <p class="text-sm text-muted" style="margin:0.25rem 0 0;">
-                                    By <?= $e($wf['initiated_by_name'] ?? 'Unknown') ?> &middot;
-                                    <?= !empty($wf['created_at']) ? date('M d, Y g:i A', strtotime($wf['created_at'])) : '' ?>
+                                    <?= te('By {name}', ['name' => (string) ($wf['initiated_by_name'] ?? t('Unknown'))]) ?> &middot;
+                                    <?= !empty($wf['created_at']) ? lang_date('M d, Y g:i A', strtotime($wf['created_at'])) : '' ?>
                                 </p>
                                 <?php if (!empty($wf['reason'])): ?>
                                     <p class="text-sm" style="margin:0.5rem 0 0;"><?= te('Reason:') ?> <?= $e($wf['reason']) ?></p>
@@ -618,8 +621,8 @@ foreach ($workflows as $wf) {
                                                 };
                                                 ?>
                                                 <?= $stepIcon ?>
-                                                <span><?= te('Step') ?> <?= (int) ($step['step_number'] ?? $step['step_order'] ?? 0) ?>: <?= $e($step['approver_name'] ?? ucfirst($step['approver_role'] ?? '')) ?></span>
-                                                <span class="text-muted"><?= $stepAction !== 'pending' && !empty($step['acted_at']) ? date('M d g:i A', strtotime($step['acted_at'])) : '' ?></span>
+                                                <span><?= te('Step') ?> <?= (int) ($step['step_number'] ?? $step['step_order'] ?? 0) ?>: <?= $e($step['approver_name'] ?? t(ucfirst(str_replace('_', ' ', (string) ($step['approver_role'] ?? ''))))) ?></span>
+                                                <span class="text-muted"><?= $stepAction !== 'pending' && !empty($step['acted_at']) ? lang_date('M d g:i A', strtotime($step['acted_at'])) : '' ?></span>
                                             </div>
                                         <?php endforeach; ?>
                                     </div>
@@ -653,7 +656,7 @@ foreach ($workflows as $wf) {
                         <tbody>
                             <?php foreach ($auditTrail as $log): ?>
                                 <tr>
-                                    <td class="text-sm"><?= !empty($log['created_at']) ? date('M d, Y g:i A', strtotime($log['created_at'])) : '' ?></td>
+                                    <td class="text-sm"><?= !empty($log['created_at']) ? lang_date('M d, Y g:i A', strtotime($log['created_at'])) : '' ?></td>
                                     <td class="text-sm">
                                         <?php
                                         // Try to resolve user name
@@ -753,6 +756,10 @@ foreach ($workflows as $wf) {
 </div>
 
 <script>
+// openModal() and closeModal() come from assets/js/app.js. This page used to
+// have its own that only changed "display", and the stylesheet keeps a pop-up
+// see-through until it is .active: Deactivate and Delete opened nothing that
+// anybody could see.
 function s360Tab(tabId, btn) {
     document.querySelectorAll('.s360-panel').forEach(function(p) { p.style.display = 'none'; });
     document.querySelectorAll('.s360-tab').forEach(function(t) { t.classList.remove('active'); });
@@ -760,21 +767,4 @@ function s360Tab(tabId, btn) {
     if (panel) panel.style.display = 'block';
     if (btn) btn.classList.add('active');
 }
-
-// Modal open/close
-function openModal(id) {
-    var m = document.getElementById(id);
-    if (m) { m.setAttribute('aria-hidden', 'false'); m.style.display = 'flex'; }
-}
-function closeModal(id) {
-    var m = document.getElementById(id);
-    if (m) { m.setAttribute('aria-hidden', 'true'); m.style.display = 'none'; }
-}
-
-// Modal backdrop click to close
-document.querySelectorAll('.modal-backdrop').forEach(function(backdrop) {
-    backdrop.addEventListener('click', function(e) {
-        if (e.target === backdrop) closeModal(backdrop.id);
-    });
-});
 </script>

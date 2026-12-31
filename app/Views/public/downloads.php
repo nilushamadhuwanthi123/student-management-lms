@@ -214,7 +214,7 @@ $renderFolder = static function (array $folder, int $depth, bool $openDefault, s
 .ts-dl-folder__count { font-size: .76rem; font-weight: 700; color: var(--text-secondary, #475569); background: var(--surface-sunken, #F1F5F9); border-radius: 999px; padding: .25rem .7rem; flex: 0 0 auto; }
 .ts-dl-folder__head::after {
     content: '+'; flex: 0 0 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
-    background: #EFF6FF; color: #1D4ED8; font-weight: 800; font-size: 1.1rem; transition: background .2s ease, color .2s ease, transform .2s ease;
+    background: var(--primary-light, #EFF6FF); color: var(--primary); font-weight: 800; font-size: 1.1rem; transition: background .2s ease, color .2s ease, transform .2s ease;
 }
 .ts-dl-folder[open] .ts-dl-folder__head::after { content: '\2212'; background: var(--primary, #1D4ED8); color: var(--text-inverse, #fff); transform: rotate(180deg); }
 .ts-dl-folder__body { padding: .1rem .9rem .9rem; display: grid; gap: .5rem; border-top: 1px solid var(--divider, #F1F5F9); margin: 0 .35rem; padding-top: .75rem; }

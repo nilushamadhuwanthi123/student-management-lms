@@ -192,7 +192,7 @@ class BaseController
     private function validateRequired(mixed $value, string $field): ?string
     {
         if ($value === null || $value === '' || $value === []) {
-            return "The {$field} field is required.";
+            return t('{field} is required.', ['field' => t(ucfirst(str_replace('_', ' ', $field)))]);
         }
         return null;
     }
@@ -200,7 +200,7 @@ class BaseController
     private function validateEmail(mixed $value, string $field): ?string
     {
         if ($value !== null && $value !== '' && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
-            return "The {$field} must be a valid email address.";
+            return t('{field} must be a valid email address.', ['field' => t(ucfirst(str_replace('_', ' ', $field)))]);
         }
         return null;
     }
@@ -208,7 +208,7 @@ class BaseController
     private function validateMin(mixed $value, string $field, int $min): ?string
     {
         if (is_string($value) && mb_strlen($value) < $min) {
-            return "The {$field} must be at least {$min} characters.";
+            return t('{field} must be at least {n} characters.', ['field' => t(ucfirst(str_replace('_', ' ', $field))), 'n' => $min]);
         }
         return null;
     }

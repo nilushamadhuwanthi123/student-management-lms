@@ -11,7 +11,7 @@ $assistantFor = session_get('user_type') === 'parent' ? 'parent' : 'student';
 ?>
 <style>
 .sa-fab { position:fixed; right:24px; bottom:24px; z-index:1000; width:58px; height:58px; border-radius:50%;
-  border:none; cursor:pointer; background:var(--primary); color:#fff; font-size:1.6rem;
+  border:none; cursor:pointer; background:var(--primary); color:var(--on-primary, #fff); font-size:1.6rem;
   box-shadow:0 8px 24px rgba(29,78,216,.35); display:grid; place-items:center; }
 .sa-fab:hover { background:var(--primary-hover); }
 .sa-fab__dot { position:absolute; top:4px; right:4px; width:12px; height:12px; border-radius:50%;
@@ -20,7 +20,7 @@ $assistantFor = session_get('user_type') === 'parent' ? 'parent' : 'student';
   height:min(560px, calc(100vh - 140px)); background:var(--surface); border:1px solid var(--border);
   border-radius:16px; box-shadow:0 18px 48px rgba(15,23,42,.22); display:none; flex-direction:column; overflow:hidden; }
 .sa-panel.is-open { display:flex; }
-.sa-head { padding:.9rem 1rem; background:linear-gradient(135deg, var(--primary), var(--primary-deep)); color:#fff;
+.sa-head { padding:.9rem 1rem; background:linear-gradient(135deg, var(--primary-solid), var(--primary-deep)); color:#fff;
   display:flex; align-items:center; gap:.6rem; }
 .sa-head strong { display:block; font-size:.98rem; }
 .sa-head small { opacity:.85; font-size:.75rem; }
@@ -28,7 +28,7 @@ $assistantFor = session_get('user_type') === 'parent' ? 'parent' : 'student';
 .sa-log { flex:1; overflow-y:auto; padding:1rem; display:flex; flex-direction:column; gap:.6rem; background:var(--bg); }
 .sa-msg { max-width:86%; padding:.6rem .8rem; border-radius:14px; font-size:.88rem; line-height:1.45; word-wrap:break-word; }
 .sa-msg--bot { background:var(--surface); border:1px solid var(--border); align-self:flex-start; border-bottom-left-radius:4px; }
-.sa-msg--me { background:var(--primary); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+.sa-msg--me { background:var(--primary); color:var(--on-primary, #fff); align-self:flex-end; border-bottom-right-radius:4px; }
 .sa-msg a { display:inline-block; margin-top:.45rem; font-weight:600; }
 .sa-chips { display:flex; flex-wrap:wrap; gap:.35rem; align-self:flex-start; }
 .sa-chip { border:1px solid var(--border); background:var(--surface); color:var(--primary); border-radius:999px;

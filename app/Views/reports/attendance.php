@@ -22,7 +22,7 @@ $rate       = ($totLogged > 0) ? round(($totPresent / $totLogged) * 100, 1) : 0;
 <div class="page-header">
     <div>
         <h1 class="page-header__title"><?= te('Attendance Analytics Report') ?></h1>
-        <p class="text-sm text-muted"><?= te('Period:') ?> <strong><?= date('d M Y', strtotime($startDate)) ?></strong> to <strong><?= date('d M Y', strtotime($endDate)) ?></strong></p>
+        <p class="text-sm text-muted"><?= te('Period:') ?> <strong><?= lang_date('d M Y', strtotime($startDate)) ?></strong> <?= te('to') ?> <strong><?= lang_date('d M Y', strtotime($endDate)) ?></strong></p>
     </div>
     <div class="page-header__actions d-flex gap-1">
         <a href="<?= BASE_URL ?>/reports" class="btn btn--ghost btn--sm">
@@ -90,13 +90,13 @@ $rate       = ($totLogged > 0) ? round(($totPresent / $totLogged) * 100, 1) : 0;
 
     <div class="kpi-card" style="border-left: 4px solid #2563EB;">
         <span class="kpi-card__label"><?= te('Present Total') ?></span>
-        <span class="kpi-card__value" style="color:#1D4ED8;"><?= number_format($totPresent) ?></span>
+        <span class="kpi-card__value" style="color:var(--primary);"><?= number_format($totPresent) ?></span>
         <span class="text-xs text-muted"><?= $rate ?>% <?= te('Average Rate') ?></span>
     </div>
 
     <div class="kpi-card" style="border-left: 4px solid #F5B301;">
         <span class="kpi-card__label"><?= te('Late Arrivals') ?></span>
-        <span class="kpi-card__value" style="color:#D99A00;"><?= number_format($totLate) ?></span>
+        <span class="kpi-card__value" style="color:var(--warning);"><?= number_format($totLate) ?></span>
     </div>
 
     <div class="kpi-card" style="border-left: 4px solid var(--danger);">
@@ -126,7 +126,7 @@ $rate       = ($totLogged > 0) ? round(($totPresent / $totLogged) * 100, 1) : 0;
                 <?php if (!empty($reportData)): ?>
                     <?php foreach ($reportData as $row): ?>
                         <tr>
-                            <td><strong><?= date('d M Y', strtotime($row['date'])) ?></strong></td>
+                            <td><strong><?= lang_date('d M Y', strtotime($row['date'])) ?></strong></td>
                             <td><?= htmlspecialchars($row['class_name'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars($row['subject'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars($row['institute_name'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>

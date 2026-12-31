@@ -517,7 +517,7 @@ class CalendarService
                     $sql .= " AND ((s.target_scope = 'all' AND s.for_staff = 1)
                                OR (s.target_scope = 'class' AND s.class_id IN ({$inA}))
                                OR (s.target_scope IN ('branch', 'grade') AND s.institute_id IN (SELECT cs.institute_id FROM classes cs WHERE cs.id IN ({$inB})))
-                               OR (s.target_scope = 'grade' AND s.institute_id IS NULL AND s.grade IN (SELECT cg.grade FROM classes cg WHERE cg.id IN ({$inC}))))";
+                               OR (s.target_scope = 'grade' AND s.institute_id IS NULL AND SUBSTRING_INDEX(s.grade, ' (', 1) IN (SELECT SUBSTRING_INDEX(cg.grade, ' (', 1) FROM classes cg WHERE cg.id IN ({$inC}))))";
                 }
                 $stmt = $this->db->prepare($sql);
                 $stmt->execute($params);

@@ -69,7 +69,7 @@ $displayName = htmlspecialchars($user['full_name'] ?? $user['name'] ?? 'User', E
     <?php if ($canSee('today_attendance')): ?>
     <div class="kpi-card animate-slide-up delay-2" style="border-left: 4px solid #2563EB;">
         <span class="kpi-card__label"><?= te("Today's Attendance") ?></span>
-        <span class="kpi-card__value" style="color:#1D4ED8;"><?= number_format((int) ($widgets['today_attendance'] ?? 0)) ?></span>
+        <span class="kpi-card__value" style="color:var(--primary);"><?= number_format((int) ($widgets['today_attendance'] ?? 0)) ?></span>
         <span class="text-xs text-muted"><?= lang_date('l, d M Y') ?></span>
     </div>
     <?php endif; ?>
@@ -202,13 +202,13 @@ $displayName = htmlspecialchars($user['full_name'] ?? $user['name'] ?? 'User', E
                 <strong style="color:var(--text);">Rs. <?= number_format($inc['total'], 2) ?></strong>
             </div>
             <div class="d-flex gap-2 mt-2">
-                <div style="flex:1; padding:0.5rem; background:#eff6ff; border-radius:var(--radius-sm); border-left:3px solid #2563eb;">
+                <div style="flex:1; padding:0.5rem; background:var(--primary-light); border-radius:var(--radius-sm); border-left:3px solid #2563eb;">
                     <div class="text-xs text-muted"><?= te('Teachers Share') ?></div>
-                    <div style="font-weight:700; color:#1d4ed8; font-size:0.875rem;">Rs. <?= number_format($inc['teacher_share'], 2) ?></div>
+                    <div style="font-weight:700; color:var(--primary); font-size:0.875rem;">Rs. <?= number_format($inc['teacher_share'], 2) ?></div>
                 </div>
-                <div style="flex:1; padding:0.5rem; background:#f0fdf4; border-radius:var(--radius-sm); border-left:3px solid #16a34a;">
+                <div style="flex:1; padding:0.5rem; background:var(--success-light); border-radius:var(--radius-sm); border-left:3px solid #16a34a;">
                     <div class="text-xs text-muted"><?= te('Institute Share') ?></div>
-                    <div style="font-weight:700; color:#15803d; font-size:0.875rem;">Rs. <?= number_format($inc['institute_share'], 2) ?></div>
+                    <div style="font-weight:700; color:var(--success); font-size:0.875rem;">Rs. <?= number_format($inc['institute_share'], 2) ?></div>
                 </div>
             </div>
         </div>
@@ -322,9 +322,9 @@ $displayName = htmlspecialchars($user['full_name'] ?? $user['name'] ?? 'User', E
                 <span class="text-xs font-bold text-muted uppercase"><?= te('Pending Workflows') ?></span>
                 <div style="display:flex; flex-direction:column; gap:0.4rem; margin-top:0.25rem;">
                     <?php foreach ($widgets['recent_workflows'] as $wf): ?>
-                        <div class="d-flex justify-between items-center" style="padding:0.4rem 0.6rem; background:#fff1f2; border-radius:var(--radius-sm); border-left:3px solid var(--danger);">
+                        <div class="d-flex justify-between items-center" style="padding:0.4rem 0.6rem; background:var(--danger-light); border-radius:var(--radius-sm); border-left:3px solid var(--danger);">
                             <span class="text-xs">
-                                <strong><?= ucfirst(str_replace('_', ' ', $wf['type'])) ?>:</strong> 
+                                <strong><?= te(ucfirst(str_replace('_', ' ', (string) $wf['type']))) ?>:</strong> 
                                 <?= htmlspecialchars($wf['student_name'] ?? 'Student', ENT_QUOTES, 'UTF-8') ?>
                             </span>
                             <a href="<?= BASE_URL ?>/workflows" class="badge badge--danger" style="font-size:0.65rem;"><?= te('Review') ?></a>

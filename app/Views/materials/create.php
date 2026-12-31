@@ -110,7 +110,7 @@ $k = $kinds[$kind] ?? null;
                     <select id="material_type" name="material_type" class="form-control" required>
                         <?php foreach ($types as $key => $label): ?>
                             <option value="<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>">
-                                <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                                <?= te((string) $label) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -141,7 +141,7 @@ $k = $kinds[$kind] ?? null;
             <div class="form-group">
                 <label class="form-label" for="description"><?= te('Description') ?></label>
                 <textarea id="description" name="description" class="form-control" rows="3"
-                          placeholder="What is in it, and what the class should do with it."></textarea>
+                          placeholder="<?= te('What is in it, and what the class should do with it.') ?>"></textarea>
             </div>
 
             <hr style="border:none; border-top:1px solid var(--border); margin:1.5rem 0;">

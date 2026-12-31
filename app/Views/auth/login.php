@@ -21,7 +21,7 @@
             <?= te('Students: your student ID. Parents: your phone number.') ?>
         </div>
         <?php if (!empty($errors['user_id'])): ?>
-            <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['user_id'], ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['user_id']) ?></div>
         <?php endif; ?>
     </div>
 
@@ -45,7 +45,7 @@
             </button>
         </div>
         <?php if (!empty($errors['password'])): ?>
-            <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['password'], ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="form-feedback form-feedback--invalid"><?= te((string) $errors['password']) ?></div>
         <?php endif; ?>
     </div>
 

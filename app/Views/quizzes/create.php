@@ -41,7 +41,7 @@ $defaultClose = date('Y-m-d\TH:i', strtotime('+7 days 21:00'));
             <div class="form-group">
                 <label class="form-label" for="description"><?= te('Description') ?></label>
                 <input type="text" id="description" name="description" maxlength="500" class="form-control"
-                       placeholder="One line the students see before they start">
+                       placeholder="<?= te('One line the students see before they start') ?>">
             </div>
 
             <div class="form-group">
@@ -78,7 +78,7 @@ $defaultClose = date('Y-m-d\TH:i', strtotime('+7 days 21:00'));
                     <label class="form-label" for="time_limit_minutes"><?= te('Time limit (minutes)') ?></label>
                     <input type="number" id="time_limit_minutes" name="time_limit_minutes"
                            class="form-control" min="1" max="300" value="20"
-                           placeholder="Leave blank for no limit">
+                           placeholder="<?= te('Leave blank for no limit') ?>">
                 </div>
 
                 <div class="form-group">

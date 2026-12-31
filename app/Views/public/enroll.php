@@ -121,10 +121,15 @@ require __DIR__ . '/_site.php';
                     classSel.innerHTML = '<option value="">' + labels.none + '</option>';
                     return;
                 }
+                var escHtml = function (v) {
+                    return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) {
+                        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+                    });
+                };
                 var html = '<option value="">' + labels.choose + '</option>';
                 classes.forEach(function (c) {
                     var sel = selectClassId && String(selectClassId) === String(c.id) ? ' selected' : '';
-                    html += '<option value="' + c.id + '"' + sel + '>' + c.class_name + ' (' + c.grade + ')</option>';
+                    html += '<option value="' + c.id + '"' + sel + '>' + escHtml(c.class_name) + ' (' + escHtml(c.grade) + ')</option>';
                 });
                 classSel.innerHTML = html;
             })

@@ -71,7 +71,7 @@ $action = $isEdit ? (BASE_URL . '/seminars/' . (int) $seminar['id'] . '/edit') :
         <div class="form-group" id="pickClass" style="<?= ($seminar['target_scope'] ?? 'class') === 'class' ? '' : 'display:none;' ?>"><label class="form-label" for="class_id"><?= te('Class') ?></label>
             <select id="class_id" name="class_id" class="form-control"><?php foreach ($classes as $c): ?><option value="<?= (int) $c['id'] ?>"<?= ($seminar['class_id'] ?? null) == $c['id'] ? ' selected' : '' ?>><?= $e($c['class_name']) ?></option><?php endforeach; ?></select></div>
         <div class="form-group" id="pickGrade" style="<?= ($seminar['target_scope'] ?? '') === 'grade' ? '' : 'display:none;' ?>"><label class="form-label" for="grade"><?= te('Grade') ?></label>
-            <select id="grade" name="grade" class="form-control"><?php foreach ($grades as $g): ?><option value="<?= $e($g) ?>"<?= ($seminar['grade'] ?? '') === $g ? ' selected' : '' ?>><?= $e($g) ?></option><?php endforeach; ?></select></div>
+            <select id="grade" name="grade" class="form-control"><?php foreach ($grades as $g): ?><option value="<?= $e($g) ?>"<?= ($seminar['grade'] ?? '') === $g ? ' selected' : '' ?>><?= te((string) $g) ?></option><?php endforeach; ?></select></div>
         <div class="form-group" id="pickBranch" style="<?= in_array(($seminar['target_scope'] ?? ''), ['branch', 'grade'], true) ? '' : 'display:none;' ?>"><label class="form-label" for="institute_id"><?= te('Branch (leave as "every branch" when targeting a grade across all of them)') ?></label>
             <select id="institute_id" name="institute_id" class="form-control">
                 <option value="0"><?= te('Every branch') ?></option>
