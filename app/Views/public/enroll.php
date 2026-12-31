@@ -61,7 +61,7 @@ require __DIR__ . '/_site.php';
             <h3 style="margin:1.4rem 0 1rem;"><?= te('Guardian') ?></h3>
             <div class="ts-form">
                 <div><label for="en-gname"><?= te('Guardian name') ?> *</label><input id="en-gname" name="guardian_name" maxlength="255" required></div>
-                <div><label for="en-gphone"><?= te('Guardian phone') ?> *</label><input id="en-gphone" name="guardian_phone" inputmode="tel" required placeholder="07X XXX XXXX"></div>
+                <div><label for="en-gphone"><?= te('Guardian phone') ?> *</label><input id="en-gphone" name="guardian_phone" maxlength="50" inputmode="tel" required placeholder="07X XXX XXXX"></div>
                 <div><label for="en-gemail"><?= te('Guardian email (optional)') ?></label><input id="en-gemail" type="email" name="guardian_email" maxlength="255"></div>
                 <div style="grid-column:1/-1;"><label for="en-addr"><?= te('Address (optional)') ?></label><textarea id="en-addr" name="address" rows="2" maxlength="500"></textarea></div>
             </div>

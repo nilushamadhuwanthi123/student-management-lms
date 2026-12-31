@@ -563,7 +563,7 @@ $__gradeCount = count($byGrade);
             <div class="ts-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
             <div class="ts-form">
                 <div><label for="iq-parent"><?= te('Your name') ?> *</label><input id="iq-parent" name="parent_name" maxlength="255" required autocomplete="name"></div>
-                <div><label for="iq-phone"><?= te('Phone number') ?> *</label><input id="iq-phone" name="phone" inputmode="tel" required placeholder="07X XXX XXXX" autocomplete="tel"></div>
+                <div><label for="iq-phone"><?= te('Phone number') ?> *</label><input id="iq-phone" name="phone" maxlength="50" inputmode="tel" required placeholder="07X XXX XXXX" autocomplete="tel"></div>
                 <div><label for="iq-email"><?= te('Email (optional)') ?></label><input id="iq-email" type="email" name="email" maxlength="255" autocomplete="email"></div>
                 <div><label for="iq-student"><?= te("Student's name") ?></label><input id="iq-student" name="student_name" maxlength="255"></div>
                 <div><label for="iq-grade"><?= te('Grade') ?> *</label>

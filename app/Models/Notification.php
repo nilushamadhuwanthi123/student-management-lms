@@ -83,7 +83,11 @@ class Notification extends BaseModel
         if (!empty($filters['search'])) {
             // One placeholder per use -- see ClassModel::getGridList.
             $where[] = '(n.title LIKE :search1 OR n.body LIKE :search2)';
-            $needle = '%' . trim($filters['search']) . '%';
+            // A person typing % or _ into a search box means those
+            // characters, not "match anything": without escaping them,
+            // a single % lists the whole table and a phone number with
+            // an underscore quietly matches more than it should.
+            $needle = '%' . addcslashes(trim($filters['search']), '%_\\') . '%';
             $params[':search1'] = $needle;
             $params[':search2'] = $needle;
         }

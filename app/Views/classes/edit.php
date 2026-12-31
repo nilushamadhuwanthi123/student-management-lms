@@ -35,7 +35,7 @@ $mediums      = $mediums ?? ['Sinhala', 'English', 'Tamil'];
             <!-- Class Name* -->
             <div class="form-group">
                 <label class="form-label" for="className"><?= te('Class Name') ?> <span class="required" style="color:var(--danger);">*</span></label>
-                <input type="text" id="className" name="class_name" class="form-control" value="<?= htmlspecialchars($class['class_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                <input type="text" id="className" name="class_name" maxlength="255" class="form-control" value="<?= htmlspecialchars($class['class_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
             </div>
 
             <!-- Subject* -->
@@ -83,7 +83,7 @@ $mediums      = $mediums ?? ['Sinhala', 'English', 'Tamil'];
             <!-- Room -->
             <div class="form-group">
                 <label class="form-label" for="room"><?= te('Room / Hall') ?></label>
-                <input type="text" id="room" name="room" class="form-control" value="<?= htmlspecialchars($class['room'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="text" id="room" name="room" maxlength="100" class="form-control" value="<?= htmlspecialchars($class['room'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
             </div>
 
             <!-- Delivery -->
@@ -97,7 +97,7 @@ $mediums      = $mediums ?? ['Sinhala', 'English', 'Tamil'];
             </div>
             <div class="form-group">
                 <label class="form-label" for="meeting_url"><?= te('Online meeting link (private)') ?></label>
-                <input type="url" id="meeting_url" name="meeting_url" class="form-control" placeholder="https://zoom.us/j/..." value="<?= htmlspecialchars((string) ($class['meeting_url'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="url" id="meeting_url" name="meeting_url" maxlength="500" class="form-control" placeholder="https://zoom.us/j/..." value="<?= htmlspecialchars((string) ($class['meeting_url'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                 <div class="form-hint text-xs"><?= te('Shown only to enrolled students whose fee is settled. Never on public pages.') ?></div>
             </div>
             <div class="form-group">

@@ -203,8 +203,13 @@ class Attendance extends BaseModel
 
         if (!empty($filters['search'])) {
             $where[] = '(s.full_name LIKE :srch OR s.student_id_display LIKE :srch2)';
-            $params[':srch'] = '%' . trim($filters['search']) . '%';
-            $params[':srch2'] = '%' . trim($filters['search']) . '%';
+            // A person typing % or _ into a search box means those
+            // characters, not "match anything": without escaping them,
+            // a single % lists the whole table and a phone number with
+            // an underscore quietly matches more than it should.
+            $needle = '%' . addcslashes(trim($filters['search']), '%_\\') . '%';
+            $params[':srch'] = $needle;
+            $params[':srch2'] = $needle;
         }
 
         $whereClause = implode(' AND ', $where);

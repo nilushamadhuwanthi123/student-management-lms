@@ -35,14 +35,14 @@ $month = $month ?? date('Y-m-01');
 
             <div class="form-group">
                 <label class="form-label" for="video_url"><?= te('Recording link') ?> <span style="color:var(--danger);">*</span></label>
-                <input type="url" id="video_url" name="video_url" class="form-control" required
+                <input type="url" id="video_url" name="video_url" maxlength="1000" class="form-control" required
                        placeholder="https://youtube.com/watch?v=... or https://drive.google.com/...">
                 <small class="text-muted"><?= te('A YouTube, Google Drive or other video link.') ?></small>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="thumbnail_url"><?= te('Thumbnail link (optional)') ?></label>
-                <input type="url" id="thumbnail_url" name="thumbnail_url" class="form-control"
+                <input type="url" id="thumbnail_url" name="thumbnail_url" maxlength="500" class="form-control"
                        placeholder="https://...">
             </div>
 

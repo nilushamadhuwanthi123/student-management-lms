@@ -97,17 +97,17 @@ if (trim($previewAd['button_text']) === '') {
             <div class="adx-hexes">
                 <label><?= te('Background') ?>
                     <input type="color" class="adx-pick" data-for="bg" value="<?= $e($curBg) ?>">
-                    <input type="text" name="bg_color" class="form-control adx-hex" data-for="bg"
+                    <input type="text" name="bg_color" maxlength="7" class="form-control adx-hex" data-for="bg"
                            value="<?= $e($curBg) ?>" maxlength="7" pattern="#[0-9A-Fa-f]{6}">
                 </label>
                 <label><?= te('Lettering') ?>
                     <input type="color" class="adx-pick" data-for="text" value="<?= $e($curText) ?>">
-                    <input type="text" name="text_color" class="form-control adx-hex" data-for="text"
+                    <input type="text" name="text_color" maxlength="7" class="form-control adx-hex" data-for="text"
                            value="<?= $e($curText) ?>" maxlength="7" pattern="#[0-9A-Fa-f]{6}">
                 </label>
                 <label><?= te('Button') ?>
                     <input type="color" class="adx-pick" data-for="accent" value="<?= $e($curAccent) ?>">
-                    <input type="text" name="accent_color" class="form-control adx-hex" data-for="accent"
+                    <input type="text" name="accent_color" maxlength="7" class="form-control adx-hex" data-for="accent"
                            value="<?= $e($curAccent) ?>" maxlength="7" pattern="#[0-9A-Fa-f]{6}">
                 </label>
             </div>

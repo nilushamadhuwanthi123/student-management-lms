@@ -69,7 +69,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                     <?php if (empty($it['file_path'])): ?>
                     <div class="form-group">
                         <label class="form-label"><?= te('Link') ?></label>
-                        <input type="url" name="drive_url" class="form-control" value="<?= $e($it['drive_url'] ?? '') ?>" required>
+                        <input type="url" name="drive_url" maxlength="500" class="form-control" value="<?= $e($it['drive_url'] ?? '') ?>" required>
                     </div>
                     <?php else: ?>
                     <div class="form-group">
@@ -156,7 +156,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
             </div>
             <div class="form-group">
                 <label class="form-label"><?= te('Link') ?> <span class="required" style="color:var(--danger);">*</span></label>
-                <input type="url" name="drive_url" class="form-control" placeholder="https://drive.google.com/..." required>
+                <input type="url" name="drive_url" maxlength="500" class="form-control" placeholder="https://drive.google.com/..." required>
             </div>
             <div class="form-group">
                 <label class="form-label"><?= te('Order (lower shows first)') ?></label>

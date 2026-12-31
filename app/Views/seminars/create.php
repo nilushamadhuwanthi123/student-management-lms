@@ -39,7 +39,7 @@ $action = $isEdit ? (BASE_URL . '/seminars/' . (int) $seminar['id'] . '/edit') :
             <div class="form-group"><label class="form-label" for="venue"><?= te('Venue (optional)') ?></label>
                 <input type="text" id="venue" name="venue" class="form-control" maxlength="255" placeholder="<?= te('e.g. Main Hall, Pannipitiya branch') ?>" value="<?= $v('venue') ?>"></div>
             <div class="form-group"><label class="form-label" for="online_url"><?= te('Online link (optional)') ?></label>
-                <input type="url" id="online_url" name="online_url" class="form-control" placeholder="https://" value="<?= $v('online_url') ?>"></div>
+                <input type="url" id="online_url" name="online_url" maxlength="1000" class="form-control" placeholder="https://" value="<?= $v('online_url') ?>"></div>
         </div>
         <?php $coverSrc = \App\Services\SeminarService::coverSrc($seminar['cover_image_url'] ?? null); ?>
         <div class="form-group">
@@ -49,7 +49,7 @@ $action = $isEdit ? (BASE_URL . '/seminars/' . (int) $seminar['id'] . '/edit') :
             <?php endif; ?>
             <input type="file" id="cover_image_file" name="cover_image_file" class="form-control" accept="image/jpeg,image/png,image/webp">
             <div class="form-hint"><?= te('Upload a JPG, PNG or WEBP up to 3MB, or paste an image link below. A wide picture (about 16:9) looks best on the home page.') ?></div>
-            <input type="text" inputmode="url" id="cover_image_url" name="cover_image_url" class="form-control" style="margin-top:.5rem;" placeholder="https://" aria-label="<?= te('Image link') ?>" value="<?= $v('cover_image_url') ?>">
+            <input type="text" inputmode="url" id="cover_image_url" name="cover_image_url" maxlength="1000" class="form-control" style="margin-top:.5rem;" placeholder="https://" aria-label="<?= te('Image link') ?>" value="<?= $v('cover_image_url') ?>">
         </div>
         <div class="form-group"><label class="form-label" for="max_capacity"><?= te('Capacity (optional -- leave blank for unlimited)') ?></label>
             <input type="number" id="max_capacity" name="max_capacity" class="form-control" min="1" step="1" placeholder="<?= te('e.g. 60') ?>" value="<?= $e($seminar['max_capacity'] ?? '') ?>">

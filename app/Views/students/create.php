@@ -48,7 +48,7 @@ $fromInquiry = $fromInquiry ?? null;
     <div class="form-row form-row--2">
         <div class="form-group">
             <label class="form-label" for="full_name"><?= te('Full Name') ?> <span class="required">*</span></label>
-            <input type="text" id="full_name" name="full_name" class="form-control <?= isset($errors['full_name']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars($old['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+            <input type="text" id="full_name" name="full_name" maxlength="255" class="form-control <?= isset($errors['full_name']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars($old['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
             <?php if (isset($errors['full_name'])): ?>
                 <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['full_name'], ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
@@ -65,14 +65,14 @@ $fromInquiry = $fromInquiry ?? null;
     <div class="form-row form-row--3">
         <div class="form-group">
             <label class="form-label" for="phone1"><?= te('Phone') ?></label>
-            <input type="tel" id="phone1" name="phone1" class="form-control <?= isset($errors['phone1']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars($old['phone1'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="+94 XX XXX XXXX">
+            <input type="tel" id="phone1" name="phone1" maxlength="20" class="form-control <?= isset($errors['phone1']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars($old['phone1'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="+94 XX XXX XXXX">
             <?php if (isset($errors['phone1'])): ?>
                 <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['phone1'], ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
         </div>
         <div class="form-group">
             <label class="form-label" for="whatsapp"><?= te('WhatsApp') ?></label>
-            <input type="tel" id="whatsapp" name="whatsapp" class="form-control <?= isset($errors['whatsapp']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars($old['whatsapp'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="+94 XX XXX XXXX">
+            <input type="tel" id="whatsapp" name="whatsapp" maxlength="20" class="form-control <?= isset($errors['whatsapp']) ? 'is-invalid' : '' ?>" value="<?= htmlspecialchars($old['whatsapp'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="+94 XX XXX XXXX">
             <?php if (isset($errors['whatsapp'])): ?>
                 <div class="form-feedback form-feedback--invalid"><?= htmlspecialchars($errors['whatsapp'], ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
@@ -100,18 +100,18 @@ $fromInquiry = $fromInquiry ?? null;
     <div class="form-row form-row--2">
         <div class="form-group">
             <label class="form-label" for="guardian_name"><?= te('Guardian Name') ?></label>
-            <input type="text" id="guardian_name" name="guardian_name" class="form-control" value="<?= htmlspecialchars($old['guardian_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+            <input type="text" id="guardian_name" name="guardian_name" maxlength="255" class="form-control" value="<?= htmlspecialchars($old['guardian_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
             <div class="form-hint"><?= te('If a parent account exists, it will be linked automatically.') ?></div>
         </div>
         <div class="form-group">
             <label class="form-label" for="guardian_phone"><?= te('Guardian Phone') ?></label>
-            <input type="tel" id="guardian_phone" name="guardian_phone" class="form-control" value="<?= htmlspecialchars($old['guardian_phone'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="+94 XX XXX XXXX">
+            <input type="tel" id="guardian_phone" name="guardian_phone" maxlength="50" class="form-control" value="<?= htmlspecialchars($old['guardian_phone'] ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="+94 XX XXX XXXX">
         </div>
     </div>
 
     <div class="form-group">
         <label class="form-label" for="guardian_email"><?= te('Guardian Email') ?></label>
-        <input type="email" id="guardian_email" name="guardian_email" class="form-control" value="<?= htmlspecialchars($old['guardian_email'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+        <input type="email" id="guardian_email" name="guardian_email" maxlength="255" class="form-control" value="<?= htmlspecialchars($old['guardian_email'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
     </div>
 
     <!-- Enrollment Details -->

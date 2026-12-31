@@ -71,7 +71,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                     </div>
                     <div class="form-group">
                         <label class="form-label"><?= te('Link (optional)') ?></label>
-                        <input type="url" name="link_url" class="form-control" placeholder="https://..." value="<?= $e($ad['link_url'] ?? '') ?>">
+                        <input type="url" name="link_url" maxlength="500" class="form-control" placeholder="https://..." value="<?= $e($ad['link_url'] ?? '') ?>">
                     </div>
                     <div class="form-group">
                         <label class="form-label"><?= te('Starts on (optional)') ?></label>
@@ -118,7 +118,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
             </div>
             <div class="form-group">
                 <label class="form-label"><?= te('Link (optional)') ?></label>
-                <input type="url" name="link_url" class="form-control" placeholder="https://...">
+                <input type="url" name="link_url" maxlength="500" class="form-control" placeholder="https://...">
                 <div class="form-hint text-xs"><?= te('Leave blank for an informational banner with no link.') ?></div>
             </div>
             <div class="form-group">

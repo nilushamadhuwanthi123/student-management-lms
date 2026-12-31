@@ -156,7 +156,7 @@ $k = $kinds[$kind] ?? null;
                     <label class="form-label" for="external_url">
                         <?= htmlspecialchars($k['label'], ENT_QUOTES, 'UTF-8') ?> <span style="color:var(--danger);">*</span>
                     </label>
-                    <input type="url" id="external_url" name="external_url" class="form-control" required
+                    <input type="url" id="external_url" name="external_url" maxlength="1000" class="form-control" required
                            placeholder="<?= htmlspecialchars($k['ph'] ?? 'https://...', ENT_QUOTES, 'UTF-8') ?>">
                     <small class="text-muted"><?= htmlspecialchars($k['help'], ENT_QUOTES, 'UTF-8') ?></small>
                 </div>
@@ -180,7 +180,7 @@ $k = $kinds[$kind] ?? null;
 
                 <div class="form-group">
                     <label class="form-label" for="external_url"><?= te('Link') ?></label>
-                    <input type="url" id="external_url" name="external_url" class="form-control"
+                    <input type="url" id="external_url" name="external_url" maxlength="1000" class="form-control"
                            placeholder="https://zoom.us/rec/share/...">
                 </div>
 

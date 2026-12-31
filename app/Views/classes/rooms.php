@@ -113,7 +113,7 @@ $timeFmt = static function (?string $t): string {
                             <?php if (!empty($b['id'])): ?>
                             <form method="POST" action="<?= BASE_URL ?>/classes/<?= (int) $b['id'] ?>/update-room" style="display:flex; gap:0.35rem; align-items:center; margin-top:0.4rem;">
                                 <?php if (function_exists('csrfField')): ?><?= csrfField() ?><?php endif; ?>
-                                <input type="text" name="room" class="form-control form-control--sm" style="width:120px;" value="<?= htmlspecialchars($roomName, ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= te('Hall') ?>">
+                                <input type="text" name="room" maxlength="100" class="form-control form-control--sm" style="width:120px;" value="<?= htmlspecialchars($roomName, ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= te('Hall') ?>">
                                 <button type="submit" class="btn btn--secondary btn--sm"><?= te('Move') ?></button>
                             </form>
                             <?php endif; ?>
@@ -150,7 +150,7 @@ $timeFmt = static function (?string $t): string {
                     <?php if (!empty($b['id'])): ?>
                     <form method="POST" action="<?= BASE_URL ?>/classes/<?= (int) $b['id'] ?>/update-room" style="display:flex; gap:0.4rem; align-items:center; margin:0;">
                         <?php if (function_exists('csrfField')): ?><?= csrfField() ?><?php endif; ?>
-                        <input type="text" name="room" class="form-control form-control--sm" style="width:140px;" placeholder="<?= te('Assign hall') ?>" required>
+                        <input type="text" name="room" maxlength="100" class="form-control form-control--sm" style="width:140px;" placeholder="<?= te('Assign hall') ?>" required>
                         <button type="submit" class="btn btn--secondary btn--sm"><?= te('Assign') ?></button>
                     </form>
                     <?php endif; ?>

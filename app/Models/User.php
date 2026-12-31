@@ -225,7 +225,11 @@ class User extends BaseModel
             // One placeholder per use -- see ClassModel::getGridList.
             $where[] = "(u.full_name LIKE :search1 OR u.email LIKE :search2"
                 . " OR u.user_id_display LIKE :search3 OR u.phone1 LIKE :search4)";
-            $needle = '%' . trim($filters['search']) . '%';
+            // A person typing % or _ into a search box means those
+            // characters, not "match anything": without escaping them,
+            // a single % lists the whole table and a phone number with
+            // an underscore quietly matches more than it should.
+            $needle = '%' . addcslashes(trim($filters['search']), '%_\\') . '%';
             foreach (['search1', 'search2', 'search3', 'search4'] as $ph) {
                 $params[':' . $ph] = $needle;
             }
@@ -378,8 +382,13 @@ class User extends BaseModel
             // One placeholder per use -- see ClassModel::getGridList.
             $where[] = "(u.full_name LIKE :term1 OR u.email LIKE :term2"
                 . " OR u.user_id_display LIKE :term3 OR u.phone1 LIKE :term4)";
+            // A person typing % or _ into a search box means those
+            // characters, not "match anything": without escaping them,
+            // a single % lists the whole table and a phone number with
+            // an underscore quietly matches more than it should.
+            $needle = '%' . addcslashes($term, '%_\\') . '%';
             foreach (['term1', 'term2', 'term3', 'term4'] as $ph) {
-                $params[':' . $ph] = "%{$term}%";
+                $params[':' . $ph] = $needle;
             }
         }
 

@@ -86,12 +86,12 @@ $coordinators = $coordinators ?? [];
         <!-- Location* -->
         <div class="form-group mt-2">
             <label class="form-label" for="location"><?= te('Location / Address') ?> <span class="required" style="color:var(--danger);">*</span></label>
-            <input type="text" id="location" name="location" class="form-control" placeholder="<?= te('e.g. No. 120, High Level Road, Pannipitiya') ?>" required>
+            <input type="text" id="location" name="location" maxlength="500" class="form-control" placeholder="<?= te('e.g. No. 120, High Level Road, Pannipitiya') ?>" required>
         </div>
 
         <div class="form-group">
             <label class="form-label" for="map_url"><?= te('Where the branch is, on the map') ?></label>
-            <input type="text" id="map_url" name="map_url" class="form-control" placeholder="6.845872, 79.945118">
+            <input type="text" id="map_url" name="map_url" maxlength="500" class="form-control" placeholder="6.845872, 79.945118">
             <div class="form-hint text-xs">
                 <?= te('The surest way: open Google Maps, right-click the exact spot (long-press on a phone), and click the two numbers that appear to copy them. Paste them here.') ?>
                 <?= te('A Google Maps link works too. Left blank, the map just searches for the branch name and town, which often pins the wrong building.') ?>
@@ -122,7 +122,7 @@ $coordinators = $coordinators ?? [];
         <!-- Branch video (public site) -->
         <div class="form-group">
             <label class="form-label" for="video_url"><?= te('Branch video link') ?></label>
-            <input type="url" id="video_url" name="video_url" class="form-control" placeholder="https://www.youtube.com/watch?v=...">
+            <input type="url" id="video_url" name="video_url" maxlength="500" class="form-control" placeholder="https://www.youtube.com/watch?v=...">
             <div class="form-hint text-xs"><?= te('Paste a YouTube, Facebook or other video link -- OR upload a video file below. Shown as a "Watch video" button on the public branches/classes pages.') ?></div>
             <label class="form-label mt-2" for="video"><?= te('...or upload a video file') ?></label>
             <input type="file" id="video" name="video" class="form-control" accept="video/mp4,video/webm,video/quicktime,video/ogg">
@@ -133,11 +133,11 @@ $coordinators = $coordinators ?? [];
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:1rem;" class="mt-2">
             <div class="form-group">
                 <label class="form-label" for="phone1"><?= te('Phone No 1') ?></label>
-                <input type="tel" id="phone1" name="phone1" class="form-control" placeholder="e.g. +94112853456">
+                <input type="tel" id="phone1" name="phone1" maxlength="20" class="form-control" placeholder="e.g. +94112853456">
             </div>
             <div class="form-group">
                 <label class="form-label" for="phone2"><?= te('Phone No 2') ?></label>
-                <input type="tel" id="phone2" name="phone2" class="form-control" placeholder="e.g. +94112853457">
+                <input type="tel" id="phone2" name="phone2" maxlength="20" class="form-control" placeholder="e.g. +94112853457">
             </div>
         </div>
 

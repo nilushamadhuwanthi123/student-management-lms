@@ -56,7 +56,7 @@ $roleColors      = $roleColors ?? \User::ROLE_COLORS;
             <!-- Full Name -->
             <div class="form-group">
                 <label class="form-label" for="full_name"><?= te('Full Name') ?> <span class="required" style="color:var(--danger);">*</span></label>
-                <input type="text" id="full_name" name="full_name" class="form-control" value="<?= htmlspecialchars($user['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                <input type="text" id="full_name" name="full_name" maxlength="255" class="form-control" value="<?= htmlspecialchars($user['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
             </div>
 
             <!-- Date of Birth -->
@@ -78,20 +78,20 @@ $roleColors      = $roleColors ?? \User::ROLE_COLORS;
             <!-- Province -->
             <div class="form-group">
                 <label class="form-label" for="province"><?= te('Province') ?></label>
-                <input type="text" id="province" name="province" class="form-control" value="<?= htmlspecialchars($user['province'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="text" id="province" name="province" maxlength="100" class="form-control" value="<?= htmlspecialchars($user['province'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
             </div>
 
             <!-- District -->
             <div class="form-group">
                 <label class="form-label" for="district"><?= te('District') ?></label>
-                <input type="text" id="district" name="district" class="form-control" value="<?= htmlspecialchars($user['district'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="text" id="district" name="district" maxlength="100" class="form-control" value="<?= htmlspecialchars($user['district'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
             </div>
         </div>
 
         <!-- Address -->
         <div class="form-group mt-2">
             <label class="form-label" for="address"><?= te('Address') ?></label>
-            <input type="text" id="address" name="address" class="form-control" value="<?= htmlspecialchars($user['address'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+            <input type="text" id="address" name="address" maxlength="500" class="form-control" value="<?= htmlspecialchars($user['address'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
         </div>
 
         <!-- Notes -->
@@ -115,25 +115,25 @@ $roleColors      = $roleColors ?? \User::ROLE_COLORS;
             <!-- Personal Number 1 -->
             <div class="form-group">
                 <label class="form-label" for="phone1"><?= te('Personal Number 1') ?> <span class="required" style="color:var(--danger);">*</span></label>
-                <input type="tel" id="phone1" name="phone1" class="form-control" value="<?= htmlspecialchars($user['phone1'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                <input type="tel" id="phone1" name="phone1" maxlength="20" class="form-control" value="<?= htmlspecialchars($user['phone1'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
             </div>
 
             <!-- Personal Number 2 -->
             <div class="form-group">
                 <label class="form-label" for="phone2"><?= te('Personal Number 2 (optional)') ?></label>
-                <input type="tel" id="phone2" name="phone2" class="form-control" value="<?= htmlspecialchars($user['phone2'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="tel" id="phone2" name="phone2" maxlength="20" class="form-control" value="<?= htmlspecialchars($user['phone2'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
             </div>
 
             <!-- WhatsApp Number -->
             <div class="form-group">
                 <label class="form-label" for="whatsapp"><?= te('WhatsApp Number') ?> <span class="required" style="color:var(--danger);">*</span></label>
-                <input type="tel" id="whatsapp" name="whatsapp" class="form-control" value="<?= htmlspecialchars($user['whatsapp'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                <input type="tel" id="whatsapp" name="whatsapp" maxlength="20" class="form-control" value="<?= htmlspecialchars($user['whatsapp'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
             </div>
 
             <!-- Home Number -->
             <div class="form-group">
                 <label class="form-label" for="home_number"><?= te('Home Number (Emergency Contact)') ?></label>
-                <input type="tel" id="home_number" name="home_number" class="form-control" value="<?= htmlspecialchars($user['home_number'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="tel" id="home_number" name="home_number" maxlength="20" class="form-control" value="<?= htmlspecialchars($user['home_number'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
             </div>
         </div>
     </div>

@@ -40,7 +40,7 @@ $defaultClose = date('Y-m-d\TH:i', strtotime('+7 days 21:00'));
 
             <div class="form-group">
                 <label class="form-label" for="description"><?= te('Description') ?></label>
-                <input type="text" id="description" name="description" class="form-control"
+                <input type="text" id="description" name="description" maxlength="500" class="form-control"
                        placeholder="One line the students see before they start">
             </div>
 

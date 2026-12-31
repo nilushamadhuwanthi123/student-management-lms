@@ -34,7 +34,11 @@ class ClassModel extends BaseModel
             $where[] = "(c.class_name LIKE :search1 OR c.subject LIKE :search2"
                 . " OR c.grade LIKE :search3 OR t.full_name LIKE :search4"
                 . " OR i.name LIKE :search5)";
-            $needle = '%' . trim($filters['search']) . '%';
+            // A person typing % or _ into a search box means those
+            // characters, not "match anything": without escaping them,
+            // a single % lists the whole table and a phone number with
+            // an underscore quietly matches more than it should.
+            $needle = '%' . addcslashes(trim($filters['search']), '%_\\') . '%';
             foreach (['search1', 'search2', 'search3', 'search4', 'search5'] as $ph) {
                 $params[':' . $ph] = $needle;
             }

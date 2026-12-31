@@ -153,7 +153,11 @@ class Institute extends BaseModel
             // One placeholder per use -- see ClassModel::getGridList.
             $where = "WHERE i.name LIKE :search1 OR i.location LIKE :search2"
                 . " OR u.full_name LIKE :search3";
-            $needle = '%' . trim($search) . '%';
+            // A person typing % or _ into a search box means those
+            // characters, not "match anything": without escaping them,
+            // a single % lists the whole table and a phone number with
+            // an underscore quietly matches more than it should.
+            $needle = '%' . addcslashes(trim($search), '%_\\') . '%';
             foreach (['search1', 'search2', 'search3'] as $ph) {
                 $params[':' . $ph] = $needle;
             }
