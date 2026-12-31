@@ -59,6 +59,48 @@ $stored = static function (array $values, string $key, string $lang): string {
         <section class="card sc-group">
             <h2 class="sc-group__title"><?= te($groupLabel) ?></h2>
 
+            <?php if ($groupKey === 'season'): ?>
+                <?php
+                /*
+                 * Suggestions for the time of year.
+                 *
+                 * This is a calendar, not a language model: each
+                 * occasion knows when it falls and what suits it, and
+                 * the ones near today are offered with a button that
+                 * fills the boxes below. Said plainly, because
+                 * "suggestions" should not leave anyone wondering
+                 * what was sent where. Nothing is sent anywhere.
+                 */
+                $__sugg = \App\Services\SeasonService::suggestions();
+                ?>
+                <div class="sc-season">
+                    <div class="sc-season__lead">
+                        <strong><?= te('Suggested for this time of year') ?></strong>
+                        <span><?= te('Press one to fill in the boxes below, change anything you like, then press Save changes. Nothing reaches the public site until you save. These come from a calendar built into the system -- nothing is sent anywhere.') ?></span>
+                    </div>
+                    <div class="sc-season__list">
+                        <?php foreach ($__sugg as $sg): ?>
+                            <button type="button" class="sc-season__card<?= $sg['now'] ? ' is-now' : '' ?>"
+                                    data-season='<?= $e(json_encode([
+                                        'effect'   => $sg['effect'] === 'balloons_confetti' ? 'confetti' : $sg['effect'],
+                                        'ornament' => $sg['ornament'],
+                                        'greeting' => t($sg['greeting']),
+                                        'accent'   => $sg['accent'],
+                                        'from'     => $sg['from'] ?? '',
+                                        'to'       => $sg['to'] ?? '',
+                                    ], JSON_UNESCAPED_UNICODE)) ?>'>
+                                <span class="sc-season__dot" style="background: <?= $e($sg['accent']) ?>;"></span>
+                                <span class="sc-season__body">
+                                    <strong><?= te($sg['name']) ?></strong>
+                                    <small><?= $e($sg['when']) ?><?= $sg['now'] ? ' · ' . t('on now') : '' ?></small>
+                                    <em><?= te($sg['note']) ?></em>
+                                </span>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <?php if ($groupKey === 'appearance'): ?>
                 <div class="sc-themes">
                     <div class="sc-themes__lead">
@@ -272,12 +314,14 @@ $stored = static function (array $values, string $key, string $lang): string {
                     <?php elseif ($type === SiteContentService::TYPE_CHOICE): ?>
                         <?php
                         $listName = (string) ($field['choices'] ?? '');
-                        $choices = match ($listName) {
-                            'FONTS'      => SiteContentService::FONTS,
-                            'NAV_STYLES' => SiteContentService::NAV_STYLES,
-                            'DOWNLOAD_OPEN_MODES' => SiteContentService::DOWNLOAD_OPEN_MODES,
-                            default      => [],
-                        };
+                        // Resolve the list by the name the field gave,
+                        // rather than from a second list kept here: a
+                        // new choice field was added and not added
+                        // here, and its dropdown rendered with no
+                        // options at all -- nothing errored, the
+                        // office simply could not choose.
+                        $listConst = SiteContentService::class . '::' . $listName;
+                        $choices = ($listName !== '' && defined($listConst)) ? constant($listConst) : [];
                         $raw = $stored($values, $key, $baseLang);
                         $cur = $raw === '' ? (string) ($field['default'] ?? '') : $raw;
                         ?>
@@ -408,6 +452,22 @@ $stored = static function (array $values, string $key, string $lang): string {
 .rte__editor:empty:before { content: attr(data-placeholder); color: #9aa0a6; }
 .rte__editor p { margin: 0 0 .6rem; }
 .rte__editor p:last-child { margin-bottom: 0; }
+
+.sc-season { margin-bottom: 1.1rem; }
+.sc-season__lead { margin-bottom: .7rem; }
+.sc-season__lead strong { display: block; }
+.sc-season__lead span { font-size: .85rem; color: var(--text-secondary); }
+.sc-season__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6rem; }
+.sc-season__card {
+    display: flex; gap: .6rem; align-items: flex-start; text-align: left; cursor: pointer;
+    padding: .7rem .8rem; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+}
+.sc-season__card:hover { border-color: var(--primary); }
+.sc-season__card.is-now { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+.sc-season__dot { flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; margin-top: .2rem; }
+.sc-season__body { display: grid; gap: .15rem; min-width: 0; }
+.sc-season__body small { color: var(--text-secondary); font-size: .76rem; }
+.sc-season__body em { color: var(--text-muted); font-size: .76rem; font-style: normal; }
 </style>
 <script>
 (function () {
@@ -709,4 +769,45 @@ $stored = static function (array $values, string $key, string $lang): string {
         });
     });
 })();
+</script>
+
+<script>
+/**
+ * Fill the season boxes from a suggestion.
+ *
+ * It only types into the form: nothing is saved until the office
+ * presses Save changes, the same as every other box on this page.
+ */
+(function () {
+    function setField(name, value) {
+        var el = document.querySelector('[name$="[' + name + ']"]');
+        if (!el) { return; }
+        el.value = value;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    document.querySelectorAll('.sc-season__card').forEach(function (card) {
+        card.addEventListener('click', function () {
+            var s;
+            try { s = JSON.parse(card.getAttribute('data-season')); } catch (e) { return; }
+
+            setField('season_effect', s.effect || '');
+            setField('season_ornament', s.ornament || '');
+            setField('season_greeting', s.greeting || '');
+            setField('season_accent', s.accent || '#D62828');
+            if (s.from) { setField('season_from', s.from); }
+            if (s.to) { setField('season_to', s.to); }
+
+            // Turning the decoration on is the point of pressing it.
+            var on = document.querySelector('[name$="[season_on]"]');
+            if (on && on.type === 'checkbox') { on.checked = true; }
+            else if (on) { on.value = '1'; }
+
+            document.querySelectorAll('.sc-season__card').forEach(function (c) { c.classList.remove('is-chosen'); });
+            card.classList.add('is-chosen');
+            card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
+    });
+}());
 </script>

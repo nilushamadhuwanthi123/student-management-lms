@@ -176,6 +176,46 @@ final class SiteContentService
      * The groups the fields below are shown in, in this order. Purely for
      * the editing screen -- a group has no effect on what a page renders.
      */
+    /** Seasonal decoration. SeasonService holds what each one draws. */
+    public const SEASON_EFFECTS = [
+        ''         => ['Nothing falling'],
+        'snow'     => ['Snow'],
+        'petals'   => ['Flower petals'],
+        'leaves'   => ['Leaves'],
+        'sparkle'  => ['Sparkles'],
+        'confetti' => ['Confetti'],
+        'rain'     => ['Rain'],
+    ];
+
+    public const SEASON_ORNAMENTS = [
+        ''         => ['None'],
+        'tree'     => ['Decorated tree'],
+        'lantern'  => ['Paper lantern'],
+        'oillamp'  => ['Oil lamp'],
+        'balloons' => ['Balloons'],
+        'star'     => ['Star'],
+    ];
+
+    public const SEASON_INTENSITIES = [
+        'light'  => ['A few'],
+        'medium' => ['A fair number'],
+        'heavy'  => ['Plenty'],
+    ];
+
+    public const SEASON_PLACES = [
+        'home' => ['The home page only'],
+        'all'  => ['Every public page'],
+    ];
+
+    /** Where the video strip sits on the home page. */
+    public const HOME_VIDEO_POSITIONS = [
+        'after_hero'     => ['Right under the top of the page'],
+        'after_teacher'  => ['After "Your teacher"'],
+        'after_how'      => ['After how the classes work'],
+        'after_classes'  => ['After the classes'],
+        'before_inquiry' => ['Just before the inquiry form'],
+    ];
+
     public const GROUPS = [
         'appearance' => 'Site design: themes, colours and the menu bar',
         'background' => 'Home page background: photos, tint and motion',
@@ -193,6 +233,8 @@ final class SiteContentService
         'classes'  => 'Classes page',
         'events'   => 'Events page',
         'downloads' => 'Downloads page',
+        'video'    => 'Home page: a video about the classes',
+        'season'   => 'Seasons: snow, lanterns and other decoration',
         'photos'   => 'Photos',
     ];
 
@@ -1093,6 +1135,114 @@ final class SiteContentService
             'type'    => self::TYPE_IMAGE,
             'group'   => 'photos',
         ],
+
+        // ─── a video about the classes ──────────────────────────────
+        'home_video_on' => [
+            'label'   => 'Show a video about the classes on the home page',
+            'default' => '0',
+            'type'    => self::TYPE_TOGGLE,
+            'group'   => 'video',
+            'help'    => 'Off until there is a video worth showing. A classroom video tells a parent more in thirty seconds than a page of writing.',
+        ],
+        'home_video_title' => [
+            'label'   => 'Heading above the video',
+            'default' => 'More than a class',
+            'type'    => self::TYPE_TEXT,
+            'group'   => 'video',
+        ],
+        'home_video_subtitle' => [
+            'label'   => 'A line under the heading',
+            'default' => 'See the classroom, the teacher and how a lesson actually runs.',
+            'type'    => self::TYPE_TEXT,
+            'group'   => 'video',
+        ],
+        'home_video_url' => [
+            'label'   => 'The video',
+            'default' => '',
+            'type'    => self::TYPE_TEXT,
+            'group'   => 'video',
+            'help'    => 'A YouTube link (youtube.com/watch?v=... or youtu.be/...), or a direct link to an MP4. A YouTube video is loaded only when someone presses play, so the page stays quick.',
+        ],
+        'home_video_poster' => [
+            'label'   => 'A still picture to show before it plays',
+            'default' => '',
+            'type'    => self::TYPE_IMAGE,
+            'group'   => 'video',
+            'help'    => 'Optional. A YouTube video uses its own thumbnail when this is empty.',
+        ],
+        'home_video_position' => [
+            'label'   => 'Where the video sits',
+            'default' => 'after_teacher',
+            'type'    => self::TYPE_CHOICE,
+            'group'   => 'video',
+            'choices' => 'HOME_VIDEO_POSITIONS',
+        ],
+
+        // ─── seasonal decoration ────────────────────────────────────
+        'season_on' => [
+            'label'   => 'Decorate the site for the season',
+            'default' => '0',
+            'type'    => self::TYPE_TOGGLE,
+            'group'   => 'season',
+            'help'    => 'One switch for the whole thing. Everything below is ignored while this is off.',
+        ],
+        'season_effect' => [
+            'label'   => 'Falling',
+            'default' => '',
+            'type'    => self::TYPE_CHOICE,
+            'group'   => 'season',
+            'choices' => 'SEASON_EFFECTS',
+            'help'    => 'Drawn by the browser -- no pictures are downloaded, and it stops by itself for anyone whose phone is set to reduce motion.',
+        ],
+        'season_ornament' => [
+            'label'   => 'An ornament in the corner',
+            'default' => '',
+            'type'    => self::TYPE_CHOICE,
+            'group'   => 'season',
+            'choices' => 'SEASON_ORNAMENTS',
+        ],
+        'season_intensity' => [
+            'label'   => 'How much of it',
+            'default' => 'medium',
+            'type'    => self::TYPE_CHOICE,
+            'group'   => 'season',
+            'choices' => 'SEASON_INTENSITIES',
+        ],
+        'season_greeting' => [
+            'label'   => 'A greeting across the top',
+            'default' => '',
+            'type'    => self::TYPE_TEXT,
+            'group'   => 'season',
+            'help'    => 'Leave it blank for decoration without words.',
+        ],
+        'season_accent' => [
+            'label'   => 'The colour of the decoration',
+            'default' => '#D62828',
+            'type'    => self::TYPE_COLOR,
+            'group'   => 'season',
+        ],
+        'season_place' => [
+            'label'   => 'Where it shows',
+            'default' => 'home',
+            'type'    => self::TYPE_CHOICE,
+            'group'   => 'season',
+            'choices' => 'SEASON_PLACES',
+        ],
+        'season_from' => [
+            'label'   => 'Put it up on',
+            'default' => '',
+            'type'    => self::TYPE_TEXT,
+            'group'   => 'season',
+            'help'    => 'YYYY-MM-DD. Leave blank to start straight away.',
+        ],
+        'season_to' => [
+            'label'   => 'Take it down after',
+            'default' => '',
+            'type'    => self::TYPE_TEXT,
+            'group'   => 'season',
+            'help'    => 'YYYY-MM-DD. Leave blank to leave it up until the switch above is turned off. Setting both means nobody has to remember.',
+        ],
+
     ];
 
     /** Allowed HTML for richtext fields: inline formatting, lists and links -- nothing that can script or embed. */

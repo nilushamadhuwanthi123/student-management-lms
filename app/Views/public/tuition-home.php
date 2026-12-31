@@ -82,6 +82,28 @@ $__seminarHere = static function (string $slot) use (&$__seminarStrip, &$__semin
         echo $__seminarStrip;
     }
 };
+
+/*
+ * The video about the classes, in whichever slot the CMS picked. It
+ * is captured once, the same way the seminar strip is, so it can be
+ * printed at any of the slots below without the page having to know
+ * in advance which one it will be.
+ */
+$__videoAt = (string) \App\Services\PublicSite::content('home_video_position');
+$__videoAt = in_array($__videoAt, ['after_hero', 'after_teacher', 'after_how', 'after_classes', 'before_inquiry'], true)
+    ? $__videoAt
+    : 'after_teacher';
+
+ob_start();
+require __DIR__ . '/_video-strip.php';
+$__videoStrip = (string) ob_get_clean();
+
+/** Prints the video if this is its slot. */
+$__videoHere = static function (string $slot) use (&$__videoStrip, &$__videoAt): void {
+    if ($slot === $__videoAt) {
+        echo $__videoStrip;
+    }
+};
 require __DIR__ . '/_site.php';
 ?>
 <?php
@@ -336,6 +358,7 @@ if ($heroMediaRows !== []) {
 
 <?php if ($teacher): ?>
 <?php $__seminarHere('after_hero'); ?>
+<?php $__videoHere('after_hero'); ?>
 <section class="ts-section" id="teacher">
     <div class="ts-wrap ts-teacher ts-reveal">
         <div class="ts-teacher__img">
@@ -362,6 +385,7 @@ if ($heroMediaRows !== []) {
 
 <?php if (\App\Services\PublicSite::isOn('show_how_section')): ?>
 <?php $__seminarHere('after_teacher'); ?>
+<?php $__videoHere('after_teacher'); ?>
 <section class="ts-section ts-section--alt" id="how">
     <div class="ts-wrap">
         <div class="ts-kicker"><?= te('How it works') ?></div>
@@ -394,6 +418,7 @@ if ($heroMediaRows !== []) {
 <?php endif; ?>
 
 <?php $__seminarHere('after_how'); ?>
+<?php $__videoHere('after_how'); ?>
 <section class="ts-section" id="join-steps">
     <div class="ts-wrap">
         <div class="ts-kicker"><?= te('Joining') ?></div>
@@ -491,7 +516,9 @@ $__gradeCount = count($byGrade);
 </section>
 
 <?php $__seminarHere('after_classes'); ?>
+<?php $__videoHere('after_classes'); ?>
 
+<?php $__videoHere('before_inquiry'); ?>
 <?php $__seminarHere('before_faq'); ?>
 <section class="ts-section">
     <div class="ts-wrap ts-faq">

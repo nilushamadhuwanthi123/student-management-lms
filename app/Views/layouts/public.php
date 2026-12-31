@@ -771,6 +771,20 @@
     </style>
 </head>
 <body class="public-layout">
+<?php
+/*
+ * Seasonal decoration, when the office has put it up. It is drawn
+ * behind the page and ignores the mouse, so it can decorate without
+ * ever being in the way.
+ */
+$__season = \App\Services\SeasonService::current(
+    ($activePage ?? '') === 'home' || ($_SERVER['REQUEST_URI'] ?? '') === BASE_URL . '/'
+);
+if ($__season !== null) {
+    $season = $__season;
+    require BASE_PATH . '/app/Views/public/_season.php';
+}
+?>
 <?php if (\App\Services\PublicSite::isPreviewing()): ?>
     <!-- Only ever rendered for the super admin who started the preview. -->
     <div class="ts-preview-bar" role="status">
