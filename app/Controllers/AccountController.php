@@ -217,12 +217,10 @@ class AccountController extends BaseController
         $limiter->incrementAttempts($ipKey);
         $limiter->incrementAttempts($idKey);
 
-        $sentTo = null;
-
         if ($loginId !== '') {
             $target = (new AccountService($this->db))->recoveryTarget($loginId);
             if ($target !== null) {
-                $sentTo = $this->sendCode($target);
+                $this->sendCode($target);
             } else {
                 $this->audit(null, 'system', 'self_reset_code_missed', null, 0, [
                     'login_id' => mb_substr($loginId, 0, 40),
@@ -230,16 +228,9 @@ class AccountController extends BaseController
             }
         }
 
-        // Naming where it went, masked, is what lets somebody tell "it is
-        // on its way to the phone in my hand" from "it went to a number I
-        // no longer use" -- the difference between waiting and calling the
-        // office. The trade-off is that it confirms the ID exists, which
-        // the branch office accepted for this install.
-        if ($sentTo !== null && $sentTo !== '') {
-            $this->flash('success', t('A reset code is on its way to {where}. It works once, for 30 minutes.', ['where' => $sentTo]));
-        } else {
-            $this->flash('success', t('If that ID is on our records, a reset code is on its way to the phone number or email address registered for it. It works once, for 30 minutes.'));
-        }
+        // The same words whether the ID exists or not. This used to name the
+        // phone, masked, which told a stranger which IDs are real.
+        $this->flash('success', t('If that ID is on our records, a reset code is on its way to the phone number or email address registered for it. It works once, for 30 minutes.'));
 
         // The login ID carries over so the next page is already half filled.
         session_flash('reset_old', ['login_id' => $loginId, 'reset_code' => '']);

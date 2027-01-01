@@ -10,6 +10,7 @@ $classes     = $classes ?? [];
 $errors      = $errors ?? [];
 $old         = $old ?? [];
 $fromInquiry = $fromInquiry ?? null;
+$sameName    = $sameName ?? null; // students with this name already, or null
 ?>
 
 <?php include __DIR__ . '/../components/breadcrumb.php'; ?>
@@ -164,6 +165,19 @@ $fromInquiry = $fromInquiry ?? null;
         <?php endif; ?>
     </div>
 
+    <?php if ($sameName !== null): ?>
+        <div class="card" style="margin-top:1.5rem; border:1px solid var(--warning); background:var(--surface-sunken);">
+            <strong><?= te('A student with this name is already registered.') ?></strong>
+            <?php foreach ($sameName as $s): ?>
+                <div class="text-sm"><a href="<?= BASE_URL ?>/students/<?= (int) $s['id'] ?>" target="_blank" rel="noopener"><?= htmlspecialchars((string) $s['student_id_display'], ENT_QUOTES, 'UTF-8') ?></a></div>
+            <?php endforeach; ?>
+            <label class="form-check" style="margin:.6rem 0 0;">
+                <input type="checkbox" name="same_name_ok" value="1" required>
+                <?= te('This is another child with the same name. Register them.') ?>
+            </label>
+        </div>
+    <?php endif; ?>
+
     <!-- Submit -->
     <div class="d-flex gap-1" style="margin-top:1.5rem;">
         <button type="submit" class="btn btn--primary"><?= te('Register Student') ?></button>
@@ -180,6 +194,10 @@ var TL = <?= json_encode([
     'freeCard'        => te('Free Card (100%)'),
     'failedLoad'      => te('Failed to load classes. Please try again.'),
 ], JSON_UNESCAPED_UNICODE) ?>;
+var TYPED = <?= json_encode([
+    'classes' => array_map('intval', array_values((array) ($old['class_ids'] ?? []))),
+    'cards'   => (object) ($old['scholarship_type'] ?? []),
+], JSON_HEX_TAG) ?>;
 // Names go onto the page as text: a class or a student is called whatever
 // somebody typed, and a "<" in it must stay a "<".
 function escHtml(v) {
@@ -232,6 +250,15 @@ document.getElementById('institute_id').addEventListener('change', function () {
                 + '</div></div>';
         });
         container.innerHTML = html;
+        // Sent back to this form: tick again what had been chosen.
+        TYPED.classes.forEach(function (id) {
+            var box = container.querySelector('input[value="' + id + '"]');
+            if (!box) { return; }
+            box.checked = true;
+            var card = container.querySelector('select[name="scholarship_type[' + id + ']"]');
+            if (card && TYPED.cards[id]) { card.value = TYPED.cards[id]; }
+        });
+        TYPED.classes = [];
     })
     .catch(function () {
         container.innerHTML = '<p class="text-muted text-sm">' + TL.failedLoad + '</p>';

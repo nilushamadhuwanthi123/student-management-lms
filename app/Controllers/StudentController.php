@@ -181,6 +181,18 @@ class StudentController extends BaseController
         ]);
     }
 
+    /** What was typed on the registration form, for the form to show again. */
+    private function keepTyped(): void
+    {
+        $typed = [];
+        foreach (['full_name', 'date_of_birth', 'phone1', 'whatsapp', 'email', 'address', 'guardian_name', 'guardian_phone', 'guardian_email', 'institute_id'] as $k) {
+            $typed[$k] = trim((string) ($_POST[$k] ?? ''));
+        }
+        $typed['class_ids'] = array_map('intval', (array) ($_POST['class_ids'] ?? []));
+        $typed['scholarship_type'] = array_map('strval', (array) ($_POST['scholarship_type'] ?? []));
+        session_flash('student_typed', $typed);
+    }
+
     /**
      * Show the student registration form.
      */
@@ -246,12 +258,16 @@ class StudentController extends BaseController
                 error_log('Failed to load inquiry for prefill: ' . $e->getMessage());
             }
         }
+        $typed = session_get_flash('student_typed');
+        $old = is_array($typed) ? $typed : $old;
+        $sameName = session_get_flash('student_same_name');
 
         $this->view('students/create', [
             'pageTitle'   => 'Register Student',
             'institutes'  => $institutes,
             'classes'     => $classes,
             'old'         => $old,
+            'sameName'    => is_array($sameName) ? $sameName : null,
             'fromInquiry' => $fromInquiry,
         ]);
     }
@@ -296,6 +312,7 @@ class StudentController extends BaseController
         if (($guardianName !== '') !== ($guardianPhone !== '')
             || ($guardianPhone !== '' && preg_match('/^(\+94|0)\d{9}$/', $guardianPhone) !== 1)
             || ($guardianEmail !== '' && !filter_var($guardianEmail, FILTER_VALIDATE_EMAIL))) {
+            $this->keepTyped();
             $this->flash('error', t('For a parent login, give both the guardian name and a Sri Lankan phone number (for example 0771234567).'));
             $this->redirect('/students/create');
         }
@@ -306,6 +323,23 @@ class StudentController extends BaseController
             if (!BranchScope::current()->allowsClass($cid)) {
                 http_response_code(403);
                 $this->flash('error', t('One of the chosen classes is not in your branch.'));
+                $this->redirect('/students/create');
+            }
+        }
+
+        // The same name is already here. It may be another child, so this only
+        // asks; ticking the box that then appears registers them.
+        if (empty($_POST['same_name_ok'])) {
+            $same = $this->db->prepare("SELECT id, student_id_display FROM students WHERE full_name = :n ORDER BY id LIMIT 5");
+            $same->execute([':n' => $fullName]);
+            $found = $same->fetchAll(\PDO::FETCH_ASSOC);
+            if ($found !== []) {
+                // Somebody from another branch is not shown who it is.
+                $scope = BranchScope::current();
+                $mine = array_values(array_filter($found, static fn (array $s): bool => $scope->allowsStudent((int) $s['id'])));
+                session_flash('student_same_name', $mine);
+                $this->keepTyped();
+                $this->flash('warning', t('A student with this name is already registered. Nothing has been saved yet.'));
                 $this->redirect('/students/create');
             }
         }

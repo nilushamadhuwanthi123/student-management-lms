@@ -3795,4 +3795,7 @@ return [
     'This colour cannot be read on the menu colour above, so the site shows the menu in white or black instead. Choose a lighter or darker one.' => 'ඉහත මෙනු පාට මත මෙම පාට කියවිය නොහැකි නිසා අඩවිය මෙනුව සුදු හෝ කළු පාටින් පෙන්වයි. ලා හෝ තද පාටක් තෝරන්න.',
     '{name} did not arrive. It may be too large. Please try a smaller file.' => '{name} ලැබුණේ නැත. එය විශාල වැඩි විය හැක. කුඩා ගොනුවක් උත්සාහ කරන්න.',
     'Something you typed is too long or not valid. Nothing was saved. Please check it and try again.' => 'ඔබ ටයිප් කළ දෙයක් දිග වැඩියි හෝ වලංගු නැත. කිසිවක් සුරැකුණේ නැත. පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+    'A student with this name is already registered. Nothing has been saved yet.' => 'මේ නමින් සිසුවෙකු දැනටමත් ලියාපදිංචි කර ඇත. තවම කිසිවක් සුරැකුණේ නැත.',
+    'A student with this name is already registered.' => 'මේ නමින් සිසුවෙකු දැනටමත් ලියාපදිංචි කර ඇත.',
+    'This is another child with the same name. Register them.' => 'මෙය එකම නම ඇති වෙනත් ළමයෙකි. ලියාපදිංචි කරන්න.',
 ];
