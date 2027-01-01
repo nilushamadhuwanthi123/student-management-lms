@@ -3801,4 +3801,5 @@ return [
     'Too many at once. Choose up to {n} files, {cap} MB in all, and save. Then add the rest.' => 'එකවර වැඩියි. උපරිම ගොනු {n} ක්, එකතුව MB {cap} දක්වා තෝරා සුරකින්න. ඉතිරි ඒවා ඊට පසුව එක් කරන්න.',
     'Added on this page this month' => 'මෙම පිටුවෙන් මේ මාසයට එක් කළ දේ',
     'Take this off the calendar?' => 'මෙය දින දර්ශනයෙන් ඉවත් කරන්නද?',
+    'Type the month as year-month, for example {month}.' => 'මාසය වර්ෂය-මාසය ලෙස ටයිප් කරන්න. උදා: {month}.',
 ];

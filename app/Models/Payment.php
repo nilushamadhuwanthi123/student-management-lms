@@ -172,11 +172,14 @@ class Payment extends BaseModel
         $monthDate  = $monthClean . '-01';
         $monthLike  = $monthClean . '%';
 
-        // Get all active enrollments that don't already have a payment for this month
+        // Get all active enrollments that don't already have a payment for this month.
+        // Deactivating a student or a class leaves the enrolment as it is, so
+        // both are looked at here: somebody who has left is not billed.
         $sql = "SELECT e.id AS enrollment_id, e.student_id, e.class_id,
                        e.scholarship_type, c.monthly_fee
                 FROM enrollments e
-                INNER JOIN classes c ON e.class_id = c.id
+                INNER JOIN classes c ON e.class_id = c.id AND c.status = 'active'
+                INNER JOIN students s ON s.id = e.student_id AND s.status = 'active'
                 WHERE e.enrollment_status = 'active'
                   {$this->classIdSql('e.class_id', $classIds)}
                   AND NOT EXISTS (

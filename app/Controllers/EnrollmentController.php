@@ -277,6 +277,10 @@ class EnrollmentController extends BaseController
                     'secret' => $parentPassword, 'expires_at' => null,
                     'phone' => $req['guardian_phone'] ?? null, 'email' => $req['guardian_email'] ?? null,
                 ];
+            } else {
+                // The same words the register form uses: without them nobody
+                // knew why no parent login was handed out.
+                $this->flash('warning', t('This phone number is already a parent login for another child. The parent portal shows one child per phone number, so use a different number if the parent needs to see this child too.'));
             }
 
             if (BranchScope::current()->allowsClass((int) $req['class_id'])) {

@@ -221,6 +221,11 @@ class PaymentController extends BaseController
         verifyCsrfToken();
 
         $monthYear = trim($_POST['month_year'] ?? date('Y-m'));
+        // Some browsers show a plain text box here, and anything can be typed.
+        if (preg_match('/^20\d{2}-(0[1-9]|1[0-2])$/', $monthYear) !== 1) {
+            $this->flash('error', t('Type the month as year-month, for example {month}.', ['month' => date('Y-m')]));
+            $this->redirect('/payments/generate');
+        }
 
         try {
             // A branch admin raises the month's fees for their own branch.

@@ -69,6 +69,21 @@ try {
     $now = $payments->getRevenueStats('2031-03');
     $ok('a part payment is counted as collected', $now['total_collected'] - $was['total_collected'] === 1000.0);
     $ok('and the rest as still to come', $now['total_pending'] - $was['total_pending'] === 1500.0);
+    // Nobody who has left, and no class that has stopped, is billed.
+    $billed = static function () use ($payments, $db, $class, $student, $enrolment): bool {
+        $db->exec("DELETE FROM payments WHERE enrollment_id = $enrolment AND month_year = '2031-08-01'");
+        $payments->generateMonthlyPayments('2031-08', [$class]);
+
+        return (int) $db->query("SELECT COUNT(*) FROM payments WHERE student_id = $student AND month_year = '2031-08-01'")->fetchColumn() === 1;
+    };
+    $ok('an active child in an active class is billed', $billed());
+    $db->exec("UPDATE students SET status = 'deactivated' WHERE id = $student");
+    $ok('a deactivated child is not', !$billed());
+    $db->exec("UPDATE students SET status = 'active' WHERE id = $student");
+    $db->exec("UPDATE classes SET status = 'inactive' WHERE id = $class");
+    $ok('nor a child in a class that is switched off', !$billed());
+    $db->exec("UPDATE classes SET status = 'active' WHERE id = $class");
+    $ok('and back again, billed', $billed());
     $ok('for its own month only', $payments->getRevenueStats('2031-04')['total_collected'] === 0.0);
 
     $found = (new Student())->search('', ['institute_id' => (int) $db->query("SELECT institute_id FROM classes WHERE id = $class")->fetchColumn()]);
