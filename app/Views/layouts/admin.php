@@ -44,6 +44,18 @@ try {
     $featureVisibility = [];
 }
 $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
+
+// New code on an old database: pages fail one by one and nobody knows why.
+// Said once, to the one person who can put it right with a button.
+$databaseBehind = false;
+if (session_get('user_role') === 'super_admin') {
+    try {
+        $__upd = new \App\Services\DatabaseUpdate();
+        $databaseBehind = $__upd->unrecorded() !== [] && $__upd->needed();
+    } catch (\Throwable $e) {
+        error_log('Database check failed: ' . $e->getMessage());
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= lang_current() ?>" data-theme="light">
@@ -774,6 +786,7 @@ $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
                     <a href="<?= BASE_URL ?>/settings/feature-visibility" class="sidebar__sub-link <?= $activeSubPage === 'feature-visibility' ? 'active' : '' ?>"><?= te('Feature Visibility') ?></a>
                     <a href="<?= BASE_URL ?>/settings/sms" class="sidebar__sub-link <?= $activeSubPage === 'sms' ? 'active' : '' ?>"><?= te('Text messages') ?></a>
                     <a href="<?= BASE_URL ?>/settings/whatsapp" class="sidebar__sub-link <?= $activeSubPage === 'whatsapp' ? 'active' : '' ?>"><?= te('WhatsApp Client') ?></a>
+                    <a href="<?= BASE_URL ?>/settings/system" class="sidebar__sub-link <?= ($activeSubPage ?? '') === 'system' ? 'active' : '' ?>"><?= te('System check') ?></a>
                     <a href="<?= BASE_URL ?>/settings/email" class="sidebar__sub-link <?= $activeSubPage === 'email' ? 'active' : '' ?>"><?= te('Email') ?></a>
                     <a href="<?= BASE_URL ?>/settings/translations" class="sidebar__sub-link <?= $activeSubPage === 'translations' ? 'active' : '' ?>"><?= te('Translations') ?></a>
                 </div>
@@ -786,6 +799,13 @@ $featureOn = static fn (string $key): bool => $featureVisibility[$key] ?? true;
     <!-- Main Content -->
     <div class="admin-layout" style="min-height: 100vh; display: flex; flex-direction: column;">
         <main class="admin-main admin-content-wrapper" style="flex: 1 0 auto;">
+            <?php if ($databaseBehind && ($activeSubPage ?? '') !== 'system'): ?>
+                <div class="flash flash--warning" role="alert">
+                    <span class="flash__icon">&#9888;</span>
+                    <span class="flash__text"><?= te('The site was updated but its database was not. Some pages will not work until it is.') ?></span>
+                    <a href="<?= BASE_URL ?>/settings/system" class="btn btn--primary btn--sm"><?= te('Put it right') ?></a>
+                </div>
+            <?php endif; ?>
             <?php include __DIR__ . '/../components/flash-messages.php'; ?>
             <?= $content ?>
         </main>

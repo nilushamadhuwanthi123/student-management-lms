@@ -159,6 +159,8 @@ function verifyCsrfToken(): void
             http_response_code(403);
             exit('Invalid or expired CSRF token. Please refresh the page and try again.');
         }
+
+        refuseFilesTheServerDropped();
     }
 }
 
@@ -224,4 +226,35 @@ function csrfMeta(): string
 {
     $token = htmlspecialchars(getCsrfToken(), ENT_QUOTES, 'UTF-8');
     return '<meta name="csrf-token" content="' . $token . '">';
+}
+
+/**
+ * A file over upload_max_filesize is dropped by PHP while the rest of the
+ * form arrives. Most forms here treat the picture as optional, so they
+ * saved the words, said "updated" and never mentioned that the picture was
+ * gone. Said here, once, for every form, before anything is saved.
+ *
+ * The downloads page takes many files at once and names the one that was
+ * too large itself, so the others are not turned away with it.
+ */
+function refuseFilesTheServerDropped(): void
+{
+    foreach ($_FILES as $field => $file) {
+        if ($field === 'files' || !function_exists('session_flash')) {
+            continue;
+        }
+        foreach ((array) ($file['error'] ?? []) as $i => $error) {
+            if ((int) $error !== UPLOAD_ERR_INI_SIZE) {
+                continue;
+            }
+            $name = (string) (is_array($file['name']) ? ($file['name'][$i] ?? '') : $file['name']);
+            session_flash('error', t('{name} is larger than this server accepts ({limit}). Nothing was saved. Make the file smaller and try again.', [
+                'name'  => $name,
+                'limit' => format_bytes(upload_size_limit()),
+            ]));
+            $back = csrfSafeReturnUrl($_SERVER['HTTP_REFERER'] ?? '') ?? ($_SERVER['REQUEST_URI'] ?? '/');
+            header('Location: ' . $back, true, 303);
+            exit;
+        }
+    }
 }

@@ -116,7 +116,12 @@ $mediumLabel = $facts['media'] !== [] ? implode(' / ', array_map(static fn ($m) 
 // Background (hero_media, migration 035) if the super admin has added
 // any, otherwise the four original fixed photos -- so an untouched
 // install looks exactly as it always did.
-$heroMediaRows = (new \App\Services\HeroMediaService())->active();
+// A slide whose file is not on the server is left out: a broken picture
+// behind the heading is worse than one slide fewer.
+$heroMediaRows = array_values(array_filter(
+    (new \App\Services\HeroMediaService())->active(),
+    static fn (array $m): bool => \App\Services\SystemCheck::isThere($m['file_path'])
+));
 if ($heroMediaRows !== []) {
     $bgSlides = array_map(static fn (array $m): array => [
         'type' => $m['media_type'],

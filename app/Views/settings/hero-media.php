@@ -24,7 +24,9 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
 <div class="card mb-3" style="padding:0;">
     <?php foreach ($slides as $slide): ?>
         <div style="display:flex; gap:1rem; align-items:center; padding:.9rem 1.1rem; border-top:1px solid var(--border-color,#eee);">
-            <?php if ($slide['media_type'] === 'video'): ?>
+            <?php if (!\App\Services\SystemCheck::isThere($slide['file_path'])): ?>
+                <div style="width:96px; height:56px; border-radius:.4rem; flex:0 0 auto; display:grid; place-items:center; text-align:center; background:var(--danger-light); color:var(--danger); font-size:.7rem; font-weight:700;"><?= te('File missing') ?></div>
+            <?php elseif ($slide['media_type'] === 'video'): ?>
                 <video src="<?= BASE_URL ?><?= $e($slide['file_path']) ?>" style="width:96px; height:56px; object-fit:cover; border-radius:.4rem; flex:0 0 auto;" muted autoplay loop playsinline></video>
             <?php else: ?>
                 <img src="<?= BASE_URL ?><?= $e($slide['file_path']) ?>" alt="" style="width:96px; height:56px; object-fit:cover; border-radius:.4rem; flex:0 0 auto;">
@@ -32,6 +34,9 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
             <div style="flex:1; min-width:0;">
                 <div style="font-weight:600;"><?= $slide['media_type'] === 'video' ? te('Video') : te('Photo') ?> &middot; <span class="text-xs text-muted"><?= $e($slide['object_position']) ?></span></div>
                 <div class="text-xs text-muted"><?= te('Order: {n}', ['n' => (int) $slide['sort_order']]) ?></div>
+                <?php if (!\App\Services\SystemCheck::isThere($slide['file_path'])): ?>
+                    <div class="text-xs" style="color:var(--danger);"><?= te('This file is no longer on the server, so the slide is not shown. Press Edit and choose it again.') ?></div>
+                <?php endif; ?>
             </div>
             <span class="badge <?= $slide['is_active'] ? 'badge--success' : 'badge--neutral' ?>"><?= $slide['is_active'] ? te('Active') : te('Inactive') ?></span>
             <div class="d-flex gap-1">

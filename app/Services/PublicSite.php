@@ -38,9 +38,10 @@ final class PublicSite
                         // but never selected here, so the public page always
                         // drew the default frame and the setting looked
                         // broken. They are part of what the page renders.
-                        "SELECT i.id, i.name, i.location, i.map_url, i.phone1, i.phone2,
-                                i.photo, i.public_description, i.video_url,
-                                i.banner_size, i.banner_ratio,
+                        // All of them, not a list: with one column missing (new
+                        // code, database not updated yet) a list fails whole and
+                        // every branch disappears from the website.
+                        "SELECT i.*,
                                 (SELECT COUNT(*) FROM classes c WHERE c.institute_id = i.id AND c.status = 'active') AS class_count
                            FROM institutes i WHERE i.status = 'active' AND i.is_public = 1 ORDER BY i.sort_order ASC, i.id ASC"
                     )->fetchAll(PDO::FETCH_ASSOC);

@@ -1006,7 +1006,7 @@ class SettingsController extends BaseController
         $text = $e->getMessage();
 
         if (str_contains($text, 'Unknown column') || str_contains($text, "doesn't exist")) {
-            return t('The database is missing a column this feature needs, so the site is running newer code than its database. Run the migrations on the server (php bin/migrate.php) and try again.');
+            return t('The site was updated but its database was not. Open Settings, System check, and press "Update the database". Then try again.');
         }
 
         return $fallback;

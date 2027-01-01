@@ -81,7 +81,7 @@ class EventAlbumController extends BaseController
             $id = $this->albums->create($_POST, (int) session_get('user_id') ?: null);
             $added = $this->absorbPhotos($id);
             $this->logAudit('create_event_album', 'event_album', $id);
-            $this->flash('success', t('Album created with :n photos.', ['n' => $added]));
+            $this->flash('success', t('Album created with {n} photos.', ['n' => $added]));
             $this->redirect(BASE_URL . '/event-albums/' . $id . '/edit');
         } catch (\InvalidArgumentException $e) {
             $this->flash('error', $e->getMessage());
@@ -123,7 +123,7 @@ class EventAlbumController extends BaseController
             $added = $this->absorbPhotos((int) $id);
             $this->logAudit('update_event_album', 'event_album', (int) $id);
             $this->flash('success', $added > 0
-                ? t('Album saved, :n photos added.', ['n' => $added])
+                ? t('Album saved, {n} photos added.', ['n' => $added])
                 : t('Album saved.'));
         } catch (\InvalidArgumentException $e) {
             $this->flash('error', $e->getMessage());

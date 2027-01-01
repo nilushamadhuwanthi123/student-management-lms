@@ -77,8 +77,24 @@ class PublicController extends BaseController
             // The albums: photos from practical sessions, workshops,
             // prize givings and trips that have already happened. This
             // is what keeps the page worth visiting between seminars.
-            'albums'          => (new \App\Services\EventAlbumService($this->db))->published(),
+            'albums'          => $this->albums(),
         ], 'layouts/public');
+    }
+
+    /**
+     * The albums, or none if this part of the database is not there yet.
+     * New code arrives on a server before its database changes do, and the
+     * seminars on this page must not go down with the albums.
+     */
+    private function albums(): array
+    {
+        try {
+            return (new \App\Services\EventAlbumService($this->db))->published();
+        } catch (\PDOException $e) {
+            error_log('Event albums unavailable: ' . $e->getMessage());
+
+            return [];
+        }
     }
 
     /**

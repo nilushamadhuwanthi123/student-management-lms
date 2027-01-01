@@ -9,6 +9,13 @@
     RewriteRule ^ index.php [QSA,L]
 </IfModule>
 
+# The same limits as .user.ini, for a server that runs PHP inside Apache.
+<IfModule mod_php.c>
+    php_value upload_max_filesize 40M
+    php_value post_max_size 45M
+    php_value max_file_uploads 50
+</IfModule>
+
 # Deny access to hidden files
 <FilesMatch "^\.">
     Require all denied

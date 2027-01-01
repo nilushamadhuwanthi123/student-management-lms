@@ -122,12 +122,45 @@ set_exception_handler(function (Throwable $e) use ($appDebug): void {
         echo '<p><strong>' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</strong></p>';
         echo '<pre>' . htmlspecialchars($e->getTraceAsString(), ENT_QUOTES, 'UTF-8') . '</pre>';
     } else {
-        echo '<h1>500 - Internal Server Error</h1>';
-        echo '<p>Something went wrong. Please try again later.</p>';
+        // The usual reason after a new version: a table or column that the
+        // new code uses and the database does not have yet.
+        $behind = $e instanceof PDOException && in_array((string) $e->getCode(), ['42S02', '42S22'], true);
+        $boss = session_get('user_role') === 'super_admin';
+        echo '<!DOCTYPE html><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<body style="font-family:system-ui,sans-serif;max-width:34rem;margin:15vh auto;padding:0 1rem;line-height:1.6;color:#1C2538">';
+        echo '<h1 style="font-size:1.4rem">' . te($behind ? 'This page is being updated' : 'Something went wrong') . '</h1>';
+        if ($behind && $boss) {
+            echo '<p>' . te('The site was updated but its database was not. Some pages will not work until it is.') . '</p>'
+                . '<p><a href="' . BASE_URL . '/settings/system">' . te('Put it right') . '</a></p>';
+        } else {
+            echo '<p>' . te('Please try again in a little while. The rest of the site is working.') . '</p>'
+                . '<p><a href="' . BASE_URL . '/">' . te('Go to the home page') . '</a></p>';
+        }
     }
 
     error_log($e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
 });
+
+// Uploaded files: brought back if this folder is a new one, and copied
+// aside after an upload. See App\Services\UploadKeeper.
+(new \App\Services\UploadKeeper())->arrive();
+if ($_FILES !== [] || ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    register_shutdown_function(static function (): void {
+        try {
+            $had = false;
+            foreach ($_FILES as $f) {
+                $had = $had || array_filter((array) ($f['name'] ?? '')) !== [];
+            }
+            // Deleting is told to the copy as well, or it would keep the file.
+            if ($had || str_contains((string) ($_SERVER['REQUEST_URI'] ?? ''), '/delete')) {
+                if (function_exists('fastcgi_finish_request')) { fastcgi_finish_request(); }
+                (new \App\Services\UploadKeeper())->copyNew();
+            }
+        } catch (Throwable $e) {
+            error_log('UploadKeeper: ' . $e->getMessage());
+        }
+    });
+}
 
 // Always send an explicit UTF-8 charset with the response, so the
 // browser never has to guess (or fall back to a different default)
@@ -171,6 +204,12 @@ if ($requestUri === '' || $requestUri === false) {
 $match = $router->match($requestMethod, $requestUri);
 
 if ($match === null) {
+    // A photo that is not in the site's folder but is in the second copy.
+    if ($requestMethod === 'GET' && str_starts_with($requestUri, '/uploads/')
+        && (new \App\Services\UploadKeeper())->missed(rawurldecode($requestUri))) {
+        header('Location: ' . BASE_URL . $requestUri, true, 302);
+        exit;
+    }
     http_response_code(404);
 
     if (file_exists(BASE_PATH . '/app/Views/errors/404.php')) {

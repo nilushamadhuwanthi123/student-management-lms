@@ -89,7 +89,9 @@ class DownloadController extends BaseController
                     $problems[] = $e->getMessage();
                 } catch (\Throwable $e) {
                     error_log('Download upload error: ' . $e->getMessage());
-                    $problems[] = t('{name} could not be added.', ['name' => (string) ($file['name'] ?? '?')]);
+                    $problems[] = $e instanceof \PDOException && in_array((string) $e->getCode(), ['42S02', '42S22'], true)
+                        ? t('The site was updated but its database was not. Open Settings, System check, and press "Update the database". Then try again.')
+                        : t('{name} could not be added.', ['name' => (string) ($file['name'] ?? '?')]);
                 }
             }
 

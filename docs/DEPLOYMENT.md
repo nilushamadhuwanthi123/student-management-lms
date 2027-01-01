@@ -1,5 +1,7 @@
 # Setup and deployment
 
+> **Putting up a new version of a site that is already live?** Follow [DEPLOY_EVERY_TIME.md](DEPLOY_EVERY_TIME.md).
+
 Two parts: **A** runs the LMS on a Windows PC with XAMPP (development, or a single office PC). **B** puts it on a server through git.
 
 > **Runtime warning, read first.** The current XAMPP has **PHP 8.2.12** (October 2023) and **MariaDB 10.4.32**. Both are unsafe for a live site:

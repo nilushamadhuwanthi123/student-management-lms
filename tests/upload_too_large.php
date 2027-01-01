@@ -101,11 +101,12 @@ if (preg_match('/MP4\/WEBM\/MOV\/OGG up to (\d+)MB/', $page['body'], $m)) {
 ok('the browser is told to refuse an oversized file first',
    str_contains($page['body'], 'input[type="file"][name="media"]'));
 
-// Now the real thing: send more than the server will take.
+// Now the real thing: send more than the server will take. Eight MB over,
+// because public/.htaccess lets a whole form be 5MB bigger than one file.
 $tooBig = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'zz_toobig.mp4';
 $fh = fopen($tooBig, 'wb');
 $chunk = str_repeat("\0", 1048576);
-for ($i = 0, $n = (int) ceil($limitBytes / 1048576) + 2; $i < $n; $i++) { fwrite($fh, $chunk); }
+for ($i = 0, $n = (int) ceil($limitBytes / 1048576) + 8; $i < $n; $i++) { fwrite($fh, $chunk); }
 fclose($fh);
 printf("  sending a %d MB file...\n", (int) round(filesize($tooBig) / 1048576));
 
@@ -125,6 +126,30 @@ ok('it no longer blames a stale page',
    !str_contains($r['body'], 'had been open for a while')
    && !str_contains($r['body'], 'බොහෝ වේලාවක් විවෘතව'));
 
+
+// Over the limit for one file but not for the form: PHP drops the file and
+// lets the rest through. The ad used to be saved without its picture, with
+// "Ad created". The live server had this gap between 2MB and 8MB.
+$between = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'zz_between.jpg';
+$fh = fopen($between, 'wb');
+for ($i = 0, $n = (int) ceil($limitBytes / 1048576) + 2; $i < $n; $i++) { fwrite($fh, $chunk); }
+fclose($fh);
+$adPage = req("$BASE/settings/ads", $sid);
+preg_match('/name="_csrf_token" value="([^"]+)"/', $adPage['body'], $mt);
+$ch = curl_init("$BASE/settings/ads");
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 120,
+    CURLOPT_COOKIE => 'STUDENT_MGMT_SESSID=' . $sid, CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => ['_csrf_token' => $mt[1] ?? '', 'title' => 'ZZ between', 'image' => new CURLFile($between, 'image/jpeg', 'between.jpg')],
+]);
+$said = (string) curl_exec($ch);
+curl_close($ch);
+@unlink($between);
+$kept = (int) $db->query("SELECT COUNT(*) FROM site_ads WHERE title = 'ZZ between'")->fetchColumn();
+$db->exec("DELETE FROM site_ads WHERE title = 'ZZ between'");
+ok('a picture the server dropped is not reported as saved', $kept === 0);
+ok('and the person is told which file and why',
+   str_contains($said, 'larger than this server accepts') || str_contains($said, 'too large to upload'));
 
 // --- the ordinary path must still work -------------------------------
 // A fix that stops the failure but also stops the success is no fix.

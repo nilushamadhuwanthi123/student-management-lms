@@ -16,6 +16,8 @@ Thumbs.db
 public/uploads/profiles/*
 !public/uploads/profiles/.gitkeep
 # Photos, videos and files the office uploads: the live site's own, never source
+public/uploads/.known
+storage/uploads/.known
 public/uploads/downloads/
 public/uploads/event-albums/
 public/uploads/hero-media/

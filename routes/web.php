@@ -571,6 +571,8 @@ $router->post('/classes/{id}/update-room', ['App\Controllers\ClassController', '
     $router->get('/settings/sms', ['App\Controllers\SettingsController', 'sms']);
     $router->post('/settings/sms', ['App\Controllers\SettingsController', 'updateSms']);
     $router->post('/settings/sms/test', ['App\Controllers\SettingsController', 'testSms']);
+    $router->get('/settings/system', ['App\Controllers\SystemController', 'index']);
+    $router->post('/settings/system/update-database', ['App\Controllers\SystemController', 'updateDatabase']);
     $router->get('/settings/email', ['App\Controllers\SettingsController', 'email']);
     $router->post('/settings/email', ['App\Controllers\SettingsController', 'updateEmail']);
     $router->post('/settings/email/test', ['App\Controllers\SettingsController', 'testEmail']);
