@@ -171,6 +171,10 @@ function aDifferentValue(array $f): ?string
             if (preg_match('/^#[0-9a-f]{3,8}$/i', trim((string) $f['value']))) {
                 return strtoupper(trim((string) $f['value'])) === '#123456' ? '#654321' : '#123456';
             }
+            // The SMS gateway address is refused unless it starts with https://.
+            if ($f['name'] === 'sms_custom_url') {
+                return 'https://example.invalid/zzset' . date('His');
+            }
             return 'ZZSET' . date('His');
 
         case 'email':
