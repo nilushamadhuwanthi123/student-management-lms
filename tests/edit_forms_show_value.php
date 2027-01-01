@@ -26,6 +26,9 @@ const BLANK_ON_PURPOSE = [
     'cover', 'cover_image', 'attachment', 'slip', 'image', 'photos',
     'photos[]', 'banner', 'video', 'document',
     'q', 'search', 'reason', 'note', 'message', 'comment', 'remark',
+    // Ticked to take the branch photo or video off: something to do, not
+    // something saved.
+    'remove_photo', 'remove_video',
 ];
 
 $pass = 0;

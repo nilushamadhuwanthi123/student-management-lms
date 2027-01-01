@@ -3835,4 +3835,5 @@ return [
     'Put another marking scheme in its place' => 'ඒ වෙනුවට වෙනත් ලකුණු දීමේ පටිපාටියක් දමන්න',
     'Add the marking scheme' => 'ලකුණු දීමේ පටිපාටිය එක් කරන්න',
     'Archive this notice? It leaves the board and cannot be brought back.' => 'මෙම දැන්වීම සංරක්ෂණය කරන්නද? එය පුවරුවෙන් ඉවත් වන අතර නැවත ගත නොහැක.',
+    'For example 0771234567' => 'උදා: 0771234567',
 ];

@@ -71,20 +71,20 @@ $letters = ['a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D'];
     <div id="editQuiz" hidden class="card__body" style="border-top:1px dashed var(--border);">
         <form method="POST" action="<?= BASE_URL ?>/classes/<?= $classId ?>/quizzes/<?= $quizId ?>/update" style="display:grid; gap:.85rem;">
             <?= csrfField() ?>
-            <?php $qv = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); ?>
+            <?php $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); ?>
             <label class="form-label" style="margin:0;"><?= te('Title') ?> *
-                <input type="text" name="title" class="form-control" maxlength="255" required value="<?= $qv($quiz['title']) ?>"></label>
+                <input type="text" name="title" class="form-control" maxlength="255" required value="<?= $e($quiz['title']) ?>"></label>
             <label class="form-label" style="margin:0;"><?= te('Description') ?>
-                <input type="text" name="description" class="form-control" maxlength="500" value="<?= $qv($quiz['description'] ?? '') ?>"></label>
+                <input type="text" name="description" class="form-control" maxlength="500" value="<?= $e($quiz['description'] ?? '') ?>"></label>
             <label class="form-label" style="margin:0;"><?= te('Instructions') ?>
-                <textarea name="instructions" class="form-control" rows="2"><?= $qv($quiz['instructions'] ?? '') ?></textarea></label>
+                <textarea name="instructions" class="form-control" rows="2"><?= $e($quiz['instructions'] ?? '') ?></textarea></label>
             <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.85rem;">
                 <label class="form-label" style="margin:0;"><?= te('Opens') ?> *
                     <input type="datetime-local" name="opens_at" class="form-control" required value="<?= date('Y-m-d\TH:i', strtotime((string) $quiz['opens_at'])) ?>"></label>
                 <label class="form-label" style="margin:0;"><?= te('Closes') ?> *
                     <input type="datetime-local" name="closes_at" class="form-control" required value="<?= date('Y-m-d\TH:i', strtotime((string) $quiz['closes_at'])) ?>"></label>
                 <label class="form-label" style="margin:0;"><?= te('Time limit (minutes)') ?>
-                    <input type="number" name="time_limit_minutes" class="form-control" min="1" max="300" value="<?= $qv($quiz['time_limit_minutes'] ?? '') ?>"></label>
+                    <input type="number" name="time_limit_minutes" class="form-control" min="1" max="300" value="<?= $e($quiz['time_limit_minutes'] ?? '') ?>"></label>
                 <label class="form-label" style="margin:0;"><?= te('Pass mark (%)') ?>
                     <input type="number" name="pass_mark" class="form-control" min="0" max="100" step="0.5" value="<?= $quiz['pass_mark'] === null ? '' : (float) $quiz['pass_mark'] ?>"></label>
                 <label class="form-label" style="margin:0;"><?= te('Attempts allowed') ?>
