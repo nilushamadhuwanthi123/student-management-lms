@@ -468,6 +468,7 @@ $router->post('/classes/{id}/update-room', ['App\Controllers\ClassController', '
     // ---- Downloads (past papers etc.): super admin or a teacher ----
     $router->get('/downloads/manage', ['App\Controllers\DownloadController', 'manage']);
     $router->post('/downloads/manage', ['App\Controllers\DownloadController', 'store']);
+    $router->post('/downloads/folder', ['App\Controllers\DownloadController', 'folder']);
     $router->post('/downloads/{id}/update', ['App\Controllers\DownloadController', 'update']);
     $router->post('/downloads/{id}/toggle', ['App\Controllers\DownloadController', 'toggle']);
     $router->post('/downloads/{id}/delete', ['App\Controllers\DownloadController', 'delete']);

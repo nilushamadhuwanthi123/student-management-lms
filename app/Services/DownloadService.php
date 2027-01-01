@@ -342,6 +342,65 @@ final class DownloadService
         ]);
     }
 
+    /** "Grade 11 / Science/" and "Grade 11/Science" are the same folder. */
+    public static function folderPath(string $path): string
+    {
+        return implode('/', array_values(array_filter(array_map('trim', explode('/', $path)), static fn (string $p): bool => $p !== '')));
+    }
+
+    /**
+     * Rename a folder, or put it somewhere else, with everything in it.
+     *
+     * A folder is only the path its items carry, so the path is changed on
+     * each of them. Nothing is deleted. $to may be a folder that is already
+     * there: the two become one. An empty $to takes the folder away and
+     * leaves what was in it at the top.
+     *
+     * @return int how many items moved
+     * @throws \InvalidArgumentException when it cannot be done
+     */
+    public function moveFolder(string $from, string $to): int
+    {
+        $from = self::folderPath($from);
+        $to = self::folderPath($to);
+        if ($from === '') {
+            throw new \InvalidArgumentException('That folder is no longer there.');
+        }
+        if (str_starts_with($to . '/', $from . '/') && $to !== $from) {
+            throw new \InvalidArgumentException('A folder cannot go inside itself.');
+        }
+
+        $moves = [];
+        foreach ($this->db->query("SELECT id, category FROM site_downloads WHERE category IS NOT NULL AND category <> ''")->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $path = self::folderPath((string) $row['category']);
+            if ($path !== $from && !str_starts_with($path, $from . '/')) {
+                continue;
+            }
+            $new = self::folderPath($to . '/' . substr($path, strlen($from)));
+            if (mb_strlen($new) > 255) {
+                throw new \InvalidArgumentException('That folder name is too long.');
+            }
+            $moves[(int) $row['id']] = $new;
+        }
+        if ($moves === []) {
+            throw new \InvalidArgumentException('That folder is no longer there.');
+        }
+
+        $this->db->beginTransaction();
+        try {
+            $set = $this->db->prepare('UPDATE site_downloads SET category = :c, updated_at = NOW() WHERE id = :id');
+            foreach ($moves as $id => $path) {
+                $set->execute([':c' => $path !== '' ? $path : null, ':id' => $id]);
+            }
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+
+        return count($moves);
+    }
+
     public function toggle(int $id): void
     {
         $this->db->prepare('UPDATE site_downloads SET is_active = 1 - is_active, updated_at = NOW() WHERE id = :id')

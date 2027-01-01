@@ -43,8 +43,38 @@ $folderPaths = array_values(array_filter(array_map('strval', array_keys($byFolde
                 <span class="text-xs text-muted" style="font-weight:500;">(<?= count($inFolder) ?>)</span></span>
             <?php if ($folder !== ''): ?>
                 <button type="button" class="btn btn--ghost btn--xs" data-add-here="<?= $e($folder) ?>">+ <?= te('Add files here') ?></button>
+                <button type="button" class="btn btn--ghost btn--xs" data-edit-folder><?= te('Rename or move') ?></button>
             <?php endif; ?>
         </summary>
+        <?php if ($folder !== ''): ?>
+        <div data-folder-form hidden style="padding:1rem 1.1rem; border-top:1px dashed var(--border-color,#ddd);">
+            <form method="POST" action="<?= BASE_URL ?>/downloads/folder" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:.75rem; align-items:end;">
+                <?= csrfField() ?>
+                <input type="hidden" name="from" value="<?= $e($folder) ?>">
+                <div class="form-group" style="margin:0;">
+                    <label class="form-label"><?= te('Folder name') ?></label>
+                    <input type="text" name="name" class="form-control" maxlength="80" required value="<?= $e(end($names)) ?>">
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label class="form-label"><?= te('Inside') ?></label>
+                    <?php $parentNow = implode('/', array_slice($names, 0, -1)); ?>
+                    <select name="parent" class="form-control">
+                        <option value=""><?= te('At the top, in no folder') ?></option>
+                        <?php foreach ($folderPaths as $fp): if ($fp === $folder || str_starts_with($fp, $folder . '/')) { continue; } $fpNames = explode('/', $fp); ?>
+                            <option value="<?= $e($fp) ?>" <?= $fp === $parentNow ? 'selected' : '' ?>><?= str_repeat('&emsp;', count($fpNames) - 1) ?>&#128193; <?= $e(end($fpNames)) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div><button type="submit" class="btn btn--primary btn--sm"><?= te('Save changes') ?></button></div>
+            </form>
+            <form method="POST" action="<?= BASE_URL ?>/downloads/folder" style="margin:.75rem 0 0;" data-confirm="<?= te('Take this folder away? The files in it are kept and move one level up.') ?>">
+                <?= csrfField() ?>
+                <input type="hidden" name="from" value="<?= $e($folder) ?>">
+                <input type="hidden" name="what" value="take_away">
+                <button type="submit" class="btn btn--ghost btn--xs"><?= te('Take the folder away, keep its files') ?></button>
+            </form>
+        </div>
+        <?php endif; ?>
     <?php foreach ($inFolder as $it): ?>
         <div class="list-row" style="padding:.9rem 1.1rem; border-top:1px solid var(--border-color,#eee);">
             <div style="flex:1; min-width:0;">
@@ -297,6 +327,16 @@ $folderPaths = array_values(array_filter(array_map('strval', array_keys($byFolde
         box.parentNode.insertBefore(fresh, box);
         box.parentNode.insertBefore(goes, box);
         show();
+    });
+
+    document.addEventListener('click', function (ev) {
+        var edit = ev.target.closest('[data-edit-folder]');
+        if (!edit) { return; }
+        ev.preventDefault();
+        var all = edit.closest('details');
+        var form = all.querySelector('[data-folder-form]');
+        form.hidden = !form.hidden;
+        if (!form.hidden) { all.open = true; form.querySelector('[name="name"]').focus(); }
     });
 
     // "Add files here" on a folder: the upload form, with it chosen.

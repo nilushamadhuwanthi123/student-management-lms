@@ -373,6 +373,27 @@ clearstatcache();
 ok('and is gone from the disk afterwards', !is_file($doomedPath));
 $made = array_values(array_filter($made, static fn ($id) => $id !== (int) $doomed['id']));
 
+// ---- a folder is renamed, moved and taken away ------------------------
+echo "\nChanging the folders\n";
+require_once $root . '/app/Services/DownloadService.php';
+$folders = new \App\Services\DownloadService($db);
+foreach (['ZZA', 'ZZA/One', 'ZZA/One/Two', 'ZZAB'] as $c) {
+    $db->prepare("INSERT INTO site_downloads (title, category, drive_url, is_active, sort_order, created_at, updated_at) VALUES ('ZZ move', :c, 'https://example.invalid/', 0, 0, NOW(), NOW())")->execute([':c' => $c]);
+}
+$shape = static fn (): string => implode(' | ', $db->query("SELECT COALESCE(category, '-') FROM site_downloads WHERE title = 'ZZ move' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN));
+$folders->moveFolder('ZZA', 'ZZC');
+ok('renamed with all that is in it, and not the one beside it', $shape() === 'ZZC | ZZC/One | ZZC/One/Two | ZZAB', $shape());
+$folders->moveFolder('ZZC/One', 'ZZAB/One');
+ok('moved into another folder', $shape() === 'ZZC | ZZAB/One | ZZAB/One/Two | ZZAB', $shape());
+$folders->moveFolder('ZZAB/One', 'ZZAB');
+ok('taken away, its files one level up', $shape() === 'ZZC | ZZAB | ZZAB/Two | ZZAB', $shape());
+$refused = 0;
+foreach ([['ZZAB', 'ZZAB/In'], ['', 'ZZX'], ['ZZNOT', 'ZZX'], ['ZZAB', str_repeat('x', 300)]] as [$from, $to]) {
+    try { $folders->moveFolder($from, $to); } catch (\InvalidArgumentException) { $refused++; }
+}
+ok('inside itself, unnamed, unknown or too long is refused', $refused === 4 && $shape() === 'ZZC | ZZAB | ZZAB/Two | ZZAB', $shape());
+$db->exec("DELETE FROM site_downloads WHERE title = 'ZZ move'");
+
 // ---- put everything back ----------------------------------------------
 echo "\nCleaning up\n";
 foreach ($made as $id) {

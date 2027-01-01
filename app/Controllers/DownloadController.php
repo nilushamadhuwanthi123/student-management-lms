@@ -128,6 +128,45 @@ class DownloadController extends BaseController
     }
 
     /**
+     * POST /downloads/folder -- rename a folder, put it inside another one,
+     * or take it away and keep what was in it.
+     */
+    public function folder(): void
+    {
+        $this->guard();
+        verifyCsrfToken();
+
+        $from = is_string($_POST['from'] ?? null) ? $_POST['from'] : '';
+        $parent = is_string($_POST['parent'] ?? null) ? $_POST['parent'] : '';
+        $name = is_string($_POST['name'] ?? null) ? trim($_POST['name']) : '';
+        $takeAway = ($_POST['what'] ?? '') === 'take_away';
+
+        try {
+            if ($takeAway) {
+                // What was in it goes to the folder it was in.
+                $path = \App\Services\DownloadService::folderPath($from);
+                $to = str_contains($path, '/') ? substr($path, 0, (int) strrpos($path, '/')) : '';
+            } elseif ($name === '') {
+                throw new \InvalidArgumentException('Give the folder a name.');
+            } else {
+                $to = $parent . '/' . $name;
+            }
+            $n = (new \App\Services\DownloadService($this->db))->moveFolder($from, $to);
+            $this->logAudit('move_download_folder', 'site_download', 0);
+            $this->flash('success', $takeAway
+                ? t('The folder is gone. Its {n} items were kept.', ['n' => $n])
+                : t('Folder saved. {n} items moved with it.', ['n' => $n]));
+        } catch (\InvalidArgumentException $e) {
+            $this->flash('error', t($e->getMessage()));
+        } catch (\Throwable $e) {
+            error_log('Download folder error: ' . $e->getMessage());
+            $this->flash('error', t('The folder could not be changed. Nothing was moved.'));
+        }
+
+        $this->redirect(BASE_URL . '/downloads/manage');
+    }
+
+    /**
      * The files that actually arrived, one entry each.
      *
      * PHP hands a multiple file input over as parallel arrays rather
