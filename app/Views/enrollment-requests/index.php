@@ -64,7 +64,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                         <?php endif; ?>
                         <button class="btn btn--primary btn--sm" type="submit" title="<?= te('Creates the student (and parent) account and enrols them in this class.') ?>">&#10003; <?= te('Approve & Create Account') ?></button>
                     </form>
-                    <form method="POST" action="<?= BASE_URL ?>/enrollment-requests/<?= (int) $r['id'] ?>/reject" onsubmit="var r=prompt(<?= json_encode(te('Reason for rejecting this request:')) ?>); if(!r){return false;} this.querySelector('[name=reason]').value=r; return true;">
+                    <form method="POST" action="<?= BASE_URL ?>/enrollment-requests/<?= (int) $r['id'] ?>/reject" onsubmit="var r=prompt(<?= $e(json_encode(t('Reason for rejecting this request:'), JSON_UNESCAPED_UNICODE)) ?>); if(!r){return false;} this.querySelector('[name=reason]').value=r; return true;">
                         <?= csrfField() ?>
                         <input type="hidden" name="reason" value="">
                         <button class="btn btn--ghost btn--sm" type="submit"><?= te('Reject') ?></button>

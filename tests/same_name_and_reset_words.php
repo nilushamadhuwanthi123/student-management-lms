@@ -34,6 +34,16 @@ $asks = strpos($e, "empty(\$_POST['same_name_ok'])");
 $ok('approving an enrolment request asks too, before anything is made', $asks !== false && $asks < (int) strpos($e, 'beginTransaction()'));
 $ok('and its form has the box to tick', str_contains($read('app/Views/enrollment-requests/index.php'), 'name="same_name_ok"'));
 
+// json_encode() writes double quotes. Straight into onsubmit="..." they end the
+// attribute, the script is cut short and the button never does its job.
+$cut = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/app/Views', FilesystemIterator::SKIP_DOTS)) as $view) {
+    if (preg_match('/\son[a-z]+="[^"]*<\?= *json_encode\(/', (string) file_get_contents((string) $view))) {
+        $cut[] = basename((string) $view);
+    }
+}
+$ok('no button has its script cut short by a quote' . ($cut === [] ? '' : ' -- ' . implode(', ', $cut)), $cut === []);
+
 $a = $read('app/Controllers/AccountController.php');
 $from = (int) strpos($a, 'public function requestCode()');
 $body = substr($a, $from, (int) strpos($a, 'private function sendCode(') - $from);
