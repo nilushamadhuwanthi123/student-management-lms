@@ -15,18 +15,24 @@ class SecurityHeaders
         header('X-Frame-Options: SAMEORIGIN');
         header('X-XSS-Protection: 1; mode=block');
         header('Referrer-Policy: strict-origin-when-cross-origin');
-        header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+        // The camera for this site only: the attendance desk reads QR cards with
+        // it. Switched off here, the browser refused it whatever was allowed.
+        header('Permissions-Policy: camera=(self), microphone=(), geolocation=()');
 
         $csp = "default-src 'self'; "
             . "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; "
             . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             . "font-src 'self' https://fonts.gstatic.com; "
-            . "img-src 'self' data: https://img.youtube.com; "
+            // A seminar poster and the home page video may be a link to
+            // another site; the forms for them say so.
+            . "img-src 'self' data: https:; "
+            . "media-src 'self' https:; "
             . "connect-src 'self'; "
             // The contact page embeds a Google map per branch. Without
             // this, frame-src falls back to default-src 'self' and every
             // map renders as an empty white box.
-            . "frame-src https://www.google.com https://maps.google.com; "
+            // And the home page plays its YouTube video in one.
+            . "frame-src https://www.google.com https://maps.google.com https://www.youtube-nocookie.com; "
             . "frame-ancestors 'self'";
         header('Content-Security-Policy: ' . $csp);
 
