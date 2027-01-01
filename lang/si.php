@@ -3794,4 +3794,5 @@ return [
     'The gateway address has to start with https://. Nothing was saved.' => 'Gateway ලිපිනය https:// වලින් ආරම්භ විය යුතුය. කිසිවක් සුරැකුණේ නැත.',
     'This colour cannot be read on the menu colour above, so the site shows the menu in white or black instead. Choose a lighter or darker one.' => 'ඉහත මෙනු පාට මත මෙම පාට කියවිය නොහැකි නිසා අඩවිය මෙනුව සුදු හෝ කළු පාටින් පෙන්වයි. ලා හෝ තද පාටක් තෝරන්න.',
     '{name} did not arrive. It may be too large. Please try a smaller file.' => '{name} ලැබුණේ නැත. එය විශාල වැඩි විය හැක. කුඩා ගොනුවක් උත්සාහ කරන්න.',
+    'Something you typed is too long or not valid. Nothing was saved. Please check it and try again.' => 'ඔබ ටයිප් කළ දෙයක් දිග වැඩියි හෝ වලංගු නැත. කිසිවක් සුරැකුණේ නැත. පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
 ];

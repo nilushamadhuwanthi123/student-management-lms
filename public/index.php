@@ -115,6 +115,17 @@ if ($appDebug) {
 }
 
 set_exception_handler(function (Throwable $e) use ($appDebug): void {
+    // Something typed that the database cannot hold: a name of 300 letters, a
+    // date that is not one. That is the person's to put right, not a crash.
+    if ($e instanceof PDOException && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !headers_sent()
+        && in_array((int) ($e->errorInfo[1] ?? 0), [1264, 1265, 1292, 1366, 1406], true)) {
+        error_log('Refused by the database: ' . $e->getMessage());
+        session_flash('error', t('Something you typed is too long or not valid. Nothing was saved. Please check it and try again.'));
+        header('Location: ' . (csrfSafeReturnUrl($_SERVER['HTTP_REFERER'] ?? '') ?? BASE_URL . '/'), true, 303);
+
+        return;
+    }
+
     http_response_code(500);
 
     if ($appDebug) {

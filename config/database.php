@@ -25,7 +25,10 @@ class Database
                 PDO::ATTR_EMULATE_PREPARES   => false,
                 // Keep MySQL's NOW() on the same clock as PHP's date() (Asia/Colombo, +05:30),
                 // even when the hosting server itself runs on UTC.
-                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES $charset COLLATE {$charset}_unicode_ci, time_zone = '" . date('P') . "'",
+                // MySQL 8 refuses by default a GROUP BY that MariaDB accepts; on such a
+                // server the attendance report and the dashboard would not open.
+                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES $charset COLLATE {$charset}_unicode_ci, time_zone = '" . date('P') . "'"
+                    . ", sql_mode = REPLACE(@@sql_mode, 'ONLY_FULL_GROUP_BY', '')",
             ];
 
             try {

@@ -320,7 +320,7 @@ class SettingsController extends BaseController
         verifyCsrfToken();
 
         $userId = (int) session_get('user_id');
-        $widgets = $_POST['widgets'] ?? [];
+        $widgets = is_array($_POST['widgets'] ?? null) ? array_filter($_POST['widgets'], 'is_array') : [];
 
         try {
             foreach ($widgets as $role => $items) {
@@ -757,7 +757,7 @@ class SettingsController extends BaseController
             $smtpHost = trim((string) ($_POST['email_smtp_host'] ?? ''));
             $smtpPort = trim((string) ($_POST['email_smtp_port'] ?? ''));
             $smtpEncryption = in_array($_POST['email_smtp_encryption'] ?? '', ['', 'ssl', 'tls'], true)
-                ? (string) $_POST['email_smtp_encryption'] : '';
+                ? (string) ($_POST['email_smtp_encryption'] ?? '') : '';
             $smtpUsername = trim((string) ($_POST['email_smtp_username'] ?? ''));
             $smtpPassword = (string) ($_POST['email_smtp_password'] ?? '');
 

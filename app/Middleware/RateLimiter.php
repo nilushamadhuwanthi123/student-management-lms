@@ -32,6 +32,12 @@ class RateLimiter
         }
     }
 
+    /** The column holds 255; a very long login ID used to break the login page. */
+    private static function short(string $key): string
+    {
+        return strlen($key) <= 190 ? $key : substr($key, 0, 20) . hash('sha256', $key);
+    }
+
     /**
      * Ensure the login_attempts table exists.
      */
@@ -55,6 +61,7 @@ class RateLimiter
      */
     public function checkRateLimit(string $key, int $maxAttempts = 5, int $decayMinutes = 15): array
     {
+        $key = self::short($key);
         if ($this->useDatabase) {
             return $this->checkRateLimitDb($key, $maxAttempts, $decayMinutes);
         }
@@ -67,6 +74,7 @@ class RateLimiter
      */
     public function incrementAttempts(string $key): void
     {
+        $key = self::short($key);
         if ($this->useDatabase) {
             $this->incrementAttemptsDb($key);
             return;
@@ -80,6 +88,7 @@ class RateLimiter
      */
     public function clearAttempts(string $key): void
     {
+        $key = self::short($key);
         if ($this->useDatabase) {
             $this->clearAttemptsDb($key);
             return;
