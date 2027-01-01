@@ -45,7 +45,7 @@ $methodLabel = static fn (string $m): string => t(match ($m) { 'bank_transfer' =
             <div class="form-group"><label class="form-label" for="reference"><?= te('Reference number (optional)') ?></label>
                 <input type="text" id="reference" name="reference" class="form-control" maxlength="100"></div>
             <div class="form-group"><label class="form-label" for="slip"><?= te('Slip photo or PDF (up to 5 MB)') ?></label>
-                <input type="file" id="slip" name="slip" class="form-control" accept=".pdf,.png,.jpg,.jpeg" required></div>
+                <input type="file" id="slip" name="slip" class="form-control" data-max-mb="5" accept=".pdf,.png,.jpg,.jpeg" required></div>
             <div><button type="submit" class="btn btn--primary"><?= te('Send for review') ?></button></div>
         </form>
     </div>

@@ -29,6 +29,11 @@ foreach ([
     'app/Views/settings/ads.php'          => ['data-max-mb="3"', 'app/Services/SiteAdService.php', '> 3 * 1024 * 1024'],
     'app/Views/institutes/edit.php'       => ['data-max-mb="3"', 'app/Models/Institute.php', '> 3 * 1024 * 1024'],
     'app/Views/institutes/create.php'     => ['data-max-video-mb="35"', 'app/Models/Institute.php', '> 35 * 1024 * 1024'],
+    'app/Views/assignments/sit.php'       => ['data-max-mb="5"', 'app/Services/AttachmentService.php', 'MAX_BYTES = 5 * 1024 * 1024'],
+    'app/Views/payments/slips-family.php' => ['data-max-mb="5"', 'app/Services/AttachmentService.php', 'MAX_BYTES = 5 * 1024 * 1024'],
+    'app/Views/help/mine.php'             => ['data-max-mb="5"', 'app/Services/AttachmentService.php', 'MAX_BYTES = 5 * 1024 * 1024'],
+    'app/Views/papers/create.php'         => ['data-max-mb="15"', 'app/Controllers/PastPaperController.php', 'MAX_BYTES = 15 * 1024 * 1024'],
+    'app/Views/materials/create.php'      => ['data-max-mb="20"', 'app/Controllers/MaterialController.php', 'MAX_UPLOAD_BYTES = 20 * 1024 * 1024'],
     'app/Views/settings/site-content.php' => ['data-max-mb="3" data-max-video-mb="35"', 'app/Services/SiteContentService.php', '> 3 * 1024 * 1024'],
 ] as $view => [$says, $code, $does]) {
     $ok(basename(dirname($view)) . '/' . basename($view) . ' states the limit that is enforced', str_contains($read($view), $says) && str_contains($read($code), $does));
@@ -42,6 +47,10 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/
     }
 }
 $ok('no page asks for the role by the wrong name' . ($wrong === [] ? '' : ' -- ' . implode(', ', $wrong)), $wrong === []);
+$enrol = $read('app/Controllers/EnrollmentController.php');
+$store = substr($enrol, (int) strpos($enrol, 'public function store('), 5200);
+$ok('the public enrolment form gives back what was typed', substr_count($store, '$this->backToForm();') === 3 && str_contains($read('app/Views/public/enroll.php'), 'enroll') && str_contains($enrol, "session_get_flash('enroll_typed')"));
+$ok('and says at once that a slip is too large', str_contains($read('app/Views/public/enroll.php'), "getElementById('en-slip').addEventListener('change'"));
 $ok('what is put on the calendar can be taken off again', str_contains($read('app/Views/calendar/index.php'), "/cancel\""));
 $ok('editing a user says when the email is taken', str_contains($read('app/Controllers/UserController.php'), "\$taken ? 'This email address is already in use.'"));
 

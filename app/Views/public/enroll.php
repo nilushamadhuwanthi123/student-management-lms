@@ -140,5 +140,27 @@ require __DIR__ . '/_site.php';
 
     branchSel.addEventListener('change', function () { loadClasses(this.value, null); });
     if (branchSel.value) { loadClasses(branchSel.value, presetClass); }
+
+    // Sent back to put something right: fill in again what was typed.
+    var typed = <?= json_encode((object) array_diff_key($typed ?? [], ['institute_id' => 1, 'class_id' => 1]), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>;
+    Object.keys(typed).forEach(function (name) {
+        var box = branchSel.form.elements[name];
+        if (box && typed[name] !== '') { box.value = typed[name]; }
+    });
+
+    // A slip the office cannot take is turned away when it is picked, not
+    // after a long upload from a phone.
+    document.getElementById('en-slip').addEventListener('change', function () {
+        var f = this.files && this.files[0];
+        if (!f) { return; }
+        var wrong = '';
+        if (!(f.type ? /^(image\/(jpeg|png)|application\/pdf)$/.test(f.type) : /\.(jpe?g|png|pdf)$/i.test(f.name))) {
+            wrong = <?= json_encode(t('Only PDF, PNG and JPG files can be attached.'), JSON_UNESCAPED_UNICODE) ?>;
+        } else if (f.size > 5 * 1024 * 1024) {
+            wrong = <?= json_encode(t('That file is {got} MB. The most this server accepts here is {cap} MB, so it would fail part way. Compress it or trim it first.'), JSON_UNESCAPED_UNICODE) ?>
+                .replace('{got}', Math.round(f.size / 104857.6) / 10).replace('{cap}', 5);
+        }
+        if (wrong !== '') { this.value = ''; alert(wrong); }
+    });
 })();
 </script>

@@ -36,7 +36,10 @@ class EnrollmentController extends BaseController
     public function form(): void
     {
         $branches = $this->publicBranches();
-        $preset = $this->publicClass((int) ($_GET['class'] ?? 0));
+        // Sent back with something to put right: what was typed comes along.
+        $typed = session_get_flash('enroll_typed');
+        $typed = is_array($typed) ? $typed : [];
+        $preset = $this->publicClass((int) ($typed['class_id'] ?? $_GET['class'] ?? 0));
 
         $this->view('public/enroll', [
             'pageTitle'       => t('Enrol now') . ' | ' . t('Science classes'),
@@ -45,6 +48,7 @@ class EnrollmentController extends BaseController
             'branches'        => $branches,
             'presetClassId'   => $preset['id'] ?? null,
             'presetInstituteId' => $preset['institute_id'] ?? null,
+            'typed'           => $typed,
         ], 'layouts/public');
     }
 
@@ -110,18 +114,18 @@ class EnrollmentController extends BaseController
             || ($paidOn !== '' && ($paidTs === false || $paidTs > time() + 86400))
         ) {
             $this->flash('error', t('Please check the branch, class, student and guardian details, and the payment date.'));
-            $this->redirect('/enroll');
+            $this->backToForm();
         }
 
         try {
             $file = (new AttachmentService())->store($_FILES['slip'] ?? null, 'enrollment');
         } catch (\RuntimeException $e) {
             $this->flash('error', t($e->getMessage()));
-            $this->redirect('/enroll');
+            $this->backToForm();
         }
         if ($file === null) {
             $this->flash('error', t('Attach a photo or PDF of the bank deposit slip.'));
-            $this->redirect('/enroll');
+            $this->backToForm();
         }
 
         $this->db->prepare(
@@ -142,6 +146,18 @@ class EnrollmentController extends BaseController
         $this->notifyReviewers($instituteId, (int) $this->db->lastInsertId(), $studentName);
 
         $this->flash('success', t('Thank you! Your enrolment request and slip have been sent to the branch office for review.'));
+        $this->redirect('/enroll');
+    }
+
+    /** The enrolment form again, with everything that was typed but the slip. */
+    private function backToForm(): never
+    {
+        $typed = [];
+        foreach (['institute_id', 'class_id', 'student_name', 'date_of_birth', 'guardian_name', 'guardian_phone', 'guardian_email',
+                  'address', 'scholarship_type', 'amount', 'paid_on', 'bank_name', 'bank_reference'] as $k) {
+            $typed[$k] = is_string($_POST[$k] ?? null) ? mb_substr($_POST[$k], 0, 500) : '';
+        }
+        session_flash('enroll_typed', $typed);
         $this->redirect('/enroll');
     }
 

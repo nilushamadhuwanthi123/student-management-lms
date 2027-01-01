@@ -167,7 +167,7 @@ $k = $kinds[$kind] ?? null;
                         <?= htmlspecialchars($k['label'], ENT_QUOTES, 'UTF-8') ?> <span style="color:var(--danger);">*</span>
                     </label>
                     <input type="file" id="material_file" name="material_file" class="form-control" required
-                           accept=".pdf,.png,.jpg,.jpeg">
+                           data-max-mb="20" accept=".pdf,.png,.jpg,.jpeg">
                     <small class="text-muted"><?= htmlspecialchars($k['help'], ENT_QUOTES, 'UTF-8') ?></small>
                 </div>
 
@@ -191,7 +191,7 @@ $k = $kinds[$kind] ?? null;
                 <div class="form-group">
                     <label class="form-label" for="material_file"><?= te('Upload a file') ?></label>
                     <input type="file" id="material_file" name="material_file" class="form-control"
-                           accept=".pdf,.png,.jpg,.jpeg">
+                           data-max-mb="20" accept=".pdf,.png,.jpg,.jpeg">
                     <small class="text-muted">
                         <?= te('PDF, PNG or JPG, up to 20 MB. Put larger videos on a link instead.') ?>
                     </small>

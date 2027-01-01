@@ -61,7 +61,7 @@ $overdue = $a['due_at'] < $now;
                 <?php if ((int) $a['allow_file'] === 1): ?>
                 <div class="form-group">
                     <label class="form-label" for="attachment"><?= te('Attach a photo or PDF (up to 5 MB)') ?></label>
-                    <input type="file" id="attachment" name="attachment" class="form-control" accept=".pdf,.png,.jpg,.jpeg,image/png,image/jpeg,application/pdf">
+                    <input type="file" id="attachment" name="attachment" class="form-control" data-max-mb="5" accept=".pdf,.png,.jpg,.jpeg,image/png,image/jpeg,application/pdf">
                 </div>
                 <?php endif; ?>
                 <div><button type="submit" class="btn btn--primary"><?= $sub ? te('Update my hand-in') : te('Hand it in') ?></button></div>

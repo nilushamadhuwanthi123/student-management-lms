@@ -44,7 +44,7 @@ $tone = static fn (string $s): string => match ($s) { 'answered' => 'var(--succe
             </div>
             <div class="form-group">
                 <label class="form-label" for="attachment"><?= te('Attach a photo or PDF (up to 5 MB)') ?></label>
-                <input type="file" id="attachment" name="attachment" class="form-control" accept=".pdf,.png,.jpg,.jpeg">
+                <input type="file" id="attachment" name="attachment" class="form-control" data-max-mb="5" accept=".pdf,.png,.jpg,.jpeg">
             </div>
             <div><button type="submit" class="btn btn--primary"><?= te('Send') ?></button></div>
         </div>

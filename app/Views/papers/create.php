@@ -41,9 +41,9 @@ $h = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                 <?php foreach ($topics as $tp): ?><option value="<?= (int) $tp['id'] ?>"><?= $h(TopicService::label($tp)) ?></option><?php endforeach; ?></select></div>
         <?php endif; ?>
         <div class="form-group" style="margin:0;"><label class="form-label" for="paper_file"><?= te('Paper') ?> *</label>
-            <input type="file" id="paper_file" name="paper_file" accept=".pdf,.png,.jpg,.jpeg" required class="form-control"></div>
+            <input type="file" id="paper_file" name="paper_file" data-max-mb="15" accept=".pdf,.png,.jpg,.jpeg" required class="form-control"></div>
         <div class="form-group" style="margin:0;"><label class="form-label" for="answers_file"><?= te('Marking scheme (optional)') ?></label>
-            <input type="file" id="answers_file" name="answers_file" accept=".pdf,.png,.jpg,.jpeg" class="form-control">
+            <input type="file" id="answers_file" name="answers_file" data-max-mb="15" accept=".pdf,.png,.jpg,.jpeg" class="form-control">
             <label style="display:flex; gap:.5rem; align-items:center; margin-top:.5rem;"><input type="checkbox" name="show_answers" value="1"> <?= te('Students may see the marking scheme now') ?></label></div>
         <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
             <button type="submit" name="action" value="publish" class="btn btn--primary"><?= te('Publish') ?></button>

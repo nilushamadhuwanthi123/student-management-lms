@@ -827,6 +827,7 @@ if (session_get('user_role') === 'super_admin') {
         var say = <?= json_encode([
             'size' => t('That file is {got} MB. The most this server accepts here is {cap} MB, so it would fail part way. Compress it or trim it first.'),
             'kind' => t('Photo must be a JPG, PNG or WEBP image.'),
+            'paper' => t('Only PDF, PNG and JPG files can be attached.'),
             'many' => t('Too many at once. Choose up to {n} files, {cap} MB in all, and save. Then add the rest.'),
         ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
         var mb = function (n) { return Math.round(n / 104857.6) / 10; };
@@ -845,6 +846,8 @@ if (session_get('user_role') === 'super_admin') {
                 if (input.accept === 'image/jpeg,image/png,image/webp'
                     && !(f.type ? /^image\/(jpeg|png|webp)$/.test(f.type) : /\.(jpe?g|png|webp)$/i.test(f.name))) {
                     wrong = say.kind;
+                } else if (input.accept.indexOf('.pdf') === 0 && !/\.(pdf|jpe?g|png)$/i.test(f.name)) {
+                    wrong = say.paper;
                 } else if (f.size > limit) {
                     wrong = say.size.replace('{got}', mb(f.size)).replace('{cap}', mb(limit));
                 }

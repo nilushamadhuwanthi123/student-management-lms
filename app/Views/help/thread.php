@@ -53,7 +53,7 @@ $closed = in_array($t['status'], ['closed'], true);
         <?= csrfField() ?>
         <textarea name="body" class="form-control" rows="4" required placeholder="<?= te('Write a reply...') ?>"></textarea>
         <div style="display:flex; gap:.6rem; flex-wrap:wrap; align-items:center;">
-            <input type="file" name="attachment" class="form-control" accept=".pdf,.png,.jpg,.jpeg" style="max-width:320px;">
+            <input type="file" name="attachment" class="form-control" data-max-mb="5" accept=".pdf,.png,.jpg,.jpeg" style="max-width:320px;">
             <button type="submit" class="btn btn--primary"><?= te('Send reply') ?></button>
         </div>
     </form>
