@@ -66,16 +66,16 @@ require __DIR__ . '/_site.php';
 ?>
 <section class="ts-hero" style="padding:5.6rem 0 3rem;">
     <div class="ts-wrap">
-        <div class="ts-eyebrow"><?= $e($sc->get('events_eyebrow')) ?></div>
-        <h1 style="max-width:22ch;"><?= $e($sc->get('events_title')) ?></h1>
-        <p><?= $e($sc->get('events_text')) ?></p>
+        <div class="ts-eyebrow"><?= $e(\App\Services\PublicSite::content('events_eyebrow')) ?></div>
+        <h1 style="max-width:22ch;"><?= $e(\App\Services\PublicSite::content('events_title')) ?></h1>
+        <p><?= $e(\App\Services\PublicSite::content('events_text')) ?></p>
     </div>
 </section>
 
 <section class="ts-section">
     <div class="ts-wrap">
         <?php if ($events === [] && $pastEvents === []): ?>
-            <p class="ts-muted"><?= $e($sc->get('events_empty_text')) ?></p>
+            <p class="ts-muted"><?= $e(\App\Services\PublicSite::content('events_empty_text')) ?></p>
         <?php endif; ?>
 
         <?php if ($events !== []): ?>

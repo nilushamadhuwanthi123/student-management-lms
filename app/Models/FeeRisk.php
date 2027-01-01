@@ -136,96 +136,104 @@ class FeeRisk extends BaseModel
         ]);
     }
 
-    // ─── Cron-like evaluation ────────────────────────────────────────
+    // ─── Who owes how much ───────────────────────────────────────────
+
+    /** The three numbers from Settings > Deactivation, and whether it may act by itself. */
+    public function limits(): array
+    {
+        $set = [];
+        foreach ($this->query("SELECT setting_key, setting_value FROM deactivation_settings")->fetchAll() as $row) {
+            $set[$row['setting_key']] = $row['setting_value'];
+        }
+
+        return [
+            'grace' => max(1, (int) ($set['grace_period_months'] ?? 1)),
+            'high'  => max(1, (int) ($set['high_risk_months'] ?? 2)),
+            'auto'  => max(1, (int) ($set['auto_deactivation_months'] ?? 3)),
+            'on'    => ($set['auto_deactivation_on'] ?? '0') === '1',
+        ];
+    }
 
     /**
-     * Evaluate all active students against deactivation settings
-     * and update risk states accordingly.
+     * Where every student who owes something stands now.
      *
-     * deactivation_settings is a key-value table (setting_key / setting_value):
-     *   - grace_period_months
-     *   - high_risk_months
-     *   - auto_deactivation_months
+     * Only a month that was billed, is late (see PaymentDueService) and is
+     * still not paid counts. Counting "no payment found" instead made a child
+     * who joined this week look three months behind.
+     *
+     * @return list<array<string, mixed>> student_id, class_id, full_name, student_id_display, class_name, months, balance, state
+     */
+    public function standing(?int $studentId = null): array
+    {
+        $limits = $this->limits();
+        $cutoff = (int) date('j') >= (new \App\Services\PaymentDueService())->dueDay()
+            ? date('Y-m-01')
+            : date('Y-m-01', strtotime('first day of last month'));
+
+        $rows = $this->query(
+            "SELECT p.student_id, p.class_id, s.full_name, s.student_id_display, c.class_name,
+                    COUNT(DISTINCT p.month_year) AS months, SUM(p.amount_due - p.amount_paid) AS balance
+               FROM payments p
+         INNER JOIN students s ON s.id = p.student_id AND s.status = 'active'
+         INNER JOIN classes c ON c.id = p.class_id
+         INNER JOIN enrollments e ON e.student_id = p.student_id AND e.class_id = p.class_id
+                                 AND e.enrollment_status = 'active' AND COALESCE(e.scholarship_type, '') <> 'free_card'
+              WHERE p.payment_status IN ('pending', 'overdue') AND p.month_year <= :cutoff
+                AND p.amount_due > p.amount_paid" . ($studentId !== null ? ' AND p.student_id = ' . $studentId : '') . "
+           GROUP BY p.student_id, p.class_id, s.full_name, s.student_id_display, c.class_name
+           ORDER BY months DESC, s.full_name ASC",
+            [':cutoff' => $cutoff]
+        )->fetchAll();
+
+        foreach ($rows as &$r) {
+            $m = (int) $r['months'];
+            $r['state'] = $m >= $limits['auto'] ? 'deactivated' : ($m >= $limits['high'] ? 'high_risk' : ($m >= $limits['grace'] ? 'grace' : 'safe'));
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Write today's standing down, for one student or for all.
+     *
+     * A student is only switched off when Settings says the system may do it
+     * by itself, and only at the moment the limit is reached: one the office
+     * has switched back on is not switched off again the next night.
      *
      * @return array{grace: int, high_risk: int, deactivations: int}
      */
-    public function checkAndUpdateRiskStates(): array
+    public function checkAndUpdateRiskStates(?int $studentId = null): array
     {
-        // Load thresholds from deactivation_settings (key-value table)
-        $settingsRows = $this->query("SELECT setting_key, setting_value FROM deactivation_settings")->fetchAll();
-        $settings = [];
-        foreach ($settingsRows as $row) {
-            $settings[$row['setting_key']] = $row['setting_value'];
+        $counters = ['grace' => 0, 'high_risk' => 0, 'deactivations' => 0];
+        $mayAct = $studentId === null && $this->limits()['on'];
+        $now = [];
+        foreach ($this->standing($studentId) as $r) {
+            $now[$r['student_id'] . ':' . $r['class_id']] = $r['state'];
         }
 
-        $graceThreshold        = (int) ($settings['grace_period_months'] ?? 1);
-        $highRiskThreshold     = (int) ($settings['high_risk_months'] ?? 2);
-        $deactivationThreshold = (int) ($settings['auto_deactivation_months'] ?? 3);
+        $known = [];
+        foreach ($this->query("SELECT student_id, class_id, risk_state, temp_access_until FROM {$this->table}" . ($studentId !== null ? " WHERE student_id = {$studentId}" : ''))->fetchAll() as $row) {
+            $known[$row['student_id'] . ':' . $row['class_id']] = $row;
+            $now[$row['student_id'] . ':' . $row['class_id']] ??= 'safe';
+        }
 
-        $currentMonth = date('Y-m-01');
-        $counters = ['grace' => 0, 'high_risk' => 0, 'deactivations' => 0];
-
-        // Get all active enrollments
-        $sql = "SELECT e.student_id, e.class_id, c.monthly_fee, e.scholarship_type
-                FROM enrollments e
-                INNER JOIN classes c ON e.class_id = c.id
-                INNER JOIN students s ON e.student_id = s.id
-                WHERE e.enrollment_status = 'active' AND s.status = 'active'";
-        $enrollments = $this->query($sql)->fetchAll();
-
-        foreach ($enrollments as $enr) {
-            // Count consecutive unpaid months working backwards
-            $monthsOverdue = 0;
-            $checkDate = new \DateTime($currentMonth);
-
-            for ($m = 0; $m < $deactivationThreshold + 1; $m++) {
-                $my = $checkDate->format('Y-m-01');
-                $paid = $this->query(
-                    "SELECT id FROM payments
-                     WHERE student_id = :sid AND class_id = :cid
-                       AND month_year = :my AND payment_status = 'paid'
-                     LIMIT 1",
-                    [':sid' => $enr['student_id'], ':cid' => $enr['class_id'], ':my' => $my]
-                )->fetch();
-
-                if (!$paid) {
-                    $monthsOverdue++;
-                } else {
-                    break;
-                }
-                $checkDate->modify('-1 month');
+        foreach ($now as $key => $state) {
+            [$sid, $cid] = array_map('intval', explode(':', $key));
+            $was = $known[$key]['risk_state'] ?? 'safe';
+            if ($was === 'temporary_access' && (string) ($known[$key]['temp_access_until'] ?? '') >= date('Y-m-d')) {
+                continue;
             }
-
-            // Determine new state
-            if ($monthsOverdue >= $deactivationThreshold) {
-                $newState = 'deactivated';
-            } elseif ($monthsOverdue >= $highRiskThreshold) {
-                $newState = 'high_risk';
-            } elseif ($monthsOverdue >= $graceThreshold) {
-                $newState = 'grace';
-            } else {
-                $newState = 'safe';
+            // "deactivated" is written down only when it has been done.
+            $write = $state === 'deactivated' && !$mayAct && $was !== 'deactivated' ? 'high_risk' : $state;
+            if ($write === $was) {
+                continue;
             }
-
-            // Get current state to detect transitions
-            $current = $this->getByStudentAndClass($enr['student_id'], $enr['class_id']);
-            $currentState = $current['risk_state'] ?? 'safe';
-
-            if ($newState !== $currentState) {
-                $this->updateState($enr['student_id'], $enr['class_id'], $newState);
-
-                if ($newState === 'grace') {
-                    $counters['grace']++;
-                } elseif ($newState === 'high_risk') {
-                    $counters['high_risk']++;
-                } elseif ($newState === 'deactivated') {
-                    $counters['deactivations']++;
-                    // Also deactivate the student record
-                    $this->query(
-                        "UPDATE students SET status = 'deactivated', updated_at = NOW() WHERE id = :id",
-                        [':id' => $enr['student_id']]
-                    );
-                }
+            $this->updateState($sid, $cid, $write);
+            if ($write === 'grace' || $write === 'high_risk') {
+                $counters[$write]++;
+            } elseif ($write === 'deactivated') {
+                $done = $this->query("UPDATE students SET status = 'deactivated', updated_at = NOW() WHERE id = :id AND status = 'active'", [':id' => $sid]);
+                $counters['deactivations'] += $done->rowCount();
             }
         }
 

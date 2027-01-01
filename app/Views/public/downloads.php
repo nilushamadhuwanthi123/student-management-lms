@@ -165,16 +165,16 @@ $renderFolder = static function (array $folder, int $depth, bool $openDefault, s
 ?>
 <section class="ts-hero" style="padding:5.6rem 0 3rem;">
     <div class="ts-wrap">
-        <div class="ts-eyebrow"><?= $e($sc->get('downloads_eyebrow')) ?></div>
-        <h1 style="max-width:22ch;"><?= $e($sc->get('downloads_title')) ?></h1>
-        <p><?= $e($sc->get('downloads_text')) ?></p>
+        <div class="ts-eyebrow"><?= $e(\App\Services\PublicSite::content('downloads_eyebrow')) ?></div>
+        <h1 style="max-width:22ch;"><?= $e(\App\Services\PublicSite::content('downloads_title')) ?></h1>
+        <p><?= $e(\App\Services\PublicSite::content('downloads_text')) ?></p>
     </div>
 </section>
 
 <section class="ts-section">
     <div class="ts-wrap" style="max-width:860px;">
         <?php if ($totalItems === 0): ?>
-            <p class="ts-muted"><?= $e($sc->get('downloads_empty_text')) ?></p>
+            <p class="ts-muted"><?= $e(\App\Services\PublicSite::content('downloads_empty_text')) ?></p>
         <?php else: ?>
         <div class="ts-dl-folders">
             <?php

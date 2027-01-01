@@ -193,7 +193,7 @@
            is actually there. */
         h1:empty, h2:empty, h3:empty, h4:empty, h5:empty, h6:empty,
         p:empty, li:empty, blockquote:empty,
-        .ts-rich:empty, .ts-lead:empty, .ts-kicker:empty,
+        .ts-rich:empty, .ts-lead:empty, .ts-kicker:empty, .ts-eyebrow:empty,
         .ts-section__title:empty, .ts-section__text:empty,
         .ts-card__title:empty, .ts-card__text:empty {
             display: none !important;
@@ -230,7 +230,7 @@
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
     <link rel="dns-prefetch" href="https://fonts.gstatic.com">
     <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Playfair+Display:wght@<?= $__p::content('theme_font') === 'playfair' ? '400;500;600;700' : '600;700' ?><?= $__p::content('theme_font') === 'poppins' ? '&family=Poppins:wght@400;500;600;700;800' : '' ?>&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>

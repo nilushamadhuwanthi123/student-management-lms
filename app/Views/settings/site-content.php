@@ -206,8 +206,7 @@ $stored = static function (array $values, string $key, string $lang): string {
                 $type = $field['type'] ?? SiteContentService::TYPE_TEXT;
                 // Wording can be hidden one line at a time; a colour or a
                 // number cannot, so it gets no eye.
-                $canHide = $type === SiteContentService::TYPE_TEXT
-                        || $type === SiteContentService::TYPE_RICHTEXT;
+                $canHide = in_array($key, SiteContentService::textKeys(), true);
                 $isHidden = $canHide && !empty($hidden[$key]);
                 ?>
                 <div class="form-group sc-field<?= $isHidden ? ' is-hidden-text' : '' ?>">
@@ -687,12 +686,38 @@ $stored = static function (array $values, string $key, string $lang): string {
         return el ? String(el.value || '').trim() : '';
     }
 
+    var navBox = document.getElementById('field_theme_nav_text_<?= $e($baseLang) ?>');
+    var navWarning = null;
+    if (navBox) {
+        navWarning = document.createElement('div');
+        navWarning.className = 'form-hint';
+        navWarning.style.color = 'var(--danger)';
+        navWarning.hidden = true;
+        navWarning.textContent = <?= json_encode(t('This colour cannot be read on the menu colour above, so the site shows the menu in white or black instead. Choose a lighter or darker one.'), JSON_UNESCAPED_UNICODE) ?>;
+        navBox.closest('.sc-field').appendChild(navWarning);
+    }
+
+    function contrast(a, b) {
+        function lum(h) {
+            if (!/^#[0-9A-Fa-f]{6}$/.test(h)) { return null; }
+            var v = [1, 3, 5].map(function (i) { var c = parseInt(h.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+            return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+        }
+        var x = lum(a), y = lum(b);
+        return x === null || y === null ? 21 : (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+
     function liveDraw() {
         if (!live) { return; }
         for (var varName in liveMap) {
             var v = liveRead(liveMap[varName]);
             if (/^#[0-9A-Fa-f]{6}$/.test(v)) { live.style.setProperty(varName, v); }
         }
+        // The site swaps a menu colour nobody could read for white or black.
+        // Say so here, or the choice looks as if it had been ignored.
+        var unreadable = contrast(liveRead('theme_nav_text'), liveRead('theme_nav_bg')) < 3;
+        if (navWarning) { navWarning.hidden = !unreadable; }
+
         var r = parseInt(liveRead('theme_radius'), 10);
         if (!isNaN(r)) { live.style.setProperty('--r', r + 'px'); }
 

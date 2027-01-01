@@ -126,7 +126,20 @@ class SettingsController extends BaseController
         $this->view('settings/deactivation', [
             'pageTitle' => 'Deactivation Settings',
             'settings'  => $deactivationSettings,
+            'standing'  => $this->whoOwes(),
         ]);
+    }
+
+    /** @return list<array<string, mixed>> students the three numbers apply to today */
+    private function whoOwes(): array
+    {
+        try {
+            return array_values(array_filter((new \FeeRisk())->standing(), static fn (array $r): bool => $r['state'] !== 'safe'));
+        } catch (\Throwable $e) {
+            error_log('Fee standing unavailable: ' . $e->getMessage());
+
+            return [];
+        }
     }
 
     /**
@@ -170,6 +183,7 @@ class SettingsController extends BaseController
                 'grace_period_months'      => $grace,
                 'high_risk_months'         => $high,
                 'auto_deactivation_months' => $auto,
+                'auto_deactivation_on'     => empty($_POST['auto_deactivation_on']) ? '0' : '1',
             ], $userId);
             $this->logAudit('update_deactivation_settings', 'settings', 0);
             $this->flash('success', t('Deactivation settings updated successfully.'));
@@ -644,6 +658,11 @@ class SettingsController extends BaseController
             if ($provider !== '' && !isset(\App\Services\SmsService::PROVIDERS[$provider])) {
                 throw new \InvalidArgumentException(t('Choose one of the listed gateways.'));
             }
+            $address = trim((string) ($_POST['sms_custom_url'] ?? ''));
+            if ($address !== '' && !preg_match('#^https://[^\s/]+#i', $address)) {
+                // It used to be saved, and then no message was ever sent.
+                throw new \InvalidArgumentException(t('The gateway address has to start with https://. Nothing was saved.'));
+            }
 
             $this->settingModel->set($keys::KEY_ENABLED, empty($_POST['sms_enabled']) ? '0' : '1', $userId);
             $this->settingModel->set($keys::KEY_PROVIDER, $provider, $userId);
@@ -904,7 +923,13 @@ class SettingsController extends BaseController
 
         try {
             foreach (\App\Services\SiteContentService::FIELDS as $key => $field) {
-                if (($field['type'] ?? 'text') === \App\Services\SiteContentService::TYPE_IMAGE) {
+                // "media" is the teacher's photo or video. It was left out here,
+                // so that one upload was dropped while the page said "updated".
+                if (in_array($field['type'] ?? 'text', [\App\Services\SiteContentService::TYPE_IMAGE, \App\Services\SiteContentService::TYPE_MEDIA], true)) {
+                    $problem = (int) ($_FILES['images']['error'][$key] ?? UPLOAD_ERR_NO_FILE);
+                    if ($problem !== UPLOAD_ERR_OK && $problem !== UPLOAD_ERR_NO_FILE) {
+                        throw new \InvalidArgumentException(t('{name} did not arrive. It may be too large. Please try a smaller file.', ['name' => t((string) $field['label'])]));
+                    }
                     if (!empty($_FILES['images']['name'][$key]) && ($_FILES['images']['error'][$key] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
                         $file = [
                             'tmp_name' => $_FILES['images']['tmp_name'][$key],

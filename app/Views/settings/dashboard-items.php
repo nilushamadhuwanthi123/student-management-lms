@@ -12,8 +12,8 @@ $roles = [
     'coordinator' => 'Coordinator',
     'staff'       => 'Staff',
     'teacher'     => 'Teacher',
-    'student'     => 'Student',
-    'parent'      => 'Parent / Guardian',
+    // Students and parents have a home page of their own, with none of
+    // these on it. What they see is under Feature Visibility.
 ];
 
 $widgetsList = \Setting::DASHBOARD_WIDGETS;
@@ -28,7 +28,7 @@ $currentVisibility = $widgetsByRole[$selectedRole] ?? [];
 <div class="page-header">
     <div>
         <h1 class="page-header__title"><?= te('Dashboard Items Configuration') ?></h1>
-        <p class="text-sm text-muted"><?= te('Configure Show/Hide visibility for all 16 dashboard widgets per user role') ?></p>
+        <p class="text-sm text-muted"><?= te('Choose what each role sees on its dashboard.') ?></p>
     </div>
 </div>
 

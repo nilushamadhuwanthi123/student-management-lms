@@ -52,7 +52,7 @@ if (!function_exists('site_days')) {
 .ts-form input, .ts-form select, .ts-form textarea { width: 100%; padding: .65rem .75rem; border: 1px solid var(--border, #CBD5E1); border-radius: 10px; font: inherit; background: var(--surface, #fff); color: var(--text, var(--ts-nav-bg)); box-sizing: border-box; }
 .ts-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 /* ---- v3: teacher-centred design ---------------------------------- */
-.public-layout, .public-layout input, .public-layout select, .public-layout textarea, .public-layout button { font-family: 'Inter', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.public-layout, .public-layout input, .public-layout select, .public-layout textarea, .public-layout button { font-family: var(--ts-font-body, 'Inter', 'Noto Sans Sinhala', system-ui, sans-serif); }
 :lang(si) .ts-hero h1, :lang(si) .ts-section h2 { line-height: 1.35; letter-spacing: 0; }
 .ts-hero { position: relative; overflow: hidden; padding: 6.8rem 0 4.2rem; background: radial-gradient(1200px 600px at 85% 20%, rgba(250,204,21,.18), transparent 60%), radial-gradient(900px 500px at 0% 100%, rgba(var(--secondary-solid-rgb), .45), transparent 60%), linear-gradient(135deg, var(--ts-nav-bg) 0%, var(--primary-solid) 55%, var(--primary-solid) 100%); }
 .ts-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .09; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 22px 22px; }
@@ -62,7 +62,7 @@ if (!function_exists('site_days')) {
 .ts-eyebrow { display: inline-flex; align-items: center; gap: .5rem; font-size: .9rem; font-weight: 600; letter-spacing: .02em; color: #FDE68A !important; margin-bottom: .9rem; }
 .ts-eyebrow::before { content: ''; width: 28px; height: 2px; background: #FACC15; border-radius: 2px; }
 .ts-hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 800; }
-.ts-hero h1 .ts-name { display: block; position: relative; font-family: 'Playfair Display', 'Noto Sans Sinhala', Georgia, serif; font-weight: 700; color: #FDE9B0 !important; letter-spacing: .01em; }
+.ts-hero h1 .ts-name { display: block; position: relative; font-family: var(--ts-font-head, 'Playfair Display', Georgia, serif); font-weight: 700; color: #FDE9B0 !important; letter-spacing: .01em; }
 .ts-hero h1 .ts-name::after { content: ''; display: block; width: 64px; height: 3px; margin-top: .55rem; border-radius: 3px; background: #FACC15; }
 .ts-honor { display: inline-block; vertical-align: middle; font-family: 'Inter', sans-serif; font-size: .38em; font-weight: 700; letter-spacing: .04em; color: var(--ts-nav-bg) !important; background: #FACC15; border-radius: 6px; padding: .3em .6em; margin-left: .4em; box-shadow: 0 6px 16px -8px rgba(0,0,0,.4); }
 .ts-honor--dark { font-size: .72em; background: #FACC15; box-shadow: none; }

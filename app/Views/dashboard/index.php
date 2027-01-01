@@ -243,7 +243,7 @@ $displayName = htmlspecialchars($user['full_name'] ?? $user['name'] ?? 'User', E
     <?php endif; ?>
 
     <!-- 12. Today Classes & 15. Upcoming Classes -->
-    <?php if ($canSee('today_classes') || $canSee('upcoming_classes')): ?>
+    <?php if ($canSee('today_classes')): ?>
     <div class="card">
         <h3 style="margin-bottom:0.75rem; font-size:1rem;"><?= te('Classes Scheduled for Today') ?> (<?= lang_date('l') ?>)</h3>
         <?php if (!empty($widgets['today_classes'])): ?>
@@ -266,6 +266,27 @@ $displayName = htmlspecialchars($user['full_name'] ?? $user['name'] ?? 'User', E
             </div>
         <?php else: ?>
             <div class="text-sm text-muted"><?= te('No classes scheduled for today.') ?></div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($canSee('upcoming_classes')): ?>
+    <div class="card">
+        <h3 style="margin-bottom:0.75rem; font-size:1rem;"><?= te('Upcoming Classes') ?></h3>
+        <?php if (!empty($widgets['upcoming_classes'])): ?>
+            <div style="display:flex; flex-direction:column; gap:0.6rem;">
+                <?php foreach (array_slice($widgets['upcoming_classes'], 0, 5) as $uc): ?>
+                    <div style="padding:0.5rem 0.75rem; background:var(--surface-sunken); border-radius:var(--radius-sm); border-left:3px solid var(--secondary); display:flex; justify-content:space-between; align-items:center; gap:.5rem;">
+                        <div>
+                            <div style="font-weight:600; font-size:0.875rem;"><?= htmlspecialchars($uc['class_name'], ENT_QUOTES, 'UTF-8') ?></div>
+                            <div class="text-xs text-muted"><?= htmlspecialchars((string) ($uc['institute_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></div>
+                        </div>
+                        <span class="badge badge--teal" style="font-size:0.7rem;"><?= htmlspecialchars((string) ($uc['when'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <div class="text-sm text-muted"><?= te('No upcoming classes.') ?></div>
         <?php endif; ?>
     </div>
     <?php endif; ?>

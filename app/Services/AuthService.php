@@ -274,7 +274,9 @@ class AuthService
             $stmt = $db->prepare($sql);
             $stmt->execute([
                 ':user_id'    => $userId,
-                ':user_type'  => $userType,
+                // The column has no "unknown": on a strict server the whole
+                // record of a failed login was lost.
+                ':user_type'  => in_array($userType, ['user', 'student', 'parent'], true) ? $userType : 'system',
                 ':user_role'  => $userRole,
                 ':action'     => $action,
                 ':ip_address' => $ipAddress,

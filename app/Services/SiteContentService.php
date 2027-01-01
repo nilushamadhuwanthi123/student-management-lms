@@ -148,9 +148,9 @@ final class SiteContentService
 
     /** Heading/body font pairings a theme may select. */
     public const FONTS = [
-        'inter'    => ['Inter (clean, the current one)', "'Inter', system-ui, sans-serif", "'Playfair Display', Georgia, serif"],
-        'poppins'  => ['Poppins (rounded, friendly)', "'Poppins', system-ui, sans-serif", "'Poppins', system-ui, sans-serif"],
-        'playfair' => ['Playfair (formal, traditional)', "'Inter', system-ui, sans-serif", "'Playfair Display', Georgia, serif"],
+        'inter'    => ['Inter (clean, the current one)', "'Inter', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", "'Playfair Display', 'Noto Sans Sinhala', Georgia, serif"],
+        'poppins'  => ['Poppins (rounded, friendly)', "'Poppins', 'Noto Sans Sinhala', system-ui, sans-serif", "'Poppins', 'Noto Sans Sinhala', system-ui, sans-serif"],
+        'playfair' => ['Playfair (formal, traditional)', "'Playfair Display', 'Noto Sans Sinhala', Georgia, serif", "'Playfair Display', 'Noto Sans Sinhala', Georgia, serif"],
     ];
 
     public const PALETTES = [
@@ -1431,6 +1431,11 @@ final class SiteContentService
         $keys = [];
         foreach (self::FIELDS as $key => $field) {
             $type = $field['type'] ?? self::TYPE_TEXT;
+            // Emptying these three is what switches them off; an eye beside
+            // a date hid nothing.
+            if (in_array($key, ['teacher_name_override', 'season_from', 'season_to'], true)) {
+                continue;
+            }
             if ($type === self::TYPE_TEXT || $type === self::TYPE_RICHTEXT) {
                 $keys[] = $key;
             }

@@ -2,8 +2,8 @@
 
 /**
  * Every timed job in one run: scheduled notices whose time has come,
- * calendar reminders (tests, quizzes, extra classes), and any published
- * seminar not yet announced.
+ * calendar reminders (tests, quizzes, extra classes), any published seminar
+ * not yet announced, and once a day who owes how much (see TimedJobs).
  *
  * Schedule this ONE script every ten minutes -- Windows Task Scheduler on
  * the office computer, or cron on a web host:
@@ -28,33 +28,18 @@ define('BASE_PATH', dirname(__DIR__));
 require_once BASE_PATH . '/config/app.php';
 require_once BASE_PATH . '/config/database.php';
 spl_autoload_register(static function (string $class): void {
-    if (str_starts_with($class, 'App\\')) {
-        $file = BASE_PATH . '/app/' . str_replace('\\', '/', substr($class, 4)) . '.php';
-        if (is_file($file)) {
-            require_once $file;
-        }
+    $file = str_starts_with($class, 'App\\')
+        ? BASE_PATH . '/app/' . str_replace('\\', '/', substr($class, 4)) . '.php'
+        : BASE_PATH . '/app/Models/' . $class . '.php';
+    if (is_file($file)) {
+        require_once $file;
     }
 });
 if (is_file(BASE_PATH . '/config/lang.php')) {
     require_once BASE_PATH . '/config/lang.php';
 }
 
-$jobs = [
-    'notices'   => static fn (): string => (new App\Services\NoticeService())->announceDue() . ' notice alerts',
-    'reminders' => static function (): string {
-        $c = (new App\Services\ReminderService())->dispatchDue();
-        return ($c['sent'] ?? 0) . ' reminders';
-    },
-    'seminars'  => static fn (): string => (new App\Services\SeminarService())->announceDue() . ' seminar alerts',
-];
-
-$failed = 0;
-foreach ($jobs as $name => $job) {
-    try {
-        printf("[%s] %-9s %s\n", date('Y-m-d H:i:s'), $name, $job());
-    } catch (Throwable $e) {
-        $failed++;
-        fwrite(STDERR, '[' . date('Y-m-d H:i:s') . "] {$name} failed: {$e->getMessage()}\n");
-    }
-}
+$failed = (new App\Services\TimedJobs())->runAll(true, static function (string $name, string $result, bool $bad): void {
+    fwrite($bad ? STDERR : STDOUT, sprintf("[%s] %-9s %s\n", date('Y-m-d H:i:s'), $name, ($bad ? 'failed: ' : '') . $result));
+});
 exit($failed > 0 ? 1 : 0);

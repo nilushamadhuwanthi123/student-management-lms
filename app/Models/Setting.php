@@ -58,13 +58,13 @@ class Setting extends BaseModel
     public const FEATURE_ROLES = [
         'homework'     => ['student', 'parent'],
         'recordings'   => ['student', 'parent'],
-        'past_papers'  => ['student', 'teacher', 'staff', 'coordinator', 'admin'],
+        'past_papers'  => ['student', 'teacher', 'admin'],
         'payments'     => ['student', 'parent'],
         'notices'      => ['student', 'parent', 'teacher', 'staff', 'coordinator', 'admin'],
         'help'         => ['student', 'parent', 'teacher', 'staff', 'coordinator', 'admin'],
         'my_progress'  => ['student'],
         'calendar'     => ['student', 'parent', 'teacher'],
-        'ai_assistant' => ['student', 'parent', 'teacher', 'staff', 'coordinator', 'admin'],
+        'ai_assistant' => ['student', 'parent'],
         'seminars'     => ['student', 'parent', 'teacher', 'staff', 'coordinator', 'admin'],
     ];
 

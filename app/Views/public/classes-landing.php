@@ -25,16 +25,16 @@ require __DIR__ . '/_site.php';
 ?>
 <section class="ts-hero" style="padding:5.6rem 0 3rem;">
     <div class="ts-wrap">
-        <div class="ts-eyebrow"><?= $e($sc->get('classes_eyebrow')) ?></div>
-        <h1 style="max-width:22ch;"><?= $e($sc->get('classes_title')) ?></h1>
-        <p><?= $e($sc->get('classes_text')) ?></p>
+        <div class="ts-eyebrow"><?= $e(\App\Services\PublicSite::content('classes_eyebrow')) ?></div>
+        <h1 style="max-width:22ch;"><?= $e(\App\Services\PublicSite::content('classes_title')) ?></h1>
+        <p><?= $e(\App\Services\PublicSite::content('classes_text')) ?></p>
     </div>
 </section>
 
 <section class="ts-section">
     <div class="ts-wrap" style="max-width:1480px;">
         <?php if ($branches === []): ?>
-            <p class="ts-muted"><?= $e($sc->get('classes_empty_text')) ?></p>
+            <p class="ts-muted"><?= $e(\App\Services\PublicSite::content('classes_empty_text')) ?></p>
         <?php else: ?>
         <div style="display:grid; gap:2rem;">
             <?php foreach ($branches as $i => $b): ?>

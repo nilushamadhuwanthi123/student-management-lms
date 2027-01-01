@@ -153,7 +153,8 @@ if ($_FILES !== [] || ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
             // Deleting is told to the copy as well, or it would keep the file.
             if ($had || str_contains((string) ($_SERVER['REQUEST_URI'] ?? ''), '/delete')) {
-                if (function_exists('fastcgi_finish_request')) { fastcgi_finish_request(); }
+                if (function_exists('litespeed_finish_request')) { litespeed_finish_request(); }
+                elseif (function_exists('fastcgi_finish_request')) { fastcgi_finish_request(); }
                 (new \App\Services\UploadKeeper())->copyNew();
             }
         } catch (Throwable $e) {
@@ -161,6 +162,25 @@ if ($_FILES !== [] || ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     });
 }
+
+// Notices set for later, reminders, seminar alerts: done here when the
+// server's own timer is not doing it. See App\Services\TimedJobs.
+register_shutdown_function(static function (): void {
+    try {
+        if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); }
+        if (function_exists('litespeed_finish_request')) { litespeed_finish_request(); }
+        elseif (function_exists('fastcgi_finish_request')) { fastcgi_finish_request(); }
+        $_SESSION = [];
+        ignore_user_abort(true);
+        // tools/run-tests.ps1 puts this file here: a job that runs by itself
+        // in the middle of a test would change what the test is counting.
+        $testing = BASE_PATH . '/storage/testing.lock';
+        if (is_file($testing) && filemtime($testing) > time() - 3600) { return; }
+        (new \App\Services\TimedJobs())->runIfDue();
+    } catch (Throwable $e) {
+        error_log('TimedJobs: ' . $e->getMessage());
+    }
+});
 
 // Always send an explicit UTF-8 charset with the response, so the
 // browser never has to guess (or fall back to a different default)

@@ -248,7 +248,7 @@ class DashboardController extends BaseController
                                 FROM classes c
                                 LEFT JOIN institutes i ON c.institute_id = i.id
                                 LEFT JOIN users t ON c.teacher_id = t.id
-                                WHERE c.status = 'active'{$inC} AND (c.schedule_days LIKE '%{$dayOfWeek}%' OR c.schedule_days IS NULL)
+                                WHERE c.status = 'active'{$inC} AND c.schedule_days LIKE '%{$dayOfWeek}%'
                                 ORDER BY c.start_time ASC");
             $data['today_classes'] = $stmt->fetchAll();
 
@@ -260,16 +260,22 @@ class DashboardController extends BaseController
             $stmt = $db->query("SELECT COUNT(*) AS cnt FROM students WHERE DATE_FORMAT(created_at, '%Y-%m') = '{$currentMonth}'{$inStudents}");
             $data['this_month_new_students'] = (int) ($stmt->fetch()['cnt'] ?? 0);
 
-            // 15. Upcoming Classes
-            $nowTime = date('H:i:s');
-            $stmt = $db->query("SELECT 
-                                    c.*, i.name AS institute_name, t.full_name AS teacher_name
-                                FROM classes c
-                                LEFT JOIN institutes i ON c.institute_id = i.id
-                                LEFT JOIN users t ON c.teacher_id = t.id
-                                WHERE c.status = 'active'{$inC} AND c.schedule_days LIKE '%{$dayOfWeek}%' AND c.start_time >= '{$nowTime}'
-                                ORDER BY c.start_time ASC LIMIT 4");
-            $data['upcoming_classes'] = $stmt->fetchAll();
+            // 15. Upcoming Classes: the next five, from tomorrow on. Today's
+            // have their own box.
+            $data['upcoming_classes'] = [];
+            $weekly = $db->query("SELECT c.class_name, c.schedule_days, c.start_time, i.name AS institute_name
+                                    FROM classes c LEFT JOIN institutes i ON c.institute_id = i.id
+                                   WHERE c.status = 'active'{$inC} AND c.schedule_days IS NOT NULL AND c.schedule_days <> ''
+                                ORDER BY c.start_time ASC")->fetchAll();
+            for ($ahead = 1; $ahead <= 7 && count($data['upcoming_classes']) < 5; $ahead++) {
+                $day = strtotime("+{$ahead} days");
+                foreach ($weekly as $w) {
+                    if (stripos((string) $w['schedule_days'], date('l', $day)) !== false && count($data['upcoming_classes']) < 5) {
+                        $w['when'] = lang_date('D j M', $day) . (!empty($w['start_time']) ? ', ' . lang_date('g:i a', (string) $w['start_time']) : '');
+                        $data['upcoming_classes'][] = $w;
+                    }
+                }
+            }
 
             // 16. Recent Messages & Workflow Approvals
             $stmt = $db->prepare("SELECT * FROM notifications WHERE recipient_type = 'user' AND recipient_id = :me ORDER BY id DESC LIMIT 5");

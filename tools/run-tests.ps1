@@ -2,6 +2,9 @@
 $php = 'C:\xampp\php\php.exe'
 function Band($t) { Write-Output ''; Write-Output ('### ' + $t) }
 
+# Jobs that run by themselves stay quiet while the tests are counting.
+Set-Content 'storage\testing.lock' 'tests are running'
+
 Band 'syntax'
 & $php tests\lint_all.php 2>&1 | Select-Object -Last 1
 Band 'calls resolve'
@@ -125,7 +128,10 @@ Band 'saved wording is still translated, and the bar can be read'
 & $php tests\saved_wording_is_still_translated.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'words stay whole on a phone'
 & $php tests\words_stay_whole.php 2>&1 | Select-String 'FAILED|checks,'
+Band 'settings that said saved and did nothing'
+& $php tests\settings_do_something.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'deploy'
 & $php tests\deploy_check.php 2>&1 | Select-String 'BLOCKERS|WARNINGS :'
+Remove-Item 'storage\testing.lock' -ErrorAction SilentlyContinue
 Write-Output ''
 Write-Output 'SUITE-DONE'

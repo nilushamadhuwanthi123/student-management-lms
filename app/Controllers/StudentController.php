@@ -490,6 +490,7 @@ class StudentController extends BaseController
         $feeRiskRecords = [];
         try {
             $feeRiskModel = new \FeeRisk();
+            $feeRiskModel->checkAndUpdateRiskStates((int) $id);
             $feeRiskRecords = $feeRiskModel->getByStudent((int) $id);
         } catch (\Throwable $e) {
             error_log('Fee risk fetch failed: ' . $e->getMessage());
@@ -1026,6 +1027,10 @@ class StudentController extends BaseController
 
         try {
             $steps = $this->buildDeactivationSteps($currentRole, (int) $currentUser['id']);
+            // Settings > Deletion can leave the coordinator out.
+            if (((new \Setting())->getDeletionSettings()['teacher_deletion_option'] ?? 'option1') === 'option2') {
+                $steps = array_values(array_filter($steps, static fn (array $s): bool => $s['approver_role'] !== 'coordinator'));
+            }
 
             if (empty($steps)) {
                 // Super admin can delete directly

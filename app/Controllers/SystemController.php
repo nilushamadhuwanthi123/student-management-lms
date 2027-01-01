@@ -26,6 +26,7 @@ class SystemController extends BaseController
             'missing'       => (new SystemCheck($this->db))->missingFiles(),
             'uploadLimit'   => upload_size_limit(),
             'copyWorks'     => $keeper->works(),
+            'jobRuns'       => (new \App\Services\TimedJobs($this->db))->lastRuns(),
         ]);
     }
 

@@ -4,7 +4,7 @@
  *
  * Variables: $plan (database files still to apply), $missing (files the
  * database names that are not on the server), $uploadLimit (bytes),
- * $copyWorks (can the second copy of the uploads be kept)
+ * $copyWorks (can the second copy of the uploads be kept), $jobRuns
  */
 $plan = $plan ?? [];
 $missing = $missing ?? [];
@@ -69,4 +69,19 @@ $smallUploads = $uploadLimit < 20 * 1024 * 1024;
     <div class="d-flex justify-between items-center mb-1"><h3 style="margin:0;"><?= te('Largest file the server accepts') ?></h3><?= $lamp(!$smallUploads) ?></div>
     <p class="text-sm text-muted" style="margin:0;"><?= $e(format_bytes($uploadLimit)) ?><?php if ($smallUploads): ?>.
         <?= te('That is too small for most videos and some PDFs. Ask whoever looks after the server to set upload_max_filesize and post_max_size to 40M.') ?><?php endif; ?></p>
+</div>
+
+<?php
+$jobRuns = $jobRuns ?? ['last' => null, 'timer' => null];
+$timerWorks = $jobRuns['timer'] !== null && strtotime($jobRuns['timer']) > time() - 86400;
+?>
+<div class="card mb-3">
+    <div class="d-flex justify-between items-center mb-1"><h3 style="margin:0;"><?= te('Things done at a set time') ?></h3><?= $lamp(true) ?></div>
+    <p class="text-sm text-muted" style="margin:0;">
+        <?= te('Notices set for later, reminders, seminar alerts and the daily check of unpaid fees.') ?>
+        <?= $jobRuns['last'] !== null ? te('Last done: {when}.', ['when' => lang_date('j M Y, g:i a', $jobRuns['last'])]) : te('Not done yet. It starts by itself in a moment.') ?>
+        <?= $timerWorks
+            ? te('The server\'s own timer does this.')
+            : te('The server\'s own timer is not set up, so the site does this whenever somebody opens a page. Late at night it can be a little late. To be exact, ask whoever looks after the server to run bin/run_jobs.php every ten minutes.') ?>
+    </p>
 </div>

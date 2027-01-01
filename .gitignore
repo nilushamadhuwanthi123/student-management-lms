@@ -61,3 +61,4 @@ _crawl.err
 _test_login.txt
 _suite.txt
 _suite.err
+storage/testing.lock
