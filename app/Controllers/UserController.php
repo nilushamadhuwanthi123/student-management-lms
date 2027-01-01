@@ -405,6 +405,11 @@ class UserController extends BaseController
         $status      = in_array($_POST['status'] ?? '', ['active', 'inactive', 'pending_first_login'], true) ? $_POST['status'] : $user['status'];
         $selectedClasses = $_POST['classes'] ?? [];
 
+        if ($fullName === '') {
+            $this->flash('error', 'Full Name is required.');
+            $this->redirect(BASE_URL . '/users/' . (int) $id . '/edit');
+        }
+
         $data = [
             'full_name'     => $fullName,
             'date_of_birth' => $dob,

@@ -40,7 +40,7 @@ $sameName    = $sameName ?? null; // students with this name already, or null
     </div>
 <?php endif; ?>
 
-<form method="POST" action="<?= BASE_URL ?>/students" data-validate class="card" style="max-width:800px;">
+<form method="POST" action="<?= BASE_URL ?>/students" data-validate data-keeps-typed class="card" style="max-width:800px;">
     <?php if (function_exists('csrfField')): ?><?= csrfField() ?><?php endif; ?>
 
     <!-- Personal Information -->

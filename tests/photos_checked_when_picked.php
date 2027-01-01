@@ -47,6 +47,11 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/
     }
 }
 $ok('no page asks for the role by the wrong name' . ($wrong === [] ? '' : ' -- ' . implode(', ', $wrong)), $wrong === []);
+// A form sent back with an error comes back filled in, without its secrets.
+$ok('what was typed is put back after an error', str_contains($layout, "var KEY = 'typed-form'") && str_contains($layout, 'kept.who === who'));
+$ok('passwords, codes and files are not kept', str_contains($layout, 'hidden|password|file') && str_contains($layout, 'pass|secret|token|code|csrf'));
+$classes = $read('app/Controllers/ClassController.php');
+$ok('a class cannot end before it starts, new or edited', substr_count($classes, 'strtotime($endTime) <= strtotime($startTime)') === 2);
 $enrol = $read('app/Controllers/EnrollmentController.php');
 $store = substr($enrol, (int) strpos($enrol, 'public function store('), 5200);
 $ok('the public enrolment form gives back what was typed', substr_count($store, '$this->backToForm();') === 3 && str_contains($read('app/Views/public/enroll.php'), 'enroll') && str_contains($enrol, "session_get_flash('enroll_typed')"));

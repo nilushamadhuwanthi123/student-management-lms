@@ -252,6 +252,11 @@ class InstituteController extends BaseController
             ? $_POST['banner_ratio'] : ($institute['banner_ratio'] ?? '16:9');
         $bannerSize    = in_array($_POST['banner_size'] ?? '', ['small', 'medium', 'large'], true) ? $_POST['banner_size'] : ($institute['banner_size'] ?? 'medium');
 
+        if ($name === '') {
+            $this->flash('error', 'Institute Name is required.');
+            $this->redirect(BASE_URL . '/institutes/' . (int) $id . '/edit');
+        }
+
         try {
             $this->instituteModel->update((int) $id, [
                 'name'               => $name,

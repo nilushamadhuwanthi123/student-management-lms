@@ -347,6 +347,9 @@ class ClassController extends BaseController
         if ($monthlyFee <= 0) {
             $errors[] = 'Valid Monthly Fee (Rs.) is required.';
         }
+        if ($startTime !== null && $endTime !== null && strtotime($endTime) <= strtotime($startTime)) {
+            $errors[] = 'The finish time has to be after the start time.';
+        }
 
         if (!empty($errors)) {
             $this->flash('error', implode(' ', array_map('t', $errors)));
@@ -500,6 +503,15 @@ class ClassController extends BaseController
         // Moving a class into a branch the user does not manage is refused.
         if ($instituteId === null || !BranchScope::current()->allowsInstitute($instituteId)) {
             $this->flash('error', 'You can only place classes in your own branch.');
+            $this->redirect(BASE_URL . "/classes/{$id}/edit");
+        }
+
+        if ($className === '' || $subject === '') {
+            $this->flash('error', $className === '' ? 'Class Name is required.' : 'Subject is required.');
+            $this->redirect(BASE_URL . "/classes/{$id}/edit");
+        }
+        if ($startTime !== null && $endTime !== null && strtotime($endTime) <= strtotime($startTime)) {
+            $this->flash('error', 'The finish time has to be after the start time.');
             $this->redirect(BASE_URL . "/classes/{$id}/edit");
         }
 

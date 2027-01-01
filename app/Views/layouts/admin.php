@@ -818,6 +818,62 @@ if (session_get('user_role') === 'super_admin') {
     <script src="<?= BASE_URL ?>/assets/js/app.js?v=<?= @filemtime(BASE_PATH . '/public/assets/js/app.js') ?: 1 ?>"></script>
     <script>
     /**
+     * A form sent back with something to put right used to come back empty.
+     * What is typed is kept in this tab while it is sent, and put back only
+     * if the page returns with an error, for the same person, within an
+     * hour. Passwords, codes and files are never kept.
+     */
+    (function () {
+        var KEY = 'typed-form', who = <?= json_encode((string) session_get('user_type') . ':' . (int) session_get('user_id')) ?>;
+        var boxes = function (form) {
+            return [].filter.call(form.elements, function (e) {
+                return e.name && /^(input|textarea|select)$/i.test(e.tagName)
+                    && !/^(hidden|password|file|submit|button|reset|image)$/.test(e.type)
+                    && !/pass|secret|token|code|csrf/i.test(e.name);
+            });
+        };
+        var path = function (url) { var a = document.createElement('a'); a.href = url; return a.pathname; };
+        var fits = function (form) {
+            return form.method === 'post' && !form.hasAttribute('data-keeps-typed') && !form.querySelector('[contenteditable]');
+        };
+        try {
+            var kept = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+            sessionStorage.removeItem(KEY);
+            if (kept && kept.who === who && Date.now() - kept.at < 3600000
+                && (document.querySelector('.flash--error') || /\/login$/.test(path(document.referrer || '/')))) {
+                [].some.call(document.forms, function (form) {
+                    if (!fits(form) || path(form.action) !== kept.to) { return false; }
+                    var list = boxes(form);
+                    if (list.map(function (e) { return e.name; }).join() !== kept.names) { return false; }
+                    list.forEach(function (e, i) {
+                        var tick = /^(checkbox|radio)$/.test(e.type), v = kept.values[i];
+                        if (tick ? e.checked === v : e.value === v) { return; }
+                        if (tick) { e.checked = v; } else { e.value = v; }
+                        e.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                    if (form.closest('dialog') && !form.closest('dialog').open) { form.closest('dialog').showModal(); }
+                    return true;
+                });
+            }
+        } catch (err) { /* storage switched off: the form simply comes back empty */ }
+
+        document.addEventListener('submit', function (ev) {
+            var form = ev.target;
+            if (!fits(form)) { return; }
+            var list = boxes(form);
+            if (!list.some(function (e) { return /^(text|textarea|tel|email|url)$/.test(e.type) && e.value !== ''; })) { return; }
+            try {
+                sessionStorage.setItem(KEY, JSON.stringify({
+                    who: who, at: Date.now(), to: path(form.action),
+                    names: list.map(function (e) { return e.name; }).join(),
+                    values: list.map(function (e) { return /^(checkbox|radio)$/.test(e.type) ? e.checked : e.value; })
+                }));
+            } catch (err) { /* full or switched off */ }
+        }, true);
+    }());
+    </script>
+    <script>
+    /**
      * Look at the files the moment they are picked. A photo the server will
      * refuse sends the whole form back, and everything typed in it is gone.
      */
