@@ -45,6 +45,14 @@ final class PublicSite
                                 (SELECT COUNT(*) FROM classes c WHERE c.institute_id = i.id AND c.status = 'active') AS class_count
                            FROM institutes i WHERE i.status = 'active' AND i.is_public = 1 ORDER BY i.sort_order ASC, i.id ASC"
                     )->fetchAll(PDO::FETCH_ASSOC);
+                    // A photo or video that is no longer on the server is
+                    // left out, so a visitor never sees a broken picture.
+                    foreach (self::$cache['branches'] as &$b) {
+                        foreach (['photo', 'video_url'] as $f) {
+                            if (!SystemCheck::isThere($b[$f] ?? null)) { $b[$f] = null; }
+                        }
+                    }
+                    unset($b);
                 } catch (\Throwable $e) {
                     error_log('Public branches unavailable: ' . $e->getMessage());
                 }
@@ -333,7 +341,7 @@ final class PublicSite
         }
         foreach ($ads as $ad) {
             $thumb = '';
-            if (!empty($ad['image_path']) && preg_match('#^/uploads/site-ads/[A-Za-z0-9_]+\.(jpg|png|webp)$#', (string) $ad['image_path'])) {
+            if (!empty($ad['image_path']) && preg_match('#^/uploads/site-ads/[A-Za-z0-9_]+\.(jpg|png|webp)$#', (string) $ad['image_path']) && SystemCheck::isThere($ad['image_path'])) {
                 $thumb = BASE_URL . $ad['image_path'];
             }
             $href = !empty($ad['link_url']) ? (string) $ad['link_url'] : '#ts-ad';
@@ -378,7 +386,7 @@ final class PublicSite
         try {
             foreach ((new \App\Services\SiteAdService())->popups($limit) as $ad) {
                 $image = '';
-                if (!empty($ad['image_path']) && preg_match('#^/uploads/site-ads/[A-Za-z0-9_]+\.(jpg|png|webp)$#', (string) $ad['image_path'])) {
+                if (!empty($ad['image_path']) && preg_match('#^/uploads/site-ads/[A-Za-z0-9_]+\.(jpg|png|webp)$#', (string) $ad['image_path']) && SystemCheck::isThere($ad['image_path'])) {
                     $image = BASE_URL . $ad['image_path'];
                 }
                 $link = trim((string) ($ad['link_url'] ?? ''));
@@ -447,7 +455,7 @@ final class PublicSite
             try {
                 foreach ((new \App\Services\SiteAdService())->active(12) as $ad) {
                     $path = (string) ($ad['image_path'] ?? '');
-                    if ($path === '' || !preg_match('#^/uploads/site-ads/[A-Za-z0-9_]+\.(jpg|png|webp)$#', $path)) {
+                    if ($path === '' || !preg_match('#^/uploads/site-ads/[A-Za-z0-9_]+\.(jpg|png|webp)$#', $path) || !SystemCheck::isThere($path)) {
                         continue;
                     }
                     $link = trim((string) ($ad['link_url'] ?? ''));

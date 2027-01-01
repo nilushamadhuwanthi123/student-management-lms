@@ -1343,6 +1343,14 @@ final class SiteContentService
 
         $value = $stored ?? $default;
 
+        // Saving the page writes the original wording back with small
+        // differences nobody typed: a <p> round it, &nbsp;, an encoded
+        // apostrophe. It is still the original, so it still has to be
+        // recognised as such, or the Sinhala site shows it in English.
+        if ($stored !== null && $default !== '' && $stored !== $default && self::sameWords($stored, $default, $params)) {
+            $value = $default;
+        }
+
         // A field the owner has never touched falls back to its default,
         // which is the English wording that used to be hard-coded on the
         // page -- so it has to go through the dictionary, or the Sinhala
@@ -1358,6 +1366,26 @@ final class SiteContentService
         }
 
         return $value;
+    }
+
+    /** The same sentence, whatever an editor did to the spaces and the tags round it? */
+    private static function sameWords(string $stored, string $default, array $params): bool
+    {
+        // Bold or a link is something the owner added on purpose.
+        if (preg_match('/<(?!\/?(?:p|br|div|span)\b)/i', $stored) === 1) {
+            return false;
+        }
+        $plain = static function (string $v) use ($params): string {
+            $v = html_entity_decode(strip_tags($v), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            foreach ($params as $ph => $x) {
+                $v = str_replace('{' . $ph . '}', (string) $x, $v);
+            }
+            $v = strtr($v, ["\u{2019}" => "'", "\u{2018}" => "'", "\u{A0}" => ' ']);
+
+            return trim((string) preg_replace('/\s+/u', ' ', $v));
+        };
+
+        return $plain($stored) === $plain($default);
     }
 
     /**

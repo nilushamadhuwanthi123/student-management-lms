@@ -681,17 +681,6 @@
                 color: #fff !important;
             }
 
-            /* When scrolled on mobile: dark text on light glass (or light text in dark theme), font is clearly visible */
-            .navbar--liquid-glass.scrolled .navbar__brand {
-                color: var(--text) !important;
-            }
-            .navbar--liquid-glass.scrolled .navbar__brand small {
-                color: var(--text-secondary) !important;
-            }
-            .navbar--liquid-glass.scrolled .navbar__toggle {
-                color: var(--text) !important;
-            }
-
             /* When mobile menu is open: keep top navbar seamlessly unified with the dark menu */
             .navbar--liquid-glass.menu-open,
             .navbar--liquid-glass:has(.navbar__links.open) {
@@ -727,9 +716,17 @@
         .navbar--on-dark:not(.scrolled) .navbar__toggle,
         .navbar--on-dark:not(.scrolled) .navbar__brand,
         .navbar--on-dark:not(.scrolled) .navbar__brand small { color: #fff !important; }
-        .navbar--liquid-glass.scrolled .navbar__brand { color: var(--text) !important; }
-        .navbar--liquid-glass.scrolled .navbar__brand small { color: var(--text-secondary) !important; }
-        .navbar--liquid-glass.scrolled .navbar__toggle { color: var(--text) !important; }
+        /* The yellow Login button keeps its own dark writing: the rules for
+           the menu's links turned it white once the page was scrolled. */
+        .navbar--liquid-glass .navbar__links a[style*="background:#FACC15"],
+        .navbar--liquid-glass.scrolled .navbar__links > li > a[style*="background:#FACC15"]:not(.nav-login),
+        .navbar--liquid-glass.scrolled .navbar__links > li > a.nav-login { background: #FACC15 !important; color: #0B1B3F !important; }
+        /* Scrolled, the bar has the colour chosen in the CMS, and only
+           --ts-nav-text-scrolled is worked out to be readable on it. These
+           lines used the page's text colour: a dark name on a dark bar. */
+        .navbar--liquid-glass.scrolled .navbar__brand,
+        .navbar--liquid-glass.scrolled .navbar__brand small,
+        .navbar--liquid-glass.scrolled .navbar__toggle { color: var(--ts-nav-text-scrolled) !important; }
         .navbar__brand small { display: block; font-size: .72rem; font-weight: 500; opacity: .8; letter-spacing: .01em; line-height: 1.1; }
         .navbar__brand .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
         .nav-lang { border: 1px solid currentColor; border-radius: 999px; padding: .25rem .7rem !important; text-transform: none !important; font-size: .8rem !important; }

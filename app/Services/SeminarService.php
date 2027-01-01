@@ -35,7 +35,8 @@ class SeminarService
             return '';
         }
         if (preg_match('#^/uploads/seminars/[A-Za-z0-9_]+\.(jpg|png|webp)$#', $value)) {
-            return BASE_URL . $value;
+            // A poster that is no longer on the server is no poster.
+            return SystemCheck::isThere($value) ? BASE_URL . $value : '';
         }
         return preg_match('#^https?://#i', $value) ? $value : '';
     }

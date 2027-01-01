@@ -274,21 +274,28 @@ class PublicController extends BaseController
             return [];
         }
         try {
-            return $this->db->query(
+            $rows = $this->db->query(
                 // photo, video_url, public_description and map_url are
                 // read by every view this feeds -- the Classes page draws
                 // the branch photo, the video button and the description
                 // from them. Without them in the SELECT the page fell
                 // back to a coloured box with the branch name in it, and
                 // an uploaded photo looked like it had not saved.
-                "SELECT i.id, i.name, i.location, i.map_url, i.phone1, i.phone2,
-                        i.public_show_fees, i.banner_size,
-                        i.photo, i.public_description, i.video_url,
+                "SELECT i.*,
                         (SELECT COUNT(*) FROM classes c WHERE c.institute_id = i.id AND c.status = 'active') AS class_count
                    FROM institutes i
                   WHERE i.status = 'active' AND i.is_public = 1
                   ORDER BY i.sort_order ASC, i.id ASC"
             )->fetchAll(\PDO::FETCH_ASSOC);
+            // What is no longer on the server is left out, not shown broken.
+            foreach ($rows as &$row) {
+                foreach (['photo', 'video_url'] as $f) {
+                    if (!\App\Services\SystemCheck::isThere($row[$f] ?? null)) { $row[$f] = null; }
+                }
+            }
+            unset($row);
+
+            return $rows;
         } catch (\Throwable $e) {
             error_log('Public branches unavailable: ' . $e->getMessage());
             return [];
