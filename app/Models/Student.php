@@ -228,7 +228,7 @@ class Student extends BaseModel
 
         $joinClass = '';
         if (!empty($filters['institute_id'])) {
-            $joinClass .= " INNER JOIN enrollments ei ON s.id = ei.student_id
+            $joinClass .= " INNER JOIN enrollments ei ON s.id = ei.student_id AND ei.enrollment_status = 'active'
                             INNER JOIN classes ci ON ei.class_id = ci.id AND ci.institute_id = :inst";
             $params[':inst'] = $filters['institute_id'];
         }

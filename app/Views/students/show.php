@@ -760,6 +760,10 @@ foreach ($workflows as $wf) {
 // have its own that only changed "display", and the stylesheet keeps a pop-up
 // see-through until it is .active: Deactivate and Delete opened nothing that
 // anybody could see.
+// The bin on the student list comes here, where the reason is asked for.
+window.addEventListener('load', function () {
+    if (location.hash === '#delete' && document.getElementById('deleteModal') && typeof openModal === 'function') { openModal('deleteModal'); }
+});
 function s360Tab(tabId, btn) {
     document.querySelectorAll('.s360-panel').forEach(function(p) { p.style.display = 'none'; });
     document.querySelectorAll('.s360-tab').forEach(function(t) { t.classList.remove('active'); });

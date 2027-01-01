@@ -205,14 +205,13 @@ class PaymentSlipController extends BaseController
                 "UPDATE payments
                     SET amount_paid = :paid,
                         payment_status = :status,
-                        paid_at = CASE WHEN :settled1 = 1 THEN :paid_on ELSE paid_at END,
+                        paid_at = :paid_on,
                         marked_by = :by,
                         notes = CONCAT(COALESCE(notes, ''), :note)
                   WHERE id = :id"
             )->execute([
                 ':paid' => $newPaid,
                 ':status' => $settled ? 'paid' : $payment['payment_status'],
-                ':settled1' => $settled ? 1 : 0,
                 ':paid_on' => $slip['paid_on'] . ' 12:00:00',
                 ':by' => (int) session_get('user_id'),
                 ':note' => "\n[slip #" . (int) $slip['id'] . "] approved Rs. " . number_format($approved, 2),

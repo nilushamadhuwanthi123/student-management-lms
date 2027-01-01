@@ -255,7 +255,7 @@ class Payment extends BaseModel
         $params = [':my' => $monthLike, ':my_raw' => $monthClean];
 
         $sql = "SELECT
-                    COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN amount_paid ELSE 0 END), 0) AS total_collected,
+                    COALESCE(SUM(amount_paid), 0) AS total_collected,
                     COALESCE(SUM(CASE WHEN payment_status IN ('pending', 'overdue') THEN (amount_due - amount_paid) ELSE 0 END), 0) AS total_pending
                 FROM {$this->table}
                 WHERE (month_year LIKE :my OR DATE_FORMAT(month_year, '%Y-%m') = :my_raw)
@@ -263,7 +263,7 @@ class Payment extends BaseModel
         $totals = $this->query($sql, $params)->fetch();
 
         $sql = "SELECT c.id AS class_id, c.class_name,
-                    COALESCE(SUM(CASE WHEN p.payment_status = 'paid' THEN p.amount_paid ELSE 0 END), 0) AS collected,
+                    COALESCE(SUM(p.amount_paid), 0) AS collected,
                     COALESCE(SUM(CASE WHEN p.payment_status IN ('pending', 'overdue') THEN (p.amount_due - p.amount_paid) ELSE 0 END), 0) AS pending,
                     COUNT(p.id) AS payment_count
                 FROM {$this->table} p

@@ -39,20 +39,22 @@ class AuditController extends BaseController
         // Remove empty filters
         $activeFilters = array_filter($filters, fn($v) => $v !== '');
 
-        $entries = [];
+        // A hundred to a page: the log only grows, and showing all of it at
+        // once would one day stop the page from opening at all.
+        $perPage = 100;
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $totalPages = 1;
+        $entries = $actionTypes = $entityTypes = [];
         try {
-            $entries = $this->auditModel->search($activeFilters);
+            $totalPages = max(1, (int) ceil($this->auditModel->countFound($activeFilters) / $perPage));
+            $page = min($page, $totalPages);
+            $entries = $this->auditModel->search($activeFilters, $perPage, ($page - 1) * $perPage);
+            // The list used to name things the log never says ("login").
+            $actionTypes = $this->auditModel->valuesOf('action');
+            $entityTypes = $this->auditModel->valuesOf('entity_type');
         } catch (\Throwable $e) {
             error_log('Audit log search error: ' . $e->getMessage());
         }
-
-        $actionTypes = [
-            'create_student', 'update_student', 'delete_student',
-            'mark_payment_paid', 'generate_monthly_payments',
-            'approve_workflow', 'reject_workflow',
-            'create_user', 'update_user', 'login', 'update_settings',
-        ];
-        $entityTypes = ['student', 'user', 'payment', 'workflow', 'class', 'institute', 'settings'];
 
         $users = [];
         if ($this->db) {
@@ -70,8 +72,8 @@ class AuditController extends BaseController
             'actionTypes' => $actionTypes,
             'entityTypes' => $entityTypes,
             'users'       => $users,
-            'currentPage' => 1,
-            'totalPages'  => 1,
+            'currentPage' => $page,
+            'totalPages'  => $totalPages,
         ]);
     }
 

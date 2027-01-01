@@ -240,6 +240,11 @@ class User extends BaseModel
             $params[':role'] = $filters['role'];
         }
 
+        if (!empty($filters['status'])) {
+            $where[] = "u.status = :status";
+            $params[':status'] = $filters['status'];
+        }
+
         $joinClasses = "LEFT JOIN user_classes uc ON u.id = uc.user_id
                         LEFT JOIN classes c ON uc.class_id = c.id";
 

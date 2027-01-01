@@ -198,8 +198,11 @@ class ReportController extends BaseController
                     (SELECT COUNT(DISTINCT e.student_id) FROM enrollments e
                       WHERE e.class_id = c.id AND e.enrollment_status = 'active') AS enrolled_students,
                     COALESCE((SELECT SUM(p.amount_paid) FROM payments p
-                      WHERE p.class_id = c.id AND p.payment_status = 'paid'
-                        AND (DATE_FORMAT(p.month_year, '%Y-%m') = :m1 OR DATE_FORMAT(p.paid_at, '%Y-%m') = :m2)), 0) AS total_collected,
+                      WHERE p.class_id = c.id AND p.amount_paid > 0
+                        -- The page asks for a billing month. Adding what was
+                        -- paid in that month for another one put the same fee,
+                        -- and the teacher's share of it, in two months.
+                        AND DATE_FORMAT(p.month_year, '%Y-%m') = :m1), 0) AS total_collected,
                     COALESCE((SELECT SUM(p.amount_due - p.amount_paid) FROM payments p
                       WHERE p.class_id = c.id AND p.payment_status IN ('pending', 'overdue')
                         AND DATE_FORMAT(p.month_year, '%Y-%m') = :m3), 0) AS total_pending
@@ -209,7 +212,7 @@ class ReportController extends BaseController
                 WHERE 1 = 1" . BranchScope::current()->classSql('c.id') . "
                 ORDER BY total_collected DESC";
         $stmt = $db->prepare($sql);
-        $stmt->execute([':m1' => $month, ':m2' => $month, ':m3' => $month]);
+        $stmt->execute([':m1' => $month, ':m3' => $month]);
         $reportData = $stmt->fetchAll();
 
         // Calculate totals

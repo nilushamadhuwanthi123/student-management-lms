@@ -76,6 +76,8 @@ $totalStudents = $totalStudents ?? 0;
         </form>
     </div>
 
+    <p class="text-sm text-muted" style="padding:0 1rem .5rem; margin:0;"><?= te('{n} students', ['n' => $totalStudents]) ?></p>
+
     <!-- Data Table -->
     <table class="data-table">
         <thead>
@@ -159,7 +161,7 @@ $totalStudents = $totalStudents ?? 0;
                                 <a href="<?= BASE_URL ?>/students/<?= (int) $student['id'] ?>/edit" class="btn btn--ghost btn--sm" data-tooltip="<?= te('Edit') ?>">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                                 </a>
-                                <button type="button" class="btn btn--ghost btn--sm" data-tooltip="<?= te('Delete') ?>" onclick="confirmAction('<?= te("Are you sure you want to initiate deletion for this student?") ?>', function(){ window.location.href='<?= BASE_URL ?>/students/<?= (int) $student['id'] ?>/delete'; })">
+                                <button type="button" class="btn btn--ghost btn--sm" data-tooltip="<?= te('Delete') ?>" onclick="window.location.href='<?= BASE_URL ?>/students/<?= (int) $student['id'] ?>#delete'">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
                                 </button>
                                 <?php endif; ?>

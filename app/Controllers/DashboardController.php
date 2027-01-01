@@ -163,7 +163,7 @@ class DashboardController extends BaseController
 
             // 2. Today's Attendance
             $stmt = $db->query("SELECT 
-                                    COUNT(CASE WHEN status = 'present' THEN 1 END) AS present_count,
+                                    COUNT(CASE WHEN status IN ('present', 'late') THEN 1 END) AS present_count,
                                     COUNT(*) AS total_records
                                 FROM attendance 
                                 WHERE date = '{$today}'{$inClassId}");
@@ -175,12 +175,18 @@ class DashboardController extends BaseController
             $stmt = $db->query("SELECT COUNT(*) AS cnt FROM classes WHERE status = 'active'{$scope->classSql('id')}");
             $data['active_classes'] = (int) ($stmt->fetch()['cnt'] ?? 0);
 
+            // Money counts on the day it came in, part payments included: a
+            // family that had paid Rs. 1,000 of 2,500 was missing from every
+            // total. And a fee for December paid in January was in both
+            // months, here and in the teacher's share.
+            $cameIn = "COALESCE(paid_at, month_year)";
+
             // 4. Today's Revenue
-            $stmt = $db->query("SELECT COALESCE(SUM(amount_paid), 0) AS rev FROM payments WHERE DATE(paid_at) = '{$today}' AND payment_status = 'paid'{$inClassId}");
+            $stmt = $db->query("SELECT COALESCE(SUM(amount_paid), 0) AS rev FROM payments WHERE amount_paid > 0 AND DATE(paid_at) = '{$today}'{$inClassId}");
             $data['today_revenue'] = (float) ($stmt->fetch()['rev'] ?? 0);
 
             // 5. Monthly Revenue
-            $stmt = $db->query("SELECT COALESCE(SUM(amount_paid), 0) AS rev FROM payments WHERE payment_status = 'paid' AND (month_year LIKE '{$currentMonth}%' OR DATE_FORMAT(paid_at, '%Y-%m') = '{$currentMonth}'){$inClassId}");
+            $stmt = $db->query("SELECT COALESCE(SUM(amount_paid), 0) AS rev FROM payments WHERE amount_paid > 0 AND DATE_FORMAT({$cameIn}, '%Y-%m') = '{$currentMonth}'{$inClassId}");
             $data['monthly_revenue'] = (float) ($stmt->fetch()['rev'] ?? 0);
 
             // 6. Pending Payments
@@ -205,7 +211,7 @@ class DashboardController extends BaseController
                 $d = date('Y-m-d', strtotime("-{$i} days"));
                 $dayLabel = lang_date('D', strtotime($d));
                 $stmt = $db->query("SELECT 
-                                        COUNT(CASE WHEN status = 'present' THEN 1 END) AS pres,
+                                        COUNT(CASE WHEN status IN ('present', 'late') THEN 1 END) AS pres,
                                         COUNT(*) AS tot
                                     FROM attendance WHERE date = '{$d}'{$inClassId}");
                 $tRow = $stmt->fetch();
@@ -297,7 +303,7 @@ class DashboardController extends BaseController
                                     COALESCE(SUM(p.amount_paid * ((100 - c.teacher_revenue_split) / 100)), 0) AS institute_share
                                 FROM payments p
                                 JOIN classes c ON p.class_id = c.id
-                                WHERE p.payment_status = 'paid' AND (p.month_year LIKE '{$currentMonth}%' OR DATE_FORMAT(p.paid_at, '%Y-%m') = '{$currentMonth}'){$inP}");
+                                WHERE p.amount_paid > 0 AND DATE_FORMAT(COALESCE(p.paid_at, p.month_year), '%Y-%m') = '{$currentMonth}'{$inP}");
             $incRow = $stmt->fetch();
             $data['this_month_income'] = [
                 'total'           => (float) ($incRow['total_paid'] ?? 0),

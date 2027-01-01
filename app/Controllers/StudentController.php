@@ -35,6 +35,7 @@ class StudentController extends BaseController
         $search      = trim($_GET['search'] ?? '');
         $statusFilter = $_GET['status'] ?? '';
         $classFilter  = $_GET['class_id'] ?? '';
+        $instituteFilter = (int) ($_GET['institute'] ?? 0);
         $page         = max(1, (int) ($_GET['page'] ?? 1));
         $perPage      = 15;
 
@@ -44,6 +45,9 @@ class StudentController extends BaseController
         }
         if ($classFilter !== '') {
             $filters['class_id'] = (int) $classFilter;
+        }
+        if ($instituteFilter > 0) {
+            $filters['institute_id'] = $instituteFilter;
         }
 
         // Branch staff and teachers only ever list students in their own
@@ -55,7 +59,7 @@ class StudentController extends BaseController
         // what it typed is exactly one student's id, nobody wants a list of
         // one -- they want that child's page, which is where the fees, the
         // attendance and the parent's phone number are.
-        if ($search !== '' && $statusFilter === '' && $classFilter === ''
+        if ($search !== '' && $statusFilter === '' && $classFilter === '' && $instituteFilter === 0
             && preg_match('/^[A-Za-z]{2,4}[0-9]{4,}$/', $search)) {
             $scanned = $this->studentModel->findBy('student_id_display', strtoupper($search));
             if ($scanned && $scope->allowsStudent((int) $scanned['id'])) {
@@ -124,13 +128,53 @@ class StudentController extends BaseController
             }
         }
 
+        // Branch, classes and card for the students on this page. These are
+        // on the enrolments, not on the student, and the list used to show a
+        // dash and "Full Payment" for everybody.
+        if ($pageIds !== []) {
+            $in = implode(',', array_map('intval', $pageIds));
+            $places = [];
+            foreach ($this->db->query(
+                "SELECT e.student_id, c.class_name, i.name AS institute_name, e.scholarship_type
+                   FROM enrollments e
+                   JOIN classes c ON c.id = e.class_id
+              LEFT JOIN institutes i ON i.id = c.institute_id
+                  WHERE e.student_id IN ({$in}) AND e.enrollment_status = 'active'
+               ORDER BY c.class_name"
+            )->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                $places[(int) $row['student_id']][] = $row;
+            }
+            foreach ($pagination['data'] as &$student) {
+                $rows = $places[(int) $student['id']] ?? [];
+                $student['class_names'] = implode(', ', array_column($rows, 'class_name'));
+                $student['institute_name'] = implode(', ', array_unique(array_filter(array_column($rows, 'institute_name')))) ?: '-';
+                $cards = array_column($rows, 'scholarship_type');
+                $student['scholarship_type'] = in_array('free_card', $cards, true) ? 'free_card'
+                    : (in_array('half_payment', $cards, true) ? 'half_payment' : null);
+            }
+            unset($student);
+        }
+
+        $institutes = $this->db->query("SELECT id, name FROM institutes WHERE status = 'active' ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC);
+        $classes = $this->db->query("SELECT id, class_name, institute_id FROM classes WHERE status = 'active' ORDER BY class_name")->fetchAll(\PDO::FETCH_ASSOC);
+        if (!$scope->isGlobal()) {
+            $classes = array_values(array_filter($classes, static fn (array $c): bool => $scope->allowsClass((int) $c['id'])));
+            $own = array_column($classes, 'institute_id');
+            $institutes = array_values(array_filter($institutes, static fn (array $i): bool => in_array($i['id'], $own)));
+        }
+
         $this->view('students/index', [
             'pageTitle'  => 'Students',
             'students'   => $pagination['data'],
             'unenrolled' => $unenrolled,
-            'pagination' => $pagination,
-            'search'     => $search,
+            'currentPage'   => (int) $pagination['current_page'],
+            'totalPages'    => (int) $pagination['pages'],
+            'totalStudents' => (int) $pagination['total'],
+            'institutes' => $institutes,
+            'classes'    => $classes,
             'filters'    => [
+                'search'    => $search,
+                'institute' => $instituteFilter > 0 ? $instituteFilter : '',
                 'status'   => $statusFilter,
                 'class_id' => $classFilter,
             ],

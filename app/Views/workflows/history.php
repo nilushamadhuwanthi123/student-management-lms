@@ -76,7 +76,7 @@ $baseUrl     = defined('BASE_URL') ? BASE_URL : '';
                         </td>
                         <td class="text-sm"><?= (int) ($wf['completed_steps'] ?? 0) ?>/<?= (int) ($wf['total_steps'] ?? 0) ?></td>
                         <td class="text-sm"><?= htmlspecialchars($wf['created_at'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>
-                        <td class="text-sm"><?= htmlspecialchars($wf['completed_at'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>
+                        <td class="text-sm"><?= in_array($wf['status'] ?? '', ['completed', 'approved', 'rejected', 'cancelled'], true) ? lang_date('j M Y, g:i a', (string) ($wf['updated_at'] ?? '')) : '-' ?></td>
                     </tr>
                     <?php if (!empty($wf['steps'])): ?>
                         <tr class="workflow-details" style="display:none;">

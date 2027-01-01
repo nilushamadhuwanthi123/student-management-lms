@@ -130,6 +130,8 @@ Band 'words stay whole on a phone'
 & $php tests\words_stay_whole.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'settings that said saved and did nothing'
 & $php tests\settings_do_something.php 2>&1 | Select-String 'FAILED|checks,'
+Band 'lists that left people out, totals that left money out'
+& $php tests\lists_and_totals.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'deploy'
 & $php tests\deploy_check.php 2>&1 | Select-String 'BLOCKERS|WARNINGS :'
 Remove-Item 'storage\testing.lock' -ErrorAction SilentlyContinue

@@ -16,7 +16,7 @@ $totLate    = array_sum(array_column($reportData, 'late_count'));
 $totAbsent  = array_sum(array_column($reportData, 'absent_count'));
 $totRedFlag = array_sum(array_column($reportData, 'red_flag_count'));
 $totLogged  = array_sum(array_column($reportData, 'total_logged'));
-$rate       = ($totLogged > 0) ? round(($totPresent / $totLogged) * 100, 1) : 0;
+$rate       = ($totLogged > 0) ? round((($totPresent + $totLate) / $totLogged) * 100, 1) : 0;
 ?>
 
 <div class="page-header">

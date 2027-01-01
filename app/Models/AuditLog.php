@@ -81,7 +81,23 @@ class AuditLog extends BaseModel
      *
      * @param  array $filters  Optional: date_from, date_to, action, entity_type, entity_id, user_id, user_type
      */
-    public function search(array $filters = []): array
+    /** How many entries the same filters find. */
+    public function countFound(array $filters = []): int
+    {
+        return (int) $this->search($filters, -1)[0]['found'];
+    }
+
+    /** What has actually been written down so far, for the filter lists. */
+    public function valuesOf(string $column): array
+    {
+        $column = $column === 'entity_type' ? 'entity_type' : 'action';
+
+        return $this->query("SELECT DISTINCT {$column} FROM {$this->table} WHERE {$column} IS NOT NULL AND {$column} <> '' ORDER BY {$column}")
+            ->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /** @param int $limit 0 for all of them */
+    public function search(array $filters = [], int $limit = 0, int $offset = 0): array
     {
         $where  = [];
         $params = [];
@@ -117,11 +133,15 @@ class AuditLog extends BaseModel
 
         $whereClause = !empty($where) ? 'WHERE ' . implode(' AND ', $where) : '';
 
+        if ($limit < 0) {
+            return $this->query("SELECT COUNT(*) AS found FROM {$this->table} a {$whereClause}", $params)->fetchAll();
+        }
+
         $sql = "SELECT a.*, COALESCE(u.full_name, 'System') AS user_name
                 FROM {$this->table} a
                 LEFT JOIN users u ON a.user_id = u.id AND a.user_type = 'user'
                 {$whereClause}
-                ORDER BY a.created_at DESC";
+                ORDER BY a.created_at DESC, a.id DESC" . ($limit > 0 ? ' LIMIT ' . $limit . ' OFFSET ' . max(0, $offset) : '');
         return $this->query($sql, $params)->fetchAll();
     }
 }
