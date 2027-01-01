@@ -1019,6 +1019,9 @@ select.form-control {
   padding-right: 2.25rem;
 }
 
+/* A browser gives boxes a font of its own, and typewriter letters to the
+   large ones, so what was typed looked unlike the rest of the page. */
+input, select, textarea, button { font-family: inherit; }
 textarea.form-control { resize: vertical; min-height: 100px; }
 
 /* Checkbox / Radio */
