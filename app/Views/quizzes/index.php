@@ -97,8 +97,7 @@ $quizzes = $quizzes ?? [];
                             <?php endif; ?>
                             <?php if ((int) $q['awaiting_marking'] > 0): ?>
                                 <div class="text-sm" style="color:var(--warning); font-weight:600; margin-top:.25rem;">
-                                    <?= (int) $q['awaiting_marking'] ?> <?= te('paper') ?><?= (int) $q['awaiting_marking'] === 1 ? '' : 's' ?>
-                                    <?= te('waiting on you') ?>
+                                    <?= (int) $q['awaiting_marking'] === 1 ? te('1 paper waiting on you') : te('{n} papers waiting on you', ['n' => (int) $q['awaiting_marking']]) ?>
                                 </div>
                             <?php endif; ?>
                         </td>

@@ -14,7 +14,7 @@ $roleColors      = $roleColors ?? \User::ROLE_COLORS;
 <div class="page-header">
     <div>
         <h1 class="page-header__title"><?= te('Edit User') ?> - <?= htmlspecialchars($user['full_name'] ?? '', ENT_QUOTES, 'UTF-8') ?></h1>
-        <p class="text-sm text-muted"><?= te('User ID:') ?> <strong><?= htmlspecialchars($user['user_id_display'] ?? '', ENT_QUOTES, 'UTF-8') ?></strong> &bull; <?= te('Role:') ?> <strong><?= te(ucfirst($user['role'] ?? '')) ?></strong></p>
+        <p class="text-sm text-muted"><?= te('User ID:') ?> <strong><?= htmlspecialchars($user['user_id_display'] ?? '', ENT_QUOTES, 'UTF-8') ?></strong> &bull; <?= te('Role:') ?> <strong><?= te(ucfirst(str_replace('_', ' ', $user['role'] ?? ''))) ?></strong></p>
     </div>
     <div class="page-header__actions">
         <a href="<?= BASE_URL ?>/users" class="btn btn--ghost">

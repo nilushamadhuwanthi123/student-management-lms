@@ -203,7 +203,7 @@ class DashboardController extends BaseController
             $trend = [];
             for ($i = 6; $i >= 0; $i--) {
                 $d = date('Y-m-d', strtotime("-{$i} days"));
-                $dayLabel = date('D', strtotime($d));
+                $dayLabel = lang_date('D', strtotime($d));
                 $stmt = $db->query("SELECT 
                                         COUNT(CASE WHEN status = 'present' THEN 1 END) AS pres,
                                         COUNT(*) AS tot

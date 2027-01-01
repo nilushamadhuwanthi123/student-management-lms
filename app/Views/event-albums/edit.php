@@ -18,7 +18,7 @@ $coverId = (int) ($album['cover_photo_id'] ?? 0);
     <div>
         <h1 class="page-header__title"><?= $e($album['title'] ?? '') ?></h1>
         <p class="text-sm text-muted">
-            <?= te(':n photos', ['n' => count($photos)]) ?>
+            <?= te('{n} photos', ['n' => count($photos)]) ?>
             <?php if ((int) ($album['is_published'] ?? 0) === 1 && $photos !== []): ?>
                 &middot; <a href="<?= BASE_URL ?>/album/<?= $id ?>" target="_blank" rel="noopener"><?= te('View on the website') ?></a>
             <?php endif; ?>

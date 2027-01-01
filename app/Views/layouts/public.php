@@ -921,7 +921,7 @@ if ($__season !== null) {
                        class="nav-social__dot" target="_blank" rel="noopener noreferrer"
                        style="--dot:<?= htmlspecialchars($__s['colour'], ENT_QUOTES, 'UTF-8') ?>;"
                        title="<?= htmlspecialchars($__s['name'], ENT_QUOTES, 'UTF-8') ?>"
-                       aria-label="<?= te('Our :network page', ['network' => $__s['name']]) ?>">
+                       aria-label="<?= te('Our {network} page', ['network' => $__s['name']]) ?>">
                         <?= htmlspecialchars($__s['mark'], ENT_QUOTES, 'UTF-8') ?>
                     </a>
                 <?php endforeach; ?>

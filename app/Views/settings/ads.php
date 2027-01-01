@@ -24,7 +24,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
 <?php if ($ads !== []): ?>
 <div class="card mb-3" style="padding:0;">
     <?php foreach ($ads as $ad): ?>
-        <div style="display:flex; gap:1rem; align-items:center; padding:.9rem 1.1rem; border-top:1px solid var(--border-color,#eee);">
+        <div class="list-row" style="padding:.9rem 1.1rem; border-top:1px solid var(--border-color,#eee);">
             <?php if (!empty($ad['image_path'])): ?>
                 <img src="<?= BASE_URL ?><?= $e($ad['image_path']) ?>" alt="" style="width:72px; height:52px; object-fit:cover; border-radius:.4rem; flex:0 0 auto;">
             <?php elseif (\App\Services\SiteAdDesign::isDesigned($ad)): ?>

@@ -66,7 +66,7 @@ $statusClass = ['paid' => 'pf-pill--ok', 'waived' => 'pf-pill--ok', 'pending' =>
 .pf-id__body { display:flex; gap:.9rem; align-items:center; margin-top:.9rem; position:relative; z-index:1; }
 .pf-id__face { width:64px; height:64px; border-radius:12px; background:var(--accent); color:#1a1300; display:grid; place-items:center; font-weight:800; font-size:1.4rem; flex:0 0 64px; }
 .pf-id__name { font-weight:800; font-size:1.1rem; line-height:1.2; }
-.pf-id__no { font-family:ui-monospace, Consolas, monospace; font-size:1.05rem; letter-spacing:.12em; margin-top:.35rem; color:var(--accent); }
+.pf-id__no { white-space:nowrap; font-family:ui-monospace, Consolas, monospace; font-size:1.05rem; letter-spacing:.12em; margin-top:.35rem; color:var(--accent); }
 .pf-id__foot { position:absolute; left:1.2rem; right:1.2rem; bottom:.85rem; display:flex; justify-content:space-between; font-size:.72rem; opacity:.85; z-index:1; }
 /* White behind the code, always: a QR on a dark card does not scan. */
 .pf-id__qr { background:#fff; padding:5px; border-radius:8px; line-height:0; flex:0 0 auto; }

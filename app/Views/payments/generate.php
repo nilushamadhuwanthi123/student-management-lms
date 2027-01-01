@@ -17,7 +17,7 @@ $currentMonth = $currentMonth ?? date('Y-m');
 </div>
 
 <div class="page-header mb-3">
-    <h1 class="page-header__title"><?= htmlspecialchars($pageTitle ?? te('Generate Monthly Invoices'), ENT_QUOTES, 'UTF-8') ?></h1>
+    <h1 class="page-header__title"><?= te($pageTitle ?? 'Generate Monthly Invoices') ?></h1>
     <p class="text-sm text-muted"><?= te('Create pending payment fee records for all active student enrollments for the specified billing cycle.') ?></p>
 </div>
 

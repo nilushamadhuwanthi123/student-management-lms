@@ -23,7 +23,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
 <?php if ($slides !== []): ?>
 <div class="card mb-3" style="padding:0;">
     <?php foreach ($slides as $slide): ?>
-        <div style="display:flex; gap:1rem; align-items:center; padding:.9rem 1.1rem; border-top:1px solid var(--border-color,#eee);">
+        <div class="list-row" style="padding:.9rem 1.1rem; border-top:1px solid var(--border-color,#eee);">
             <?php if (!\App\Services\SystemCheck::isThere($slide['file_path'])): ?>
                 <div style="width:96px; height:56px; border-radius:.4rem; flex:0 0 auto; display:grid; place-items:center; text-align:center; background:var(--danger-light); color:var(--danger); font-size:.7rem; font-weight:700;"><?= te('File missing') ?></div>
             <?php elseif ($slide['media_type'] === 'video'): ?>

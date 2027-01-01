@@ -440,8 +440,8 @@ class StudentPortalController extends BaseController
         $options = [];
 
         for ($i = 0; $i < 6; $i++) {
-            $month = date('Y-m-01', strtotime("-{$i} month"));
-            $options[$month] = date('F Y', strtotime($month));
+            $month = date('Y-m-01', strtotime("first day of -{$i} month"));
+            $options[$month] = lang_date('F Y', strtotime($month));
         }
 
         return $options;

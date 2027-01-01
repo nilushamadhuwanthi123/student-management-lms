@@ -23,7 +23,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
 <?php if ($items !== []): ?>
 <div class="card mb-3" style="padding:0;">
     <?php foreach ($items as $it): ?>
-        <div style="display:flex; gap:1rem; align-items:center; padding:.9rem 1.1rem; border-top:1px solid var(--border-color,#eee);">
+        <div class="list-row" style="padding:.9rem 1.1rem; border-top:1px solid var(--border-color,#eee);">
             <div style="flex:1; min-width:0;">
                 <div style="font-weight:600;">
                     <?= $e($it['title']) ?>

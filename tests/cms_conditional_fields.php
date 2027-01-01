@@ -213,6 +213,14 @@ try {
          VALUES ('ZZ poster from cms_conditional_fields', '/uploads/site-ads/ZZtest_poster.png', '', 1, 1, NOW(), NOW())"
     )->execute();
     $adId = (int) $db->lastInsertId();
+    // The band leaves out a poster whose file is not on the server, so
+    // this one has to be there.
+    $posterFile = dirname(__DIR__) . '/public/uploads/site-ads/ZZtest_poster.png';
+    if (!is_dir(dirname($posterFile))) { mkdir(dirname($posterFile), 0755, true); }
+    file_put_contents($posterFile, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+    $restore[] = static function (PDO $db) use ($posterFile): void {
+        if (is_file($posterFile)) { unlink($posterFile); }
+    };
     $restore[] = static function (PDO $db) use ($adId): void {
         $db->exec("DELETE FROM site_ads WHERE id = $adId");
     };

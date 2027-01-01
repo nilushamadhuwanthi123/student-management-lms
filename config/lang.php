@@ -186,6 +186,37 @@ function te(string $text, array $vars = []): string
 }
 
 /**
+ * A message that was written and saved in English -- "New homework: Cells",
+ * "Kavindu was marked absent from Grade 6 today." -- in the reader's language.
+ *
+ * It is saved once and read by many people, so it can only be translated when
+ * it is shown. What a person typed (the homework's name) is left as it is.
+ */
+function lang_note(?string $text): string
+{
+    $text = (string) $text;
+    if ($text === '' || lang_current() !== 'si') {
+        return $text;
+    }
+    $whole = t($text);
+    if ($whole !== $text) {
+        return $whole;
+    }
+    if (preg_match('/^(.+) was marked absent from (.+) (today|yesterday|on .+)\.$/u', $text, $m)) {
+        return t('{name} was marked absent from {class} ({when}).', [
+            'name' => $m[1], 'class' => $m[2],
+            'when' => $m[3] === 'today' ? t('today') : ($m[3] === 'yesterday' ? t('yesterday') : lang_names(substr($m[3], 3))),
+        ]);
+    }
+    if (preg_match('/^([A-Z][A-Za-z ]{2,40}): (.+)$/su', $text, $m) && t($m[1]) !== $m[1]) {
+        return t($m[1]) . ': ' . $m[2];
+    }
+
+    // "Tuesday 5 January": nothing but a date.
+    return preg_match('/^[A-Z][a-z]+ \d{1,2} [A-Z][a-z]+$/', $text) ? lang_names($text) : $text;
+}
+
+/**
  * Month and day names in the current language.
  *
  * PHP's date() only speaks English, so the names it produces are

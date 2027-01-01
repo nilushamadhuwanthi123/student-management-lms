@@ -18,8 +18,8 @@ $month    = $month ?? date('Y-m-01');
     <div>
         <h1 class="page-header__title"><?= te('Teaching') ?></h1>
         <p class="text-sm text-muted">
-            <?= (int) ($totals['classes'] ?? 0) ?> classes
-            &middot; <?= (int) ($totals['students'] ?? 0) ?> students
+            <?= te('{n} classes', ['n' => (int) ($totals['classes'] ?? 0)]) ?>
+            &middot; <?= te('{n} students', ['n' => (int) ($totals['students'] ?? 0)]) ?>
             &middot; <?= lang_date('F Y', strtotime($month)) ?>
         </p>
     </div>

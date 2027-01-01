@@ -109,7 +109,7 @@ $totalOwed   = $totalOwed ?? 0.0;
     <div class="card" style="margin-bottom:1.5rem;">
         <div class="card__header" style="display:flex; justify-content:space-between; align-items:center; gap:1rem;">
             <h3 style="margin:0;"><?= te('Ready to send') ?></h3>
-            <span class="text-sm text-muted"><?= count($recipients) ?> <?= te('message') ?><?= count($recipients) === 1 ? '' : 's' ?></span>
+            <span class="text-sm text-muted"><?= count($recipients) === 1 ? te('1 message') : te('{n} messages', ['n' => count($recipients)]) ?></span>
         </div>
 
         <div class="table-wrap">

@@ -97,8 +97,8 @@ a.mv-step:hover { border-color:var(--primary); }
 .mv-a__bar > span { display:block; height:100%; background:var(--primary); }
 .mv-goal { padding:.7rem 0; border-top:1px solid var(--border); }
 .mv-goal:first-of-type { border-top:none; padding-top:0; }
-.mv-goal__row { display:flex; gap:.5rem; align-items:center; }
-.mv-goal__t { font-weight:700; font-size:.9rem; flex:1; min-width:0; }
+.mv-goal__row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.mv-goal__t { font-weight:700; font-size:.9rem; flex:1 1 150px; min-width:0; }
 .mv-goal__m { font-size:.76rem; color:var(--text-muted); }
 .mv-pill { font-size:.7rem; font-weight:700; padding:.15rem .5rem; border-radius:999px; white-space:nowrap; }
 .mv-pill--active { background:rgba(29,78,216,.10); color:var(--primary); }

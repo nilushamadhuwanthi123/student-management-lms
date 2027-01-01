@@ -93,7 +93,7 @@ $status = $status ?? '';
                         <tr>
                             <td><code style="font-weight:700;"><?= htmlspecialchars($u['user_id_display'] ?? '', ENT_QUOTES, 'UTF-8') ?></code></td>
                             <td><strong><?= htmlspecialchars($u['full_name'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-                            <td><span class="badge badge--neutral"><?= te(ucfirst($u['role'])) ?></span></td>
+                            <td><span class="badge badge--neutral"><?= te(ucfirst(str_replace('_', ' ', $u['role']))) ?></span></td>
                             <td><?= htmlspecialchars($u['email'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars($u['phone1'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars($u['whatsapp'] ?? '-', ENT_QUOTES, 'UTF-8') ?></td>

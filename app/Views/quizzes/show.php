@@ -22,12 +22,12 @@ $letters = ['a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D'];
         <h1 class="page-header__title"><?= htmlspecialchars($quiz['title'], ENT_QUOTES, 'UTF-8') ?></h1>
         <p class="text-sm text-muted">
             <?= htmlspecialchars($class['class_name'] ?? '', ENT_QUOTES, 'UTF-8') ?>
-            &middot; <?= count($questions) ?> <?= te('question') ?><?= count($questions) === 1 ? '' : 's' ?>
+            &middot; <?= count($questions) === 1 ? te('1 question') : te('{n} questions', ['n' => count($questions)]) ?>
             &middot; <?= rtrim(rtrim(number_format((float) $quiz['total_marks'], 2), '0'), '.') ?> <?= te('marks') ?>
         </p>
     </div>
     <div class="page-header__actions">
-        <a href="<?= BASE_URL ?>/classes/<?= $classId ?>/quizzes" class="btn btn--ghost">&larr; Quizzes</a>
+        <a href="<?= BASE_URL ?>/classes/<?= $classId ?>/quizzes" class="btn btn--ghost">&larr; <?= te('Quizzes') ?></a>
         <?php if ((int) $quiz['total_marks'] > 0): ?>
             <a href="<?= BASE_URL ?>/classes/<?= $classId ?>/quizzes/<?= $quizId ?>/results"
                class="btn btn--ghost"><?= te('Results') ?></a>
@@ -69,7 +69,7 @@ $letters = ['a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D'];
     </div>
 </div>
 
-<div style="display:grid; grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr); gap:1.5rem; align-items:start;">
+<div class="two-col">
 
     <!-- Existing questions -->
     <div class="card">
@@ -169,7 +169,7 @@ $letters = ['a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D'];
                         <?= te('Question') ?> <span style="color:var(--danger);">*</span>
                     </label>
                     <textarea id="question_text" name="question_text" class="form-control" rows="2" required
-                              placeholder="e.g. Which gas do plants take in during photosynthesis?"></textarea>
+                              placeholder="<?= te('e.g. Which gas do plants take in during photosynthesis?') ?>"></textarea>
                 </div>
 
                 <?php $topicSelected = (int) ($quiz['topic_id'] ?? 0); $topicFieldId = 'question_topic'; ?>

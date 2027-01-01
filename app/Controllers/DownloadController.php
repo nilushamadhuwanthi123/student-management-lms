@@ -180,7 +180,13 @@ class DownloadController extends BaseController
         $service = new \App\Services\DownloadService($this->db);
         $item = $service->find((int) $id);
 
-        if ($item === null || empty($item['file_path']) || (int) $item['is_active'] !== 1) {
+        // Switched off, it is hidden from visitors -- but whoever looks
+        // after the downloads still has to be able to open it, or there is
+        // no way to check a file before showing it to everyone.
+        $looksAfter = session_get('user_type') === 'user'
+            && in_array(session_get('user_role'), ['super_admin', 'teacher'], true);
+
+        if ($item === null || empty($item['file_path']) || ((int) $item['is_active'] !== 1 && !$looksAfter)) {
             http_response_code(404);
             echo t('That file is not available.');
             return;

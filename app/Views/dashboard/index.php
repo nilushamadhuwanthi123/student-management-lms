@@ -340,8 +340,8 @@ $displayName = htmlspecialchars($user['full_name'] ?? $user['name'] ?? 'User', E
                 <div style="display:flex; flex-direction:column; gap:0.4rem; margin-top:0.25rem;">
                     <?php foreach (array_slice($widgets['recent_messages'], 0, 4) as $msg): ?>
                         <div style="padding:0.4rem 0.6rem; background:var(--surface-sunken); border-radius:var(--radius-sm);">
-                            <div class="text-xs font-bold"><?= htmlspecialchars($msg['title'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
-                            <div class="text-xs text-muted"><?= htmlspecialchars(mb_strimwidth($msg['body'] ?? '', 0, 60, '...'), ENT_QUOTES, 'UTF-8') ?></div>
+                            <div class="text-xs font-bold"><?= htmlspecialchars(lang_note($msg['title'] ?? ''), ENT_QUOTES, 'UTF-8') ?></div>
+                            <div class="text-xs text-muted"><?= htmlspecialchars(mb_strimwidth(lang_note($msg['body'] ?? ''), 0, 60, '...'), ENT_QUOTES, 'UTF-8') ?></div>
                         </div>
                     <?php endforeach; ?>
                 </div>

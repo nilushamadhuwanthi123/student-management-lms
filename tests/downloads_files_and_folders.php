@@ -289,8 +289,10 @@ ok('a folder that does not exist is a plain 404', $nowhere['code'] === 404, 'HTT
 echo "\nA file that is switched off\n";
 $page = req("$BASE/downloads/manage", $sid);
 req($BASE . '/downloads/' . (int) $txtRow['id'] . '/toggle', $sid, ['_csrf_token' => tokenOf($page['body'])]);
-$hidden = req($BASE . '/downloads/' . (int) $txtRow['id'] . '/file', $sid);
+$hidden = req($BASE . '/downloads/' . (int) $txtRow['id'] . '/file', '');
 ok('stops being reachable at once', $hidden['code'] === 404, 'HTTP ' . $hidden['code']);
+$mine = req($BASE . '/downloads/' . (int) $txtRow['id'] . '/file', $sid);
+ok('but the office can still open it to check it', $mine['code'] === 200, 'HTTP ' . $mine['code']);
 
 $page = req("$BASE/downloads/manage", $sid);
 req($BASE . '/downloads/' . (int) $txtRow['id'] . '/toggle', $sid, ['_csrf_token' => tokenOf($page['body'])]);

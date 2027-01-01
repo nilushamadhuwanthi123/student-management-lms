@@ -78,10 +78,10 @@ $tone = static fn (float $p, float $pass): string => $p >= 80 ? 'var(--success)'
 .mk-chip--wait { background:var(--surface-sunken); color:var(--text-muted); }
 @media (max-width: 520px) { .mk-item { grid-template-columns:52px minmax(0,1fr); } .mk-item > a { grid-column:2; justify-self:start; } .mk-pct { width:52px; height:52px; font-size:.95rem; } }
 
-.mk-bars { display:flex; align-items:flex-end; gap:6px; height:130px; padding-top:.5rem; border-bottom:1px solid var(--border); position:relative; }
+.mk-bars { display:flex; align-items:flex-end; gap:6px; height:140px; padding-top:18px; border-bottom:1px solid var(--border); position:relative; }
 .mk-bars__pass { position:absolute; left:0; right:0; border-top:1px dashed var(--danger); opacity:.55; }
 .mk-bar { flex:1; min-width:10px; border-radius:6px 6px 0 0; position:relative; }
-.mk-bar span { position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:.68rem; font-weight:700; color:var(--text-secondary); }
+.mk-bar span { position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:.68rem; font-weight:700; color:var(--text-secondary); white-space:nowrap; }
 
 .mk-class { margin-bottom:.8rem; }
 .mk-class__row { display:flex; justify-content:space-between; font-size:.88rem; }

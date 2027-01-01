@@ -123,7 +123,7 @@ require __DIR__ . '/_site.php';
                             <span style="position:absolute; right:.6rem; bottom:.6rem; background:rgba(10,20,50,.72);
                                          color:#fff; font-size:.72rem; font-weight:600; padding:.2rem .55rem;
                                          border-radius:999px;">
-                                <?= te(':n photos', ['n' => (int) $al['photo_count']]) ?>
+                                <?= te('{n} photos', ['n' => (int) $al['photo_count']]) ?>
                             </span>
                         </div>
                         <div style="padding:1rem 1.1rem;">

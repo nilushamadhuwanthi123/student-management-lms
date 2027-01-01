@@ -414,7 +414,7 @@ $whenLabel = static function (array $item) use ($now): string {
                     <div class="sh-row">
                         <?php if (!(int) $n['is_read']): ?><span class="sh-dot"></span><?php endif; ?>
                         <div class="sh-row__main">
-                            <div class="sh-row__title" style="font-weight:<?= (int) $n['is_read'] ? 500 : 700 ?>;"><?= $e($n['title']) ?></div>
+                            <div class="sh-row__title" style="font-weight:<?= (int) $n['is_read'] ? 500 : 700 ?>;"><?= $e(lang_note($n['title'])) ?></div>
                             <div class="sh-row__meta"><?= $e(lang_date('j M, g:ia', (string) $n['created_at'])) ?></div>
                         </div>
                     </div>

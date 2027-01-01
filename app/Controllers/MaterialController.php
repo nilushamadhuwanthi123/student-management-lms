@@ -501,14 +501,14 @@ class MaterialController extends BaseController
         $options = [];
 
         for ($i = 0; $i < 6; $i++) {
-            $month = date('Y-m-01', strtotime("-{$i} month"));
-            $options[$month] = date('F Y', strtotime($month));
+            $month = date('Y-m-01', strtotime("first day of -{$i} month"));
+            $options[$month] = lang_date('F Y', strtotime($month));
         }
 
         // Anything already posted outside that window still gets an entry,
         // so older material stays reachable rather than being orphaned.
         foreach ($this->materials->publishedMonths($classId) as $month) {
-            $options[$month] ??= date('F Y', strtotime($month));
+            $options[$month] ??= lang_date('F Y', strtotime($month));
         }
 
         krsort($options);

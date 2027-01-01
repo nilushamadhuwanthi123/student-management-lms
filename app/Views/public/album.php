@@ -33,7 +33,7 @@ require __DIR__ . '/_site.php';
             <?php if (!empty($album['branch_name'])): ?>
                 &middot; <?= $e($album['branch_name']) ?>
             <?php endif; ?>
-            &middot; <?= te(':n photos', ['n' => count($photos)]) ?>
+            &middot; <?= te('{n} photos', ['n' => count($photos)]) ?>
         </p>
         <?php if (!empty($album['description'])): ?>
             <p style="max-width:70ch; margin-top:1rem;"><?= nl2br($e($album['description'])) ?></p>
@@ -49,7 +49,7 @@ require __DIR__ . '/_site.php';
                     <button type="button" class="ts-album-open" data-index="<?= (int) $i ?>"
                             data-src="<?= BASE_URL . $e($ph['image_path']) ?>"
                             data-caption="<?= $e($ph['caption'] ?? '') ?>"
-                            aria-label="<?= te('Open photo :n', ['n' => $i + 1]) ?>">
+                            aria-label="<?= te('Open photo {n}', ['n' => $i + 1]) ?>">
                         <img src="<?= BASE_URL . $e($ph['image_path']) ?>"
                              alt="<?= $e($ph['caption'] ?? ($album['title'] ?? '')) ?>" loading="lazy">
                     </button>

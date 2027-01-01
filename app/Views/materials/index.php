@@ -164,8 +164,7 @@ $postKinds = [
                             <?= !empty($m['lesson_date']) ? lang_date('j M Y', strtotime($m['lesson_date'])) : '&mdash;' ?>
                         </td>
                         <td class="text-right">
-                            <strong><?= (int) ($m['view_count'] ?? 0) ?></strong>
-                            <span class="text-sm text-muted"><?= te('student') ?><?= (int) ($m['view_count'] ?? 0) === 1 ? '' : 's' ?></span>
+                            <strong><?= (int) ($m['view_count'] ?? 0) === 1 ? te('1 student') : te('{n} students', ['n' => (int) ($m['view_count'] ?? 0)]) ?></strong>
                         </td>
                         <td>
                             <span class="badge" style="background:<?= $m['status'] === 'published' ? 'var(--success-light); color:var(--success)' : 'var(--warning-light); color:var(--warning)' ?>;">

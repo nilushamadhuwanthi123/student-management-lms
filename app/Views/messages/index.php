@@ -93,7 +93,7 @@ $isSuperAdmin  = $role === 'super_admin';
                 <div 
                     class="notification-item" 
                     style="padding:1rem; border-radius:10px; border:1px solid var(--border); background:<?= $isRead ? 'var(--surface)' : 'var(--surface-sunken)' ?>; border-left:4px solid <?= $isRead ? 'var(--border)' : 'var(--primary)' ?>; display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; cursor:pointer; transition:background 0.2s;"
-                    onclick="viewNotification(<?= (int) $n['id'] ?>, '<?= htmlspecialchars(addslashes($n['title']), ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars(addslashes($n['body'] ?? ''), ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars($n['created_at'], ENT_QUOTES, 'UTF-8') ?>', '<?= $type ?>', <?= $isRead ? 'true' : 'false' ?>)"
+                    onclick="viewNotification(<?= (int) $n['id'] ?>, '<?= htmlspecialchars(addslashes(lang_note($n['title'])), ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars(addslashes(lang_note($n['body'] ?? '')), ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars($n['created_at'], ENT_QUOTES, 'UTF-8') ?>', '<?= $type ?>', <?= $isRead ? 'true' : 'false' ?>)"
                 >
                     <div style="flex:1;">
                         <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
@@ -104,11 +104,11 @@ $isSuperAdmin  = $role === 'super_admin';
                                 <span class="badge badge--primary" style="font-size:0.65rem; padding:1px 6px;"><?= te('NEW') ?></span>
                             <?php endif; ?>
                             <strong style="color:var(--text); font-size:0.95rem; font-weight:<?= $isRead ? '600' : '700' ?>;">
-                                <?= htmlspecialchars($n['title'], ENT_QUOTES, 'UTF-8') ?>
+                                <?= htmlspecialchars(lang_note($n['title']), ENT_QUOTES, 'UTF-8') ?>
                             </strong>
                         </div>
                         <div class="text-sm text-muted" style="line-height:1.4;">
-                            <?= htmlspecialchars(mb_strimwidth($n['body'] ?? '', 0, 140, '...'), ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars(mb_strimwidth(lang_note($n['body'] ?? ''), 0, 140, '...'), ENT_QUOTES, 'UTF-8') ?>
                         </div>
                     </div>
 

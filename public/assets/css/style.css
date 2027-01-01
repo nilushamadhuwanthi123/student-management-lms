@@ -2057,8 +2057,11 @@ html[lang="si"] body { line-height: 1.6; }
    wraps instead of dragging the page sideways. */
 @media (max-width: 640px) {
     .btn { white-space: normal; max-width: 100%; }
-    .admin-main { overflow-wrap: anywhere; }
+    /* Not "anywhere": that lets a table squeeze a column down to one letter
+       a line, and a name then read K-a-v-i-n-d-u from top to bottom. */
+    .admin-main { overflow-wrap: break-word; }
     .admin-main .d-flex { flex-wrap: wrap; }
+    .admin-main td > .d-flex { flex-wrap: nowrap; }
     .admin-main .d-flex > * { min-width: 0; }
 }
 
@@ -2073,3 +2076,16 @@ html[lang="si"] body { line-height: 1.6; }
 
 /* The unread count in the side menu, which is dark blue in both themes. */
 .sidebar .badge--danger { background: #DC2626; color: #FFFFFF; }
+
+/* A list beside its add-form. Side by side on a computer, one under the
+   other on anything narrower: on a phone the form used to cover the list. */
+.two-col { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: 1.5rem; align-items: start; }
+@media (max-width: 900px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
+
+/* Picture, words, buttons. On a phone the buttons go under the words, which
+   were left one letter wide. */
+.list-row { display: flex; gap: 1rem; align-items: center; }
+@media (max-width: 640px) {
+    .list-row { flex-wrap: wrap; }
+    .list-row > [style*="flex:1"] { flex: 1 1 170px !important; }
+}
