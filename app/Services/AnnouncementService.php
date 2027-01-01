@@ -121,11 +121,15 @@ class AnnouncementService
             . ($detail !== null ? " ({$detail})" : '')
             . '. Open it from Class Recordings.';
 
+        // The table of what has been sent knows materials and quizzes, not
+        // recordings. Some servers refuse a word it does not know, and the
+        // teacher was told nothing was saved when it was. Lead 1 keeps a
+        // recording apart from the material with the same number.
         return $this->reminders->notifyOnce(
-            'recording_published',
+            'material_published',
             $recordingId,
             (string) $recording['created_at'],
-            0,
+            1,
             $this->familiesOf((int) $recording['class_id']),
             "New recording: {$recording['title']}",
             $body

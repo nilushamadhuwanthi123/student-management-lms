@@ -545,14 +545,20 @@ class ClassController extends BaseController
             ]);
 
             $this->logAudit('update_class', 'class', (int) $id, ['name' => $className]);
-            $this->notifyTeacherOfClassChanges($class, [
-                'class_name' => $className,
-                'room'       => $room,
-                'teacher_id' => $teacherId,
-                'schedule_days' => (array) $scheduleDays,
-                'start_time' => $startTime,
-                'end_time'   => $endTime,
-            ]);
+            // The class is saved by now: a message that cannot be sent must not
+            // tell the office that saving it failed.
+            try {
+                $this->notifyTeacherOfClassChanges($class, [
+                    'class_name' => $className,
+                    'room'       => $room,
+                    'teacher_id' => $teacherId,
+                    'schedule_days' => (array) $scheduleDays,
+                    'start_time' => $startTime,
+                    'end_time'   => $endTime,
+                ]);
+            } catch (\Throwable $e) {
+                error_log('Class change notice failed: ' . $e->getMessage());
+            }
             $this->flash('success', t('Class "{name}" updated.', ['name' => $className]));
             $this->redirect('/classes');
         } catch (\Throwable $e) {
@@ -591,7 +597,7 @@ class ClassController extends BaseController
                 'user',
                 'Class hall changed',
                 $body,
-                'class_update',
+                'system',
                 ['type' => 'class', 'id' => (int) $before['id']]
             );
         }
@@ -603,7 +609,7 @@ class ClassController extends BaseController
                     'user',
                     'Class reassigned',
                     "You have been unassigned from '{$className}'.",
-                    'class_update',
+                    'system',
                     ['type' => 'class', 'id' => (int) $before['id']]
                 );
             }
@@ -614,7 +620,7 @@ class ClassController extends BaseController
                     'user',
                     'Class assigned to you',
                     "You have been assigned to '{$className}'{$roomText}." . ($scheduleText !== '' ? " Schedule: {$scheduleText}." : ''),
-                    'class_update',
+                    'system',
                     ['type' => 'class', 'id' => (int) $before['id']]
                 );
             }

@@ -42,5 +42,14 @@ try {
 $front = $read('public/index.php');
 $ok('what the database cannot hold sends the person back with a reason', str_contains($front, '1406') && str_contains($front, 'Something you typed is too long'));
 
+// ---- a server that refuses a word its column does not know ------------
+// Publishing a recording, or changing a class's hall, was saved and then
+// reported as a failure there.
+preg_match("/source_type\s+ENUM\(([^)]*)\)/", $read('database/migrations/006_calendar.sql'), $known);
+preg_match_all("/notifyOnce\(\s*'([a-z_]+)'/", $read('app/Services/AnnouncementService.php'), $used);
+$strange = array_filter($used[1], static fn (string $w): bool => !str_contains($known[1] ?? '', "'{$w}'"));
+$ok('what is announced has a name the table knows', $used[1] !== [] && $strange === []);
+$ok('a class that changed is announced as one too', !str_contains($read('app/Controllers/ClassController.php'), "'class_update'"));
+
 printf("\n  %d checks, %d wrong\n", $pass + $fail, $fail);
 exit($fail === 0 ? 0 : 1);
