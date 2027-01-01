@@ -33,6 +33,16 @@ foreach ([
 ] as $view => [$says, $code, $does]) {
     $ok(basename(dirname($view)) . '/' . basename($view) . ' states the limit that is enforced', str_contains($read($view), $says) && str_contains($read($code), $does));
 }
+// The signed-in role is kept as 'user_role'. A page that asks for 'role' gets
+// nothing, and hides its button from everybody: nobody could delete an album.
+$wrong = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/app', FilesystemIterator::SKIP_DOTS)) as $file) {
+    if (str_contains((string) file_get_contents((string) $file), "session_get('role')")) {
+        $wrong[] = basename((string) $file);
+    }
+}
+$ok('no page asks for the role by the wrong name' . ($wrong === [] ? '' : ' -- ' . implode(', ', $wrong)), $wrong === []);
+$ok('what is put on the calendar can be taken off again', str_contains($read('app/Views/calendar/index.php'), "/cancel\""));
 $ok('editing a user says when the email is taken', str_contains($read('app/Controllers/UserController.php'), "\$taken ? 'This email address is already in use.'"));
 
 printf("\n  %d checks, %d wrong\n", $pass + $fail, $fail);

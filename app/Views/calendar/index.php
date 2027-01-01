@@ -81,6 +81,28 @@ $q = $instituteId !== null ? '&institute_id=' . $instituteId : '';
             <?php endif; ?>
         </div>
 
+        <?php if ($canEdit && ($entries ?? []) !== []): ?>
+            <?php $kinds = ['test' => 'Test', 'exam' => 'Exam', 'extra_class' => 'Extra class', 'cancelled_class' => 'Class cancelled', 'holiday' => 'Holiday', 'notice' => 'Notice']; ?>
+            <div class="card" style="padding:1.15rem; margin-top:1rem;">
+                <h3 style="margin:0 0 .5rem; font-size:1rem;"><?= te('Added on this page this month') ?></h3>
+                <?php foreach ($entries as $en): ?>
+                    <div style="display:flex; gap:.6rem; align-items:center; justify-content:space-between; padding:.5rem 0; border-top:1px solid var(--border);">
+                        <div style="min-width:0;">
+                            <div class="text-sm" style="font-weight:600; overflow-wrap:anywhere;"><?= htmlspecialchars((string) $en['title'], ENT_QUOTES, 'UTF-8') ?></div>
+                            <div class="text-sm text-muted">
+                                <?= te($kinds[$en['event_type']] ?? 'Notice') ?> &middot; <?= lang_date('D j M', strtotime((string) $en['event_date'])) ?>
+                                <?php if (!empty($en['class_name'])): ?> &middot; <?= te($en['class_name']) ?><?php endif; ?>
+                            </div>
+                        </div>
+                        <form method="POST" action="<?= BASE_URL ?>/calendar/events/<?= (int) $en['id'] ?>/cancel" style="margin:0; flex:none;" data-confirm="<?= te('Take this off the calendar?') ?>">
+                            <?= csrfField() ?>
+                            <button type="submit" class="btn btn--ghost btn--sm"><?= te('Remove') ?></button>
+                        </form>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
         <?php if ($canEdit): ?>
             <div class="card" style="padding:1.15rem; margin-top:1rem;">
                 <h3 style="margin:0 0 .25rem; font-size:1rem;"><?= te('Reminders') ?></h3>

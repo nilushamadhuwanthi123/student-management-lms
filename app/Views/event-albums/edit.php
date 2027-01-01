@@ -133,7 +133,7 @@ $coverId = (int) ($album['cover_photo_id'] ?? 0);
 </div>
 <?php endif; ?>
 
-<?php if (in_array(session_get('role'), ['super_admin', 'admin'], true)): ?>
+<?php if (in_array(session_get('user_role'), ['super_admin', 'admin'], true)): ?>
 <div class="card" style="margin-top:1.4rem; border-color:var(--danger);">
     <div class="card__body" style="display:flex; justify-content:space-between; align-items:center; gap:1rem;">
         <div>

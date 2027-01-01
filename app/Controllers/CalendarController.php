@@ -68,7 +68,27 @@ class CalendarController extends BaseController
             $scope = ['class_ids' => $allowed];
         }
 
+        // What was typed in on this page for the month, so that it can be taken
+        // off again. A called-off class is not drawn on the grid at all, so
+        // this list is the only place one put in by mistake can be seen.
+        $canEdit = AuthMiddleware::hasAnyRole(['super_admin', 'admin', 'coordinator', 'teacher']);
+        $entries = [];
+        if ($canEdit) {
+            $s = $this->db->prepare(
+                "SELECT e.id, e.event_type, e.title, e.event_date, e.class_id, e.institute_id, c.class_name
+                   FROM calendar_events e LEFT JOIN classes c ON c.id = e.class_id
+                  WHERE e.event_status = 'scheduled' AND e.event_date BETWEEN :a AND :b
+                  ORDER BY e.event_date, e.id"
+            );
+            $s->execute([':a' => $month . '-01', ':b' => date('Y-m-t', strtotime($month . '-01'))]);
+            $entries = array_values(array_filter($s->fetchAll(PDO::FETCH_ASSOC), fn (array $r): bool => $this->mayPostTo(
+                $r['class_id'] !== null ? (int) $r['class_id'] : null,
+                $r['institute_id'] !== null ? (int) $r['institute_id'] : null
+            )));
+        }
+
         $this->view('calendar/index', [
+            'entries'     => $entries,
             'pageTitle'   => 'Calendar',
             'activePage'  => 'calendar',
             'month'       => $month,
@@ -79,7 +99,7 @@ class CalendarController extends BaseController
             'classes'     => $this->classOptions(),
             'institutes'  => $this->instituteOptions(),
             'instituteId' => $instituteId,
-            'canEdit'     => AuthMiddleware::hasAnyRole(['super_admin', 'admin', 'coordinator', 'teacher']),
+            'canEdit'     => $canEdit,
         ]);
     }
 

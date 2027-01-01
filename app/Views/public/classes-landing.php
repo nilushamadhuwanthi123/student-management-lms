@@ -71,7 +71,7 @@ require __DIR__ . '/_site.php';
                     <div>
                         <div style="font-weight:700; font-size:1.05rem; margin-bottom:.15rem;"><?= (int) $i + 1 ?>. <?= te($b['name']) ?></div>
                         <?php if (!empty($b['location'])): ?><div class="ts-muted" style="margin-bottom:.65rem; font-size:.85rem;">&#128205; <?= te($b['location']) ?></div><?php endif; ?>
-                        <p class="ts-muted" style="margin:0 0 .85rem;">
+                        <p class="ts-muted" style="overflow-wrap:anywhere; margin:0 0 .85rem;">
                             <?= !empty($b['public_description']) ? te($b['public_description']) : te('{n} classes at this branch, physical and online.', ['n' => (int) $b['class_count']]) ?>
                         </p>
                         <a class="ts-btn ts-btn--blue" href="<?= BASE_URL ?>/branches/<?= (int) $b['id'] ?>"><?= te('My Classes') ?> &rarr;</a>
