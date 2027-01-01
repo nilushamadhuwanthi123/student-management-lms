@@ -3250,7 +3250,7 @@ return [
     'PDF, Word, Excel, PowerPoint, pictures, text or zip. Up to {size} each.' => 'PDF, Word, Excel, PowerPoint, පින්තූර, text හෝ zip. එකකට {size} දක්වා.',
     'Put the files up here, as many at once as you like, or paste a link to a Google Drive folder instead.' => 'ගොනු මෙහිම දාන්න — ඕනෑ තරම් එකවර — නැත්නම් Google Drive folder එකක සබැඳියක් අලවන්න.',
     'That file is not available.' => 'ඒ ගොනුව ලබාගත නොහැකියි.',
-    'The "Folder" is what groups them on the public page. Type a "/" to nest: "Grade 11/Science/1st Term" makes a Science folder inside Grade 11 and a 1st Term folder inside that, to any depth. Leave it blank and the item sits under "Other files".' => 'පොදු පිටුවේ ඒවා කාණ්ඩ කරන්නේ "Folder" එකෙන්. ඇතුළත folder හදන්න "/" යොදන්න: "Grade 11/Science/1st Term" කිව්වම Grade 11 ඇතුළේ Science folder එකක්, ඒක ඇතුළේ 1st Term folder එකක් හැදෙනවා — ඕනෑ තරම් ගැඹුරට. හිස්ව තැබුවොත් "වෙනත් ගොනු" යටතේ තියෙනවා.',
+    'The "Folder" is what groups them on the public page. Type a "/" to nest: "Grade 11/Science/1st Term" makes a Science folder inside Grade 11 and a 1st Term folder inside that, to any depth. Leave it blank and the item sits under "Other files".' => 'පොදු පිටුවේ ඒවා කාණ්ඩ කරන්නේ "Folder" එකෙන්. ඇතුළත folder හදන්න "/" යොදන්න: "Grade 11/Science/1st Term" කිව්වම Grade 11 ඇතුළේ Science folder එකක්, ඒක ඇතුළේ 1st Term folder එකක් හැදෙනවා — ඕනෑ තරම් ගැඹුරට. හිස්ව තැබුවොත් "වෙනත් ලිපිගොනු" යටතේ තියෙනවා.',
     'The downloads folder on the server cannot be written to.' => 'Server එකේ downloads folder එකට ලියන්න බැහැ.',
     'These are too large to upload here: {names}. Put them on Drive and add a link instead.' => 'මේවා මෙහි දාන්න ලොකු වැඩියි: {names}. ඒවා Drive එකේ දාලා සබැඳියක් එකතු කරන්න.',
     'Title (only when adding one file)' => 'මාතෘකාව (එක ගොනුවක් දානකොට පමණයි)',
@@ -3802,4 +3802,9 @@ return [
     'Added on this page this month' => 'මෙම පිටුවෙන් මේ මාසයට එක් කළ දේ',
     'Take this off the calendar?' => 'මෙය දින දර්ශනයෙන් ඉවත් කරන්නද?',
     'Type the month as year-month, for example {month}.' => 'මාසය වර්ෂය-මාසය ලෙස ටයිප් කරන්න. උදා: {month}.',
+    'Each one goes into a folder, and folders can hold folders: Grade 11, inside it Science, inside that 1st Term. Choose the folder, or make a new one inside it. With no folder the item sits under "Other files".' => 'සෑම ගොනුවක්ම ෆෝල්ඩරයකට යයි. ෆෝල්ඩරයක් තුළ තවත් ෆෝල්ඩර තැබිය හැක: 11 ශ්‍රේණිය, එය තුළ විද්‍යාව, එය තුළ 1 වන වාරය. ෆෝල්ඩරය තෝරන්න, නැතහොත් එය තුළ අලුත් එකක් සාදන්න. ෆෝල්ඩරයක් නොතේරුවහොත් එය "වෙනත් ලිපිගොනු" යටතේ පෙන්වයි.',
+    'Add files here' => 'මෙයට ගොනු එක් කරන්න',
+    'No folder (Other files)' => 'ෆෝල්ඩරයක් නැත (වෙනත් ලිපිගොනු)',
+    'New folder inside it (optional)' => 'එය තුළ අලුත් ෆෝල්ඩරයක් (අවශ්‍ය නම්)',
+    'Goes into: {path}' => 'යන තැන: {path}',
 ];

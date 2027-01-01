@@ -56,6 +56,8 @@ $enrol = $read('app/Controllers/EnrollmentController.php');
 $store = substr($enrol, (int) strpos($enrol, 'public function store('), 5200);
 $ok('the public enrolment form gives back what was typed', substr_count($store, '$this->backToForm();') === 3 && str_contains($read('app/Views/public/enroll.php'), 'enroll') && str_contains($enrol, "session_get_flash('enroll_typed')"));
 $ok('and says at once that a slip is too large', str_contains($read('app/Views/public/enroll.php'), "getElementById('en-slip').addEventListener('change'"));
+$manage = $read('app/Views/downloads/manage.php');
+$ok('downloads: a folder is chosen, in every form, and sent in the same box', substr_count($manage, 'name="category" class="form-control"') === 3 && str_contains($manage, "querySelectorAll('input[name=\"category\"]')") && str_contains($manage, 'data-add-here'));
 $ok('what is put on the calendar can be taken off again', str_contains($read('app/Views/calendar/index.php'), "/cancel\""));
 $ok('editing a user says when the email is taken', str_contains($read('app/Controllers/UserController.php'), "\$taken ? 'This email address is already in use.'"));
 

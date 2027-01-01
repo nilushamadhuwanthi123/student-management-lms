@@ -6,6 +6,19 @@
 $items = $items ?? [];
 $categories = $categories ?? [];
 $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+
+// The list follows the folders, the way the public page shows them.
+$folderParts = static fn ($c): array => array_values(array_filter(array_map('trim', explode('/', (string) $c)), static fn (string $p): bool => $p !== ''));
+$byFolder = [];
+foreach ($items as $it) {
+    $parts = $folderParts($it['category'] ?? '');
+    for ($n = 1; $n < count($parts); $n++) {
+        $byFolder[implode('/', array_slice($parts, 0, $n))] ??= [];
+    }
+    $byFolder[implode('/', $parts)][] = $it;
+}
+uksort($byFolder, static fn ($a, $b): int => ((string) $a === '') <=> ((string) $b === '') ?: strnatcasecmp(str_replace('/', "\x01", (string) $a), str_replace('/', "\x01", (string) $b)));
+$folderPaths = array_values(array_filter(array_map('strval', array_keys($byFolder)), static fn (string $p): bool => $p !== ''));
 ?>
 <datalist id="downloadCategoryList">
     <?php foreach ($categories as $cat): ?><option value="<?= $e($cat) ?>"><?php endforeach; ?>
@@ -16,13 +29,23 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
         <h1 class="page-header__title"><?= te('Downloads') ?></h1>
         <p class="text-sm text-muted"><?= te('Past papers, notes and other files the teacher or super admin has shared.') ?>
             <?= te('Put the files up here, as many at once as you like, or paste a link to a Google Drive folder instead.') ?>
-            <?= te('The "Folder" is what groups them on the public page. Type a "/" to nest: "Grade 11/Science/1st Term" makes a Science folder inside Grade 11 and a 1st Term folder inside that, to any depth. Leave it blank and the item sits under "Other files".') ?></p>
+            <?= te('Each one goes into a folder, and folders can hold folders: Grade 11, inside it Science, inside that 1st Term. Choose the folder, or make a new one inside it. With no folder the item sits under "Other files".') ?></p>
     </div>
 </div>
 
 <?php if ($items !== []): ?>
 <div class="card mb-3" style="padding:0;">
-    <?php foreach ($items as $it): ?>
+    <?php foreach ($byFolder as $folder => $inFolder): ?>
+    <?php $folder = (string) $folder; $names = $folderParts($folder); $depth = max(0, count($names) - 1); ?>
+    <details open style="margin-left:<?= $depth * 1.4 ?>rem; border-top:1px solid var(--border-color,#eee);">
+        <summary style="display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; padding:.65rem 1.1rem; cursor:pointer; background:var(--surface-sunken); font-weight:700;">
+            <span style="flex:1; min-width:0; overflow-wrap:anywhere;">&#128193; <?= $folder === '' ? te('Other files') : $e(end($names)) ?>
+                <span class="text-xs text-muted" style="font-weight:500;">(<?= count($inFolder) ?>)</span></span>
+            <?php if ($folder !== ''): ?>
+                <button type="button" class="btn btn--ghost btn--xs" data-add-here="<?= $e($folder) ?>">+ <?= te('Add files here') ?></button>
+            <?php endif; ?>
+        </summary>
+    <?php foreach ($inFolder as $it): ?>
         <div class="list-row" style="padding:.9rem 1.1rem; border-top:1px solid var(--border-color,#eee);">
             <div style="flex:1; min-width:0;">
                 <div style="font-weight:600;">
@@ -92,6 +115,8 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                 <button type="submit" class="btn btn--primary btn--sm"><?= te('Save changes') ?></button>
             </form>
         </div>
+    <?php endforeach; ?>
+    </details>
     <?php endforeach; ?>
 </div>
 <?php endif; ?>
@@ -202,6 +227,88 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
         var names = files.slice(0, 6).map(function (f) { return f.name; }).join(', ');
         if (files.length > 6) { names += ', ...'; }
         out.textContent = files.length + ' \u00b7 ' + (total / 1048576).toFixed(1) + ' MB \u00b7 ' + names;
+    });
+}());
+</script>
+
+<script>
+/**
+ * Choose a folder instead of typing its path.
+ *
+ * The box that is sent is still the one that was typed into, "Grade 11/
+ * Science"; it is filled in from the folder chosen and the new folder, if
+ * any, to make inside it. Without this script the box is there to type in.
+ */
+(function () {
+    var folders = <?= json_encode($folderPaths, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>;
+    var say = <?= json_encode([
+        'none'  => t('No folder (Other files)'),
+        'fresh' => t('New folder inside it (optional)'),
+        'goes'  => t('Goes into: {path}'),
+        'other' => t('Other files'),
+    ], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>;
+    var clean = function (path) {
+        return path.split('/').map(function (p) { return p.trim(); }).filter(Boolean).join('/');
+    };
+
+    [].forEach.call(document.querySelectorAll('input[name="category"]'), function (box) {
+        var pick = document.createElement('select');
+        pick.className = 'form-control';
+        pick.setAttribute('data-folder-pick', '');
+        var fresh = document.createElement('input');
+        fresh.type = 'text';
+        fresh.className = 'form-control';
+        fresh.maxLength = 80;
+        fresh.style.marginTop = '.4rem';
+        fresh.placeholder = say.fresh;
+        fresh.setAttribute('aria-label', say.fresh);
+        fresh.setAttribute('data-folder-new', '');
+        var goes = document.createElement('div');
+        goes.className = 'form-hint text-xs';
+
+        var add = function (path) {
+            var names = path.split('/');
+            var o = new Option(path === '' ? say.none
+                : new Array(names.length).join('\u2003') + '\uD83D\uDCC1 ' + names[names.length - 1], path);
+            pick.add(o);
+        };
+        add('');
+        folders.forEach(add);
+
+        var send = function () {
+            box.value = clean(pick.value + '/' + fresh.value);
+            goes.textContent = say.goes.replace('{path}', box.value === '' ? say.other : box.value.split('/').join(' \u203A '));
+        };
+        // What is in the box decides what is chosen: an item being edited,
+        // or a form that came back after an error.
+        var show = function () {
+            var path = clean(box.value);
+            if (![].some.call(pick.options, function (o) { return o.value === path; })) { add(path); }
+            pick.value = path;
+            fresh.value = '';
+            send();
+        };
+        pick.addEventListener('change', send);
+        fresh.addEventListener('input', send);
+        box.addEventListener('change', show);
+
+        box.style.display = 'none';
+        box.parentNode.insertBefore(pick, box);
+        box.parentNode.insertBefore(fresh, box);
+        box.parentNode.insertBefore(goes, box);
+        show();
+    });
+
+    // "Add files here" on a folder: the upload form, with it chosen.
+    document.addEventListener('click', function (ev) {
+        var here = ev.target.closest('[data-add-here]');
+        if (!here) { return; }
+        ev.preventDefault();
+        var form = document.getElementById('dlFiles').form;
+        var box = form.elements.category;
+        box.value = here.getAttribute('data-add-here');
+        box.dispatchEvent(new Event('change'));
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 }());
 </script>
