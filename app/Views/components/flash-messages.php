@@ -2,7 +2,8 @@
 /**
  * Flash Messages Component
  * Renders success, error, warning, info flash messages.
- * Auto-dismisses after 5 seconds. Dismissible with X button.
+ * Good news goes away after 5 seconds. An error or a warning stays until it
+ * is closed: a login that failed used to lose its reason before it was read.
  *
  * Expects variables from layout: $flashSuccess, $flashError, $flashWarning, $flashInfo
  */
@@ -40,7 +41,7 @@ $flashTypes = [
 
 <script>
 (function () {
-    document.querySelectorAll('[data-flash]').forEach(function (el) {
+    document.querySelectorAll('.flash--success[data-flash], .flash--info[data-flash]').forEach(function (el) {
         setTimeout(function () {
             el.style.transition = 'opacity 0.4s ease';
             el.style.opacity = '0';
