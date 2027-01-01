@@ -28,6 +28,12 @@ $ok('another branch is not told who it is', str_contains($between, 'allowsStuden
 $ok('the form can still be sent for a different child', str_contains($read('app/Views/students/create.php'), 'name="same_name_ok"'));
 $ok('the form keeps what was typed', str_contains($c, "session_get_flash('student_typed')"));
 
+$e = $read('app/Controllers/EnrollmentController.php');
+$e = substr($e, (int) strpos($e, 'public function approve('));
+$asks = strpos($e, "empty(\$_POST['same_name_ok'])");
+$ok('approving an enrolment request asks too, before anything is made', $asks !== false && $asks < (int) strpos($e, 'beginTransaction()'));
+$ok('and its form has the box to tick', str_contains($read('app/Views/enrollment-requests/index.php'), 'name="same_name_ok"'));
+
 $a = $read('app/Controllers/AccountController.php');
 $from = (int) strpos($a, 'public function requestCode()');
 $body = substr($a, $from, (int) strpos($a, 'private function sendCode(') - $from);

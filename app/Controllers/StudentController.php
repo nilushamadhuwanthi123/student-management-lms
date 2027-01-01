@@ -330,9 +330,7 @@ class StudentController extends BaseController
         // The same name is already here. It may be another child, so this only
         // asks; ticking the box that then appears registers them.
         if (empty($_POST['same_name_ok'])) {
-            $same = $this->db->prepare("SELECT id, student_id_display FROM students WHERE full_name = :n ORDER BY id LIMIT 5");
-            $same->execute([':n' => $fullName]);
-            $found = $same->fetchAll(\PDO::FETCH_ASSOC);
+            $found = $this->studentModel->withName($fullName);
             if ($found !== []) {
                 // Somebody from another branch is not shown who it is.
                 $scope = BranchScope::current();

@@ -89,6 +89,19 @@ class Student extends BaseModel
     }
 
     /**
+     * Students who already have this name, oldest first.
+     *
+     * @return list<array{id: int|string, student_id_display: string}>
+     */
+    public function withName(string $fullName): array
+    {
+        $stmt = $this->db->prepare("SELECT id, student_id_display FROM students WHERE full_name = :n ORDER BY id LIMIT 5");
+        $stmt->execute([':n' => trim($fullName)]);
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /**
      * Create a student with a freshly generated student_id_display,
      * retrying with the next id if a concurrent request already took the
      * one just generated.

@@ -50,6 +50,18 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                 <div style="display:flex; flex-direction:column; gap:.4rem; align-items:end;">
                     <form method="POST" action="<?= BASE_URL ?>/enrollment-requests/<?= (int) $r['id'] ?>/approve">
                         <?= csrfField() ?>
+                        <?php if (($r['same_name'] ?? null) !== null): ?>
+                            <div class="text-sm" style="max-width:280px; margin-bottom:.4rem; padding:.5rem .6rem; border:1px solid var(--warning); border-radius:6px; background:var(--surface-sunken);">
+                                <strong><?= te('A student with this name is already registered.') ?></strong>
+                                <?php foreach ($r['same_name'] as $s): ?>
+                                    <div><a href="<?= BASE_URL ?>/students/<?= (int) $s['id'] ?>" target="_blank" rel="noopener"><?= $e($s['student_id_display']) ?></a></div>
+                                <?php endforeach; ?>
+                                <label class="form-check" style="margin:.4rem 0 0;">
+                                    <input type="checkbox" name="same_name_ok" value="1" required>
+                                    <?= te('This is another child with the same name. Register them.') ?>
+                                </label>
+                            </div>
+                        <?php endif; ?>
                         <button class="btn btn--primary btn--sm" type="submit" title="<?= te('Creates the student (and parent) account and enrols them in this class.') ?>">&#10003; <?= te('Approve & Create Account') ?></button>
                     </form>
                     <form method="POST" action="<?= BASE_URL ?>/enrollment-requests/<?= (int) $r['id'] ?>/reject" onsubmit="var r=prompt(<?= json_encode(te('Reason for rejecting this request:')) ?>); if(!r){return false;} this.querySelector('[name=reason]').value=r; return true;">

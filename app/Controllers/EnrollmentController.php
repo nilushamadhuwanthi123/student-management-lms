@@ -190,11 +190,24 @@ class EnrollmentController extends BaseController
               ORDER BY r.created_at " . ($status === 'pending' ? 'ASC' : 'DESC') . " LIMIT 200"
         );
         $stmt->execute([':st' => $status]);
+        $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // A name that is already registered is pointed out before the button
+        // is pressed. Somebody from another branch is not shown who it is.
+        if ($status === 'pending') {
+            $scope = BranchScope::current();
+            foreach ($items as &$item) {
+                $found = (new \Student())->withName((string) $item['student_name']);
+                $item['same_name'] = $found === [] ? null
+                    : array_values(array_filter($found, static fn (array $s): bool => $scope->allowsStudent((int) $s['id'])));
+            }
+            unset($item);
+        }
 
         $this->view('enrollment-requests/index', [
             'pageTitle'  => 'Enrolment Requests',
             'activePage' => 'enrollment-requests',
-            'items'      => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'items'      => $items,
             'status'     => $status,
         ]);
     }
@@ -204,6 +217,14 @@ class EnrollmentController extends BaseController
         $this->guard();
         verifyCsrfToken();
         $req = $this->requestInScope((int) $id);
+
+        // Asked once, before anything is made: the list shows the name and a
+        // box to tick when it really is another child.
+        if (($req['status'] ?? '') === 'pending' && empty($_POST['same_name_ok'])
+            && (new \Student())->withName((string) $req['student_name']) !== []) {
+            $this->flash('warning', t('A student with this name is already registered. Nothing has been saved yet.'));
+            $this->redirect('/enrollment-requests');
+        }
 
         $this->db->beginTransaction();
         try {
