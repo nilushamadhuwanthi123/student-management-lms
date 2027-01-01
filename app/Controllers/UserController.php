@@ -470,7 +470,8 @@ class UserController extends BaseController
             $this->redirect('/users');
         } catch (\Throwable $e) {
             error_log('User update error: ' . $e->getMessage());
-            $this->flash('error', 'Failed to update user.');
+            $taken = $email !== '' && ($other = $this->userModel->findByEmail($email)) && (int) $other['id'] !== (int) $id;
+            $this->flash('error', $taken ? 'This email address is already in use.' : 'Failed to update user.');
             $this->redirect(BASE_URL . "/users/{$id}/edit");
         }
     }

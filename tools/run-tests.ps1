@@ -138,6 +138,8 @@ Band 'the browser is allowed to'
 & $php tests\browser_is_allowed_to.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'the same name twice, and what forgot password says'
 & $php tests\same_name_and_reset_words.php 2>&1 | Select-String 'FAILED|checks,'
+Band 'photos are checked when they are picked'
+& $php tests\photos_checked_when_picked.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'deploy'
 & $php tests\deploy_check.php 2>&1 | Select-String 'BLOCKERS|WARNINGS :'
 Remove-Item 'storage\testing.lock' -ErrorAction SilentlyContinue

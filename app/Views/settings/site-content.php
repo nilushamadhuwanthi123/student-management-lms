@@ -247,7 +247,7 @@ $stored = static function (array $values, string $key, string $lang): string {
                                 <div class="sc-image__none"><?= te('Using the original photo') ?></div>
                             <?php endif; ?>
                             <div class="sc-image__input">
-                                <input type="file" id="field_<?= $e($key) ?>_<?= $e($baseLang) ?>" name="images[<?= $e($key) ?>]" class="form-control" accept="<?= $e($accept) ?>">
+                                <input type="file" id="field_<?= $e($key) ?>_<?= $e($baseLang) ?>" name="images[<?= $e($key) ?>]" class="form-control" data-max-mb="3" data-max-video-mb="35" accept="<?= $e($accept) ?>">
                                 <div class="form-hint"><?= $hint ?></div>
                                 <?php if ($current !== ''): ?>
                                     <label class="sc-image__remove">

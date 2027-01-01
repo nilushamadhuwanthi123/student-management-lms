@@ -3798,4 +3798,5 @@ return [
     'A student with this name is already registered. Nothing has been saved yet.' => 'මේ නමින් සිසුවෙකු දැනටමත් ලියාපදිංචි කර ඇත. තවම කිසිවක් සුරැකුණේ නැත.',
     'A student with this name is already registered.' => 'මේ නමින් සිසුවෙකු දැනටමත් ලියාපදිංචි කර ඇත.',
     'This is another child with the same name. Register them.' => 'මෙය එකම නම ඇති වෙනත් ළමයෙකි. ලියාපදිංචි කරන්න.',
+    'Too many at once. Choose up to {n} files, {cap} MB in all, and save. Then add the rest.' => 'එකවර වැඩියි. උපරිම ගොනු {n} ක්, එකතුව MB {cap} දක්වා තෝරා සුරකින්න. ඉතිරි ඒවා ඊට පසුව එක් කරන්න.',
 ];

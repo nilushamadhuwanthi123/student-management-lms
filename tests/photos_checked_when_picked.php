@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * A file the server will refuse is turned away the moment it is picked, so
+ * the form is not sent back empty, and a long list of photos is not cut.
+ *
+ * Reads only. Run:  php tests/photos_checked_when_picked.php
+ */
+
+$root = dirname(__DIR__);
+$read = static fn (string $f): string => str_replace("\r\n", "\n", (string) file_get_contents($root . '/' . $f));
+$pass = 0;
+$fail = 0;
+$ok = static function (string $what, bool $good) use (&$pass, &$fail): void {
+    if ($good) { $pass++; } else { $fail++; }
+    printf("  %s  %s\n", $good ? 'ok    ' : 'FAILED', $what);
+};
+
+$layout = $read('app/Views/layouts/admin.php');
+$ok('every office page looks at a file when it is picked', str_contains($layout, "input.type !== 'file'"));
+$ok('it knows how many files the server takes at once', str_contains($layout, "ini_get('max_file_uploads')"));
+$ok('and how much in all', str_contains($layout, 'upload_size_limit()'));
+
+// The limit the page states has to be the limit the code enforces.
+foreach ([
+    'app/Views/seminars/create.php'       => ['data-max-mb="3"', 'app/Controllers/SeminarController.php', '> 3 * 1024 * 1024'],
+    'app/Views/settings/ads.php'          => ['data-max-mb="3"', 'app/Services/SiteAdService.php', '> 3 * 1024 * 1024'],
+    'app/Views/institutes/edit.php'       => ['data-max-mb="3"', 'app/Models/Institute.php', '> 3 * 1024 * 1024'],
+    'app/Views/institutes/create.php'     => ['data-max-video-mb="35"', 'app/Models/Institute.php', '> 35 * 1024 * 1024'],
+    'app/Views/settings/site-content.php' => ['data-max-mb="3" data-max-video-mb="35"', 'app/Services/SiteContentService.php', '> 3 * 1024 * 1024'],
+] as $view => [$says, $code, $does]) {
+    $ok(basename(dirname($view)) . '/' . basename($view) . ' states the limit that is enforced', str_contains($read($view), $says) && str_contains($read($code), $does));
+}
+$ok('editing a user says when the email is taken', str_contains($read('app/Controllers/UserController.php'), "\$taken ? 'This email address is already in use.'"));
+
+printf("\n  %d checks, %d wrong\n", $pass + $fail, $fail);
+exit($fail === 0 ? 0 : 1);

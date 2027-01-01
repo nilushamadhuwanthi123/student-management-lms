@@ -116,7 +116,7 @@ $coordinators = $coordinators ?? [];
             <?php if (!empty($institute['photo'])): ?>
                 <div class="mb-2"><img src="<?= BASE_URL . htmlspecialchars($institute['photo'], ENT_QUOTES, 'UTF-8') ?>" alt="" style="max-width:220px; border-radius:10px; display:block;"></div>
             <?php endif; ?>
-            <input type="file" id="photo" name="photo" class="form-control" accept="image/jpeg,image/png,image/webp">
+            <input type="file" id="photo" name="photo" class="form-control" data-max-mb="3" accept="image/jpeg,image/png,image/webp">
             <div class="form-hint text-xs"><?= te('JPG, PNG or WEBP, up to 3MB. Shown on the public branches/classes pages. Leave blank to keep the current photo.') ?></div>
         </div>
 
@@ -139,7 +139,7 @@ $coordinators = $coordinators ?? [];
             <input type="url" id="video_url" name="video_url" maxlength="500" class="form-control" value="<?= str_starts_with($__curVideo, 'http') ? htmlspecialchars($__curVideo, ENT_QUOTES, 'UTF-8') : '' ?>" placeholder="https://www.youtube.com/watch?v=...">
             <div class="form-hint text-xs"><?= te('Paste a YouTube, Facebook or other video link -- OR upload a video file below. Shown as a "Watch video" button on the public branches/classes pages.') ?></div>
             <label class="form-label mt-2" for="video"><?= te('...or upload a video file') ?></label>
-            <input type="file" id="video" name="video" class="form-control" accept="video/mp4,video/webm,video/quicktime,video/ogg">
+            <input type="file" id="video" name="video" class="form-control" data-max-video-mb="35" accept="video/mp4,video/webm,video/quicktime,video/ogg">
             <div class="form-hint text-xs"><?= te('MP4, WEBM, MOV or OGG, up to 35MB. If both a link and a file are given, the link is used. Leave both blank to keep the current video.') ?></div>
         </div>
 

@@ -47,7 +47,7 @@ $action = $isEdit ? (BASE_URL . '/seminars/' . (int) $seminar['id'] . '/edit') :
             <?php if ($coverSrc !== ''): ?>
                 <img src="<?= $e($coverSrc) ?>" alt="" style="display:block; max-width:260px; max-height:160px; object-fit:cover; border-radius:10px; margin-bottom:.5rem; border:1px solid var(--border);" onerror="this.style.display='none';">
             <?php endif; ?>
-            <input type="file" id="cover_image_file" name="cover_image_file" class="form-control" accept="image/jpeg,image/png,image/webp">
+            <input type="file" id="cover_image_file" name="cover_image_file" class="form-control" data-max-mb="3" accept="image/jpeg,image/png,image/webp">
             <div class="form-hint"><?= te('Upload a JPG, PNG or WEBP up to 3MB, or paste an image link below. A wide picture (about 16:9) looks best on the home page.') ?></div>
             <input type="text" inputmode="url" id="cover_image_url" name="cover_image_url" maxlength="1000" class="form-control" style="margin-top:.5rem;" placeholder="https://" aria-label="<?= te('Image link') ?>" value="<?= $v('cover_image_url') ?>">
         </div>

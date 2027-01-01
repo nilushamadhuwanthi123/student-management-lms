@@ -817,6 +817,46 @@ if (session_get('user_role') === 'super_admin') {
 
     <script src="<?= BASE_URL ?>/assets/js/app.js?v=<?= @filemtime(BASE_PATH . '/public/assets/js/app.js') ?: 1 ?>"></script>
     <script>
+    /**
+     * Look at the files the moment they are picked. A photo the server will
+     * refuse sends the whole form back, and everything typed in it is gone.
+     */
+    (function () {
+        var most = <?= max(1, (int) ini_get('max_file_uploads')) ?>;
+        var cap = <?= (int) upload_size_limit() ?>;
+        var say = <?= json_encode([
+            'size' => t('That file is {got} MB. The most this server accepts here is {cap} MB, so it would fail part way. Compress it or trim it first.'),
+            'kind' => t('Photo must be a JPG, PNG or WEBP image.'),
+            'many' => t('Too many at once. Choose up to {n} files, {cap} MB in all, and save. Then add the rest.'),
+        ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
+        var mb = function (n) { return Math.round(n / 104857.6) / 10; };
+        document.addEventListener('change', function (ev) {
+            var input = ev.target;
+            if (!input || input.type !== 'file' || !input.files || !input.files.length) { return; }
+            var files = [].slice.call(input.files);
+            var total = files.reduce(function (n, f) { return n + f.size; }, 0);
+            var wrong = '';
+            if (input.multiple && (files.length > most || total > cap - 200000)) {
+                wrong = say.many.replace('{n}', most).replace('{cap}', Math.floor(cap / 1048576));
+            } else if (!input.multiple) {
+                var f = files[0];
+                var video = /^video\//.test(f.type);
+                var limit = parseFloat(input.getAttribute(video ? 'data-max-video-mb' : 'data-max-mb') || 0) * 1048576 || cap;
+                if (input.accept === 'image/jpeg,image/png,image/webp'
+                    && !(f.type ? /^image\/(jpeg|png|webp)$/.test(f.type) : /\.(jpe?g|png|webp)$/i.test(f.name))) {
+                    wrong = say.kind;
+                } else if (f.size > limit) {
+                    wrong = say.size.replace('{got}', mb(f.size)).replace('{cap}', mb(limit));
+                }
+            }
+            if (wrong !== '') {
+                input.value = '';
+                alert(wrong);
+            }
+        });
+    }());
+    </script>
+    <script>
     (function () {
         // Theme icon sync
         function syncThemeIcons() {

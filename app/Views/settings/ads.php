@@ -83,7 +83,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                     </div>
                     <div class="form-group">
                         <label class="form-label"><?= te('Photo (optional)') ?></label>
-                        <input type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/webp">
+                        <input type="file" name="image" class="form-control" data-max-mb="3" accept="image/jpeg,image/png,image/webp">
                     </div>
                     <div class="form-group">
                         <label class="form-label"><?= te('Order (lower shows first)') ?></label>
@@ -131,7 +131,7 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
             </div>
             <div class="form-group">
                 <label class="form-label"><?= te('Photo (optional)') ?></label>
-                <input type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/webp">
+                <input type="file" name="image" class="form-control" data-max-mb="3" accept="image/jpeg,image/png,image/webp">
                 <div class="form-hint text-xs"><?= te('JPG, PNG or WEBP, up to 3MB.') ?></div>
             </div>
             <div class="form-group">
