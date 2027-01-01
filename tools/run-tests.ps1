@@ -140,6 +140,8 @@ Band 'the same name twice, and what forgot password says'
 & $php tests\same_name_and_reset_words.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'photos are checked when they are picked'
 & $php tests\photos_checked_when_picked.php 2>&1 | Select-String 'FAILED|checks,'
+Band 'what was posted can be put right'
+& $php tests\edit_after_posting.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'deploy'
 & $php tests\deploy_check.php 2>&1 | Select-String 'BLOCKERS|WARNINGS :'
 Remove-Item 'storage\testing.lock' -ErrorAction SilentlyContinue

@@ -851,6 +851,7 @@ if (session_get('user_role') === 'super_admin') {
                         if (tick) { e.checked = v; } else { e.value = v; }
                         e.dispatchEvent(new Event('change', { bubbles: true }));
                     });
+                    if (form.closest('[hidden]')) { form.closest('[hidden]').hidden = false; }
                     if (form.closest('dialog') && !form.closest('dialog').open) { form.closest('dialog').showModal(); }
                     return true;
                 });

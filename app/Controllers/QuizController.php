@@ -129,8 +129,9 @@ class QuizController extends BaseController
             'max_attempts'       => max(1, (int) ($_POST['max_attempts'] ?? 1)),
             'shuffle_questions'  => isset($_POST['shuffle_questions']) ? 1 : 0,
             'show_answers_after' => isset($_POST['show_answers_after']) ? 1 : 0,
-            'month_year'         => ContentAccessService::normaliseMonth(
-                $_POST['month_year'] ?? date('Y-m', $opens)
+            'month_year'         => $this->postedMonth(
+                (string) ($_POST['month_year'] ?? '') ?: date('Y-m', $opens),
+                "/classes/{$classId}/quizzes/create"
             ),
             // Always a draft to begin with. Questions come next, and a
             // paper with none of them must not be sittable.
@@ -163,6 +164,7 @@ class QuizController extends BaseController
             'quiz'      => $quiz,
             'questions' => $this->quizzes->questions((int) $id, true),
             'window'    => Quiz::window($quiz),
+            'started'   => (bool) $this->db->query('SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = ' . (int) $quiz['id'])->fetchColumn(),
         ]);
     }
 
@@ -311,6 +313,60 @@ class QuizController extends BaseController
         $this->quizzes->syncTotalMarks((int) $id);
         $this->flash('success', 'Question removed.');
         $this->redirect("/classes/{$classId}/quizzes/{$id}");
+    }
+
+    /**
+     * Put the paper itself right: its words, its window, its rules. The
+     * month stays as it was once somebody has started, because it decides
+     * who is let in.
+     */
+    public function update(string $classId, string $id): void
+    {
+        AuthMiddleware::requireTeacher();
+        verifyCsrfToken();
+
+        $classId = (int) $classId;
+        $class = $this->requireClass($classId);
+        $this->requireClassAccess($class);
+        $quiz = $this->requireQuiz((int) $id, $classId);
+        $back = "/classes/{$classId}/quizzes/{$quiz['id']}";
+
+        $title = trim((string) ($_POST['title'] ?? ''));
+        $opens = strtotime(trim((string) ($_POST['opens_at'] ?? '')));
+        $closes = strtotime(trim((string) ($_POST['closes_at'] ?? '')));
+        if ($title === '' || mb_strlen($title) > 255 || $opens === false || $closes === false) {
+            $this->flash('error', t('Give the quiz a title, an opening time and a closing time.'));
+            $this->redirect($back);
+        }
+        if ($closes <= $opens) {
+            $this->flash('error', 'The closing time has to be after the opening time.');
+            $this->redirect($back);
+        }
+
+        $change = [
+            'title'              => $title,
+            'description'        => trim((string) ($_POST['description'] ?? '')) ?: null,
+            'instructions'       => trim((string) ($_POST['instructions'] ?? '')) ?: null,
+            'opens_at'           => date('Y-m-d H:i:s', $opens),
+            'closes_at'          => date('Y-m-d H:i:s', $closes),
+            'time_limit_minutes' => ($_POST['time_limit_minutes'] ?? '') !== '' ? max(1, min(300, (int) $_POST['time_limit_minutes'])) : null,
+            'pass_mark'          => ($_POST['pass_mark'] ?? '') !== '' ? max(0, min(100, (float) $_POST['pass_mark'])) : null,
+            'max_attempts'       => max(1, min(5, (int) ($_POST['max_attempts'] ?? 1))),
+            'shuffle_questions'  => isset($_POST['shuffle_questions']) ? 1 : 0,
+            'show_answers_after' => isset($_POST['show_answers_after']) ? 1 : 0,
+        ];
+        $month = trim((string) ($_POST['month_year'] ?? ''));
+        if ($month !== '') {
+            $started = $this->db->prepare('SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = :q');
+            $started->execute([':q' => (int) $quiz['id']]);
+            if ((int) $started->fetchColumn() === 0) {
+                $change['month_year'] = $this->postedMonth($month, $back);
+            }
+        }
+
+        $this->quizzes->update((int) $quiz['id'], $change);
+        $this->flash('success', t('Changes saved.'));
+        $this->redirect($back);
     }
 
     /**

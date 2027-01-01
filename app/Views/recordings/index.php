@@ -88,6 +88,8 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                         <td class="text-right">
                             <a href="<?= $e($r['video_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm"><?= te('Preview') ?></a>
 
+                            <button type="button" class="btn btn--ghost btn--sm" onclick="var b=document.getElementById('editRec<?= (int) $r['id'] ?>'); b.hidden=!b.hidden;"><?= te('Edit') ?></button>
+
                             <?php if ($r['status'] === 'draft'): ?>
                                 <form method="POST" action="<?= BASE_URL ?>/classes/<?= (int) $class['id'] ?>/recordings/<?= (int) $r['id'] ?>/publish" style="display:inline;">
                                     <?php if (function_exists('csrfField')): ?><?= csrfField() ?><?php endif; ?>
@@ -99,6 +101,29 @@ $e = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                                   style="display:inline;" data-confirm="<?= te('Take this down? Students will stop seeing it.') ?>">
                                 <?php if (function_exists('csrfField')): ?><?= csrfField() ?><?php endif; ?>
                                 <button type="submit" class="btn btn--ghost btn--sm" style="color:var(--danger);"><?= te('Take down') ?></button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr id="editRec<?= (int) $r['id'] ?>" hidden>
+                        <td colspan="5" style="background:var(--surface-sunken);">
+                            <form method="POST" action="<?= BASE_URL ?>/classes/<?= (int) $class['id'] ?>/recordings/<?= (int) $r['id'] ?>/update" style="display:grid; gap:.75rem; max-width:min(720px, calc(100vw - 7rem)); position:sticky; left:1rem;">
+                                <?= csrfField() ?>
+                                <label class="form-label" style="margin:0;"><?= te('Title') ?> *
+                                    <input type="text" name="title" class="form-control" maxlength="255" required value="<?= $e($r['title']) ?>"></label>
+                                <label class="form-label" style="margin:0;"><?= te('Link') ?> *
+                                    <input type="url" name="video_url" class="form-control" maxlength="1000" required value="<?= $e($r['video_url']) ?>"></label>
+                                <label class="form-label" style="margin:0;"><?= te('Description') ?>
+                                    <textarea name="description" class="form-control" rows="2"><?= $e($r['description'] ?? '') ?></textarea></label>
+                                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.75rem;">
+                                    <label class="form-label" style="margin:0;"><?= te('Lesson date') ?>
+                                        <input type="date" name="recording_date" class="form-control" value="<?= $e($r['recording_date'] ?? '') ?>"></label>
+                                    <label class="form-label" style="margin:0;"><?= te("Counts against which month's fee") ?>
+                                        <input type="month" name="month_year" class="form-control" required value="<?= substr((string) $r['month_year'], 0, 7) ?>"></label>
+                                </div>
+                                <?php if (!empty($r['shared_batch'])): ?>
+                                    <label style="display:flex; gap:.5rem; align-items:center;"><input type="checkbox" name="every_class" value="1" checked> <?= te('Change it in every class it was shared with') ?></label>
+                                <?php endif; ?>
+                                <div><button type="submit" class="btn btn--primary btn--sm"><?= te('Save changes') ?></button></div>
                             </form>
                         </td>
                     </tr>

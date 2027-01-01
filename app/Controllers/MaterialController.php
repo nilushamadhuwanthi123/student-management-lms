@@ -166,7 +166,7 @@ class MaterialController extends BaseController
         }
 
         $month = $data['month_year'] !== ''
-            ? ContentAccessService::normaliseMonth($data['month_year'])
+            ? $this->postedMonth((string) $data['month_year'], "/classes/{$classId}/materials/create")
             : ContentAccessService::normaliseMonth();
 
         // Which classes this goes to. A grade-wide share writes one row
@@ -239,6 +239,64 @@ class MaterialController extends BaseController
                 : '')
         );
         $this->redirect("/classes/{$classId}/materials?month=" . urlencode($month));
+    }
+
+    /**
+     * Put an item right, or publish one that was kept as a draft -- until
+     * now a draft could be saved and then never shown to anybody.
+     */
+    public function update(string $classId, string $id): void
+    {
+        AuthMiddleware::requireTeacher();
+        verifyCsrfToken();
+
+        $classId = (int) $classId;
+        $class = $this->requireClass($classId);
+        $this->requireClassAccess($class);
+        $material = $this->materials->find((int) $id);
+        $back = "/classes/{$classId}/materials" . ($material !== null ? '?month=' . urlencode((string) $material['month_year']) : '');
+        if ($material === null || (int) $material['class_id'] !== $classId || $material['status'] === 'archived') {
+            $this->flash('error', 'That item is not in this class.');
+            $this->redirect("/classes/{$classId}/materials");
+        }
+
+        $title = trim((string) ($_POST['title'] ?? ''));
+        if ($title === '' || mb_strlen($title) > 255) {
+            $this->flash('error', t('Give it a title.'));
+            $this->redirect($back);
+        }
+        $date = trim((string) ($_POST['lesson_date'] ?? ''));
+        $change = [
+            'title'       => $title,
+            'description' => trim((string) ($_POST['description'] ?? '')) ?: null,
+            'lesson_date' => $date !== '' && strtotime($date) !== false ? date('Y-m-d', strtotime($date)) : null,
+            'month_year'  => $this->postedMonth((string) ($_POST['month_year'] ?? ''), $back),
+        ];
+        // An uploaded file is replaced by posting a new item; a link can
+        // simply be put right.
+        if (!empty($material['external_url'])) {
+            $url = trim((string) ($_POST['external_url'] ?? ''));
+            if (mb_strlen($url) > 1000 || !filter_var($url, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $url)) {
+                $this->flash('error', 'That link does not look like a web address.');
+                $this->redirect($back);
+            }
+            $change['external_url'] = $url;
+        }
+        $publish = $material['status'] === 'draft' && isset($_POST['publish']);
+        if ($publish) {
+            $change['status'] = 'published';
+        }
+
+        $told = 0;
+        $ids = (new \App\Services\GradeShareService($this->db))->rowsToChange('class_materials', $material, isset($_POST['every_class']));
+        foreach ($ids as $one) {
+            $this->materials->update($one, $change);
+            if ($publish) {
+                $told += (new \App\Services\AnnouncementService())->materialPublished($one)['sent'];
+            }
+        }
+        $this->flash('success', t('Changes saved.') . ($told > 0 ? ' ' . t('{n} students and guardians have been notified.', ['n' => $told]) : ''));
+        $this->redirect("/classes/{$classId}/materials?month=" . urlencode($change['month_year']));
     }
 
     /**

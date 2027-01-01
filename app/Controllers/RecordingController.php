@@ -114,7 +114,7 @@ class RecordingController extends BaseController
         }
 
         $month = $data['month_year'] !== ''
-            ? ContentAccessService::normaliseMonth($data['month_year'])
+            ? $this->postedMonth((string) $data['month_year'], "/classes/{$classId}/recordings/create")
             : ContentAccessService::normaliseMonth();
 
         // Which classes this recording is for. A grade-wide share still
@@ -203,6 +203,46 @@ class RecordingController extends BaseController
 
         $this->flash('success', t('Published.') . ($announced['sent'] > 0 ? ' ' . t('{n} students and guardians have been notified.', ['n' => $announced['sent']]) : ''));
         $this->redirect("/classes/{$classId}/recordings");
+    }
+
+    /** Put a recording right: its name, its link, its date, its month. */
+    public function update(string $classId, string $id): void
+    {
+        AuthMiddleware::requireTeacher();
+        verifyCsrfToken();
+
+        $classId = (int) $classId;
+        $class = $this->requireClass($classId);
+        $this->requireClassAccess($class);
+        $recording = $this->requireRecording((int) $id, $classId);
+        $back = "/classes/{$classId}/recordings";
+
+        $title = trim((string) ($_POST['title'] ?? ''));
+        $url = trim((string) ($_POST['video_url'] ?? ''));
+        $date = trim((string) ($_POST['recording_date'] ?? ''));
+        if ($title === '' || mb_strlen($title) > 255) {
+            $this->flash('error', t('Give it a title.'));
+            $this->redirect($back);
+        }
+        if (mb_strlen($url) > 1000 || !filter_var($url, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $url)) {
+            $this->flash('error', t('That recording link does not look like a web address.'));
+            $this->redirect($back);
+        }
+        $month = $this->postedMonth((string) ($_POST['month_year'] ?? ''), $back);
+
+        $set = $this->db->prepare(
+            'UPDATE recordings SET title = :t, description = :d, video_url = :u, recording_date = :r, month_year = :m WHERE id = :id'
+        );
+        $ids = (new \App\Services\GradeShareService($this->db))->rowsToChange('recordings', $recording, isset($_POST['every_class']));
+        foreach ($ids as $one) {
+            $set->execute([
+                ':t' => $title, ':d' => trim((string) ($_POST['description'] ?? '')) ?: null, ':u' => $url,
+                ':r' => $date !== '' && strtotime($date) !== false ? date('Y-m-d', strtotime($date)) : null,
+                ':m' => $month, ':id' => $one,
+            ]);
+        }
+        $this->flash('success', t('Changes saved.'));
+        $this->redirect($back);
     }
 
     public function archive(string $classId, string $id): void

@@ -118,6 +118,9 @@ $coordinators = $coordinators ?? [];
             <?php endif; ?>
             <input type="file" id="photo" name="photo" class="form-control" data-max-mb="3" accept="image/jpeg,image/png,image/webp">
             <div class="form-hint text-xs"><?= te('JPG, PNG or WEBP, up to 3MB. Shown on the public branches/classes pages. Leave blank to keep the current photo.') ?></div>
+            <?php if (!empty($institute['photo'])): ?>
+                <label class="form-check text-sm" style="margin-top:.35rem;"><input type="checkbox" name="remove_photo" value="1"> <?= te('Take this photo off') ?></label>
+            <?php endif; ?>
         </div>
 
         <!-- Public description -->
@@ -141,6 +144,9 @@ $coordinators = $coordinators ?? [];
             <label class="form-label mt-2" for="video"><?= te('...or upload a video file') ?></label>
             <input type="file" id="video" name="video" class="form-control" data-max-video-mb="35" accept="video/mp4,video/webm,video/quicktime,video/ogg">
             <div class="form-hint text-xs"><?= te('MP4, WEBM, MOV or OGG, up to 35MB. If both a link and a file are given, the link is used. Leave both blank to keep the current video.') ?></div>
+            <?php if ($__curVideo !== ''): ?>
+                <label class="form-check text-sm" style="margin-top:.35rem;"><input type="checkbox" name="remove_video" value="1" onchange="if(this.checked){document.getElementById('video_url').value='';}"> <?= te('Take this video off') ?></label>
+            <?php endif; ?>
         </div>
 
         <!-- Phone 1 & Phone 2 -->

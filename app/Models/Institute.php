@@ -91,6 +91,19 @@ class Institute extends BaseModel
         }
     }
 
+    /** Take the branch's photo or video off, and its uploaded file with it. */
+    public function removeMedia(int $id, string $column): void
+    {
+        if (!in_array($column, ['photo', 'video_url'], true)) {
+            return;
+        }
+        $path = (string) ($this->find($id)[$column] ?? '');
+        $this->db->prepare("UPDATE institutes SET {$column} = NULL, updated_at = NOW() WHERE id = :id")->execute([':id' => $id]);
+        if (str_starts_with($path, '/uploads/institutes/') && !str_contains($path, '..') && is_file(BASE_PATH . '/public' . $path)) {
+            @unlink(BASE_PATH . '/public' . $path);
+        }
+    }
+
     /**
      * @param array{tmp_name: string, name: string, type: string, size: int} $file
      * @throws \InvalidArgumentException on an unknown id, bad file type/size, or a failed move

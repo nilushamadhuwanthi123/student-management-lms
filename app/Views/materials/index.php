@@ -181,6 +181,8 @@ $postKinds = [
                                    class="btn btn--ghost btn--sm"><?= te('Download') ?></a>
                             <?php endif; ?>
 
+                            <button type="button" class="btn btn--ghost btn--sm" onclick="var b=document.getElementById('editMat<?= (int) $m['id'] ?>'); b.hidden=!b.hidden;"><?= te('Edit') ?></button>
+
                             <form method="POST"
                                   action="<?= BASE_URL ?>/classes/<?= (int) $class['id'] ?>/materials/<?= (int) $m['id'] ?>/archive"
                                   style="display:inline;"
@@ -189,6 +191,34 @@ $postKinds = [
                                 <button type="submit" class="btn btn--ghost btn--sm" style="color:var(--danger);">
                                     <?= te('Take down') ?>
                                 </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr id="editMat<?= (int) $m['id'] ?>" hidden>
+                        <td colspan="6" style="background:var(--surface-sunken);">
+                            <form method="POST" action="<?= BASE_URL ?>/classes/<?= (int) $class['id'] ?>/materials/<?= (int) $m['id'] ?>/update" style="display:grid; gap:.75rem; max-width:min(720px, calc(100vw - 7rem)); position:sticky; left:1rem;">
+                                <?= csrfField() ?>
+                                <label class="form-label" style="margin:0;"><?= te('Title') ?> *
+                                    <input type="text" name="title" class="form-control" maxlength="255" required value="<?= htmlspecialchars((string) $m['title'], ENT_QUOTES, 'UTF-8') ?>"></label>
+                                <?php if (!empty($m['external_url'])): ?>
+                                <label class="form-label" style="margin:0;"><?= te('Link') ?> *
+                                    <input type="url" name="external_url" class="form-control" maxlength="1000" required value="<?= htmlspecialchars((string) $m['external_url'], ENT_QUOTES, 'UTF-8') ?>"></label>
+                                <?php endif; ?>
+                                <label class="form-label" style="margin:0;"><?= te('Description') ?>
+                                    <textarea name="description" class="form-control" rows="2"><?= htmlspecialchars((string) ($m['description'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea></label>
+                                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.75rem;">
+                                    <label class="form-label" style="margin:0;"><?= te('Lesson date') ?>
+                                        <input type="date" name="lesson_date" class="form-control" value="<?= htmlspecialchars((string) ($m['lesson_date'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"></label>
+                                    <label class="form-label" style="margin:0;"><?= te("Counts against which month's fee") ?>
+                                        <input type="month" name="month_year" class="form-control" required value="<?= substr((string) ($m['month_year'] ?? $month), 0, 7) ?>"></label>
+                                </div>
+                                <?php if (!empty($m['shared_batch'])): ?>
+                                    <label style="display:flex; gap:.5rem; align-items:center;"><input type="checkbox" name="every_class" value="1" checked> <?= te('Change it in every class it was shared with') ?></label>
+                                <?php endif; ?>
+                                <?php if ($m['status'] === 'draft'): ?>
+                                    <label style="display:flex; gap:.5rem; align-items:center;"><input type="checkbox" name="publish" value="1"> <?= te('Publish it now and tell the class') ?></label>
+                                <?php endif; ?>
+                                <div><button type="submit" class="btn btn--primary btn--sm"><?= te('Save changes') ?></button></div>
                             </form>
                         </td>
                     </tr>

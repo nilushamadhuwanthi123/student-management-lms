@@ -25,11 +25,32 @@ $marked = count(array_filter($roster, static fn (array $r): bool => $r['marks'] 
                 <button class="btn btn--primary" type="submit"><?= te('Publish and tell the class') ?></button></form>
         <?php endif; ?>
         <?php if ($canEdit && $a['status'] !== 'archived'): ?>
+            <button type="button" class="btn btn--ghost" onclick="var b=document.getElementById('editWork'); b.hidden=!b.hidden;"><?= te('Edit') ?></button>
             <form method="POST" action="<?= $base ?>/archive" style="margin:0;" data-confirm="<?= te('Archive this assignment? Hand-ins and marks are kept.') ?>"><?= csrfField() ?>
                 <button class="btn btn--ghost" type="submit"><?= te('Archive') ?></button></form>
         <?php endif; ?>
     </div>
 </div>
+
+<?php if ($canEdit && $a['status'] !== 'archived'): ?>
+<div id="editWork" hidden class="card" style="margin-bottom:1.25rem;">
+    <form method="POST" action="<?= $base ?>/update" class="card__body" style="display:grid; gap:.85rem;">
+        <?= csrfField() ?>
+        <label class="form-label" style="margin:0;"><?= te('Title') ?> *
+            <input type="text" name="title" class="form-control" maxlength="255" required value="<?= $e($a['title']) ?>"></label>
+        <label class="form-label" style="margin:0;"><?= te('Instructions') ?>
+            <textarea name="instructions" class="form-control" rows="5"><?= $e($a['instructions'] ?? '') ?></textarea></label>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.85rem;">
+            <label class="form-label" style="margin:0;"><?= te('Due') ?> *
+                <input type="datetime-local" name="due_at" class="form-control" required value="<?= date('Y-m-d\TH:i', strtotime((string) $a['due_at'])) ?>"></label>
+            <label class="form-label" style="margin:0;"><?= te('Out of (marks)') ?> *
+                <input type="number" name="total_marks" class="form-control" min="1" max="1000" step="0.5" required value="<?= (float) $a['total_marks'] ?>"></label>
+        </div>
+        <label style="display:flex; gap:.5rem; align-items:center;"><input type="checkbox" name="allow_file" value="1" <?= (int) $a['allow_file'] === 1 ? 'checked' : '' ?>> <?= te('Students may attach a photo or PDF of their work') ?></label>
+        <div><button type="submit" class="btn btn--primary btn--sm"><?= te('Save changes') ?></button></div>
+    </form>
+</div>
+<?php endif; ?>
 
 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1rem; margin-bottom:1.25rem;">
     <div class="card" style="padding:1rem;"><div class="text-sm text-muted"><?= te('Status') ?></div><div style="font-size:1.3rem; font-weight:700;"><?= te(ucfirst((string) $a['status'])) ?></div></div>

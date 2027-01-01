@@ -33,14 +33,33 @@ $reach = static function (array $n): string {
                 <span class="badge" style="background:var(--surface-sunken); color:<?= $n['status'] === 'published' ? 'var(--success)' : 'var(--text-muted)' ?>;">
                     <?= $scheduled ? te('Scheduled') : te(ucfirst((string) $n['status'])) ?></span>
                 <?php if (!empty($n['can_manage'])): ?>
+                    <button type="button" class="btn btn--ghost btn--sm" onclick="var b=document.getElementById('editNotice<?= (int) $n['id'] ?>'); b.hidden=!b.hidden;"><?= te('Edit') ?></button>
                     <?php if ($n['status'] === 'draft'): ?>
                     <form method="POST" action="<?= BASE_URL ?>/notices/<?= (int) $n['id'] ?>/publish" style="margin:0;"><?= csrfField() ?><button class="btn btn--primary btn--sm" type="submit"><?= te('Publish') ?></button></form>
                     <?php endif; ?>
-                    <form method="POST" action="<?= BASE_URL ?>/notices/<?= (int) $n['id'] ?>/archive" style="margin:0;"><?= csrfField() ?><button class="btn btn--ghost btn--sm" type="submit"><?= te('Archive') ?></button></form>
+                    <form method="POST" action="<?= BASE_URL ?>/notices/<?= (int) $n['id'] ?>/archive" style="margin:0;" data-confirm="<?= te('Archive this notice? It leaves the board and cannot be brought back.') ?>"><?= csrfField() ?><button class="btn btn--ghost btn--sm" type="submit"><?= te('Archive') ?></button></form>
                 <?php endif; ?>
             </div>
         </div>
         <div style="margin-top:.6rem; white-space:pre-wrap; overflow-wrap:anywhere;"><?= $e($n['body']) ?></div>
+        <?php if (!empty($n['can_manage'])): ?>
+        <div id="editNotice<?= (int) $n['id'] ?>" hidden style="margin-top:.85rem; padding-top:.85rem; border-top:1px dashed var(--border);">
+            <form method="POST" action="<?= BASE_URL ?>/notices/<?= (int) $n['id'] ?>/update" style="display:grid; gap:.75rem;">
+                <?= csrfField() ?>
+                <label class="form-label" style="margin:0;"><?= te('Title') ?>
+                    <input type="text" name="title" class="form-control" maxlength="255" required value="<?= $e($n['title']) ?>"></label>
+                <label class="form-label" style="margin:0;"><?= te('Message') ?>
+                    <textarea name="body" class="form-control" rows="5" required><?= $e($n['body']) ?></textarea></label>
+                <?php if ($n['notified_at'] === null): ?>
+                <label class="form-label" style="margin:0; max-width:300px;"><?= te('Publish at (leave empty for now)') ?>
+                    <input type="datetime-local" name="publish_at" class="form-control" value="<?= $n['publish_at'] !== null ? date('Y-m-d\\TH:i', strtotime((string) $n['publish_at'])) : '' ?>"></label>
+                <?php else: ?>
+                <p class="text-xs text-muted" style="margin:0;"><?= te('People were already told about this. They are not told again, but they see the new words.') ?></p>
+                <?php endif; ?>
+                <div><button type="submit" class="btn btn--primary btn--sm"><?= te('Save changes') ?></button></div>
+            </form>
+        </div>
+        <?php endif; ?>
     </div>
 <?php endforeach; ?>
 </div>

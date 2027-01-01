@@ -123,6 +123,49 @@ class PastPaperController extends BaseController
         $this->redirect('/past-papers?grade=' . $grade);
     }
 
+    /**
+     * POST /past-papers/{id}/update -- its name, grade, year and kind, and
+     * the marking scheme, which is often written after the paper went up.
+     */
+    public function update(string $id): void
+    {
+        AuthMiddleware::requireAuth();
+        AuthMiddleware::requireRole(self::MANAGERS);
+        verifyCsrfToken();
+
+        $paper = $this->find((int) $id);
+        $back = '/past-papers?grade=' . (int) $paper['grade'];
+        $grade = (int) ($_POST['grade'] ?? 0);
+        $year = (int) ($_POST['year'] ?? 0);
+        $type = (string) ($_POST['paper_type'] ?? '');
+        $medium = (string) ($_POST['medium'] ?? '');
+        $title = trim((string) ($_POST['title'] ?? ''));
+        if ($title === '' || $grade < 1 || $grade > 13 || $year < 1990 || $year > (int) date('Y') + 1
+            || !isset(self::TYPES[$type]) || !isset(self::MEDIA[$medium])) {
+            $this->flash('error', t('Give a title, and choose the grade, year, paper type and medium.'));
+            $this->redirect($back);
+        }
+        try {
+            $answers = (new AttachmentService())->store($_FILES['answers_file'] ?? null, 'papers', self::MAX_BYTES);
+        } catch (\RuntimeException $e) {
+            $this->flash('error', $e->getMessage());
+            $this->redirect($back);
+        }
+
+        // A unit belongs to one grade.
+        $this->db->prepare(
+            'UPDATE past_papers SET title = :t, grade = :g, year = :y, paper_type = :pt, medium = :m, topic_id = :tp,
+                    answers_path = :ap, answers_name = :an WHERE id = :id'
+        )->execute([
+            ':t' => mb_substr($title, 0, 255), ':g' => $grade, ':y' => $year, ':pt' => $type, ':m' => $medium,
+            ':tp' => $grade === (int) $paper['grade'] ? $paper['topic_id'] : null,
+            ':ap' => $answers[0] ?? $paper['answers_path'], ':an' => $answers[1] ?? $paper['answers_name'], ':id' => (int) $paper['id'],
+        ]);
+        $this->audit('update_past_paper', (int) $paper['id'], []);
+        $this->flash('success', t('Changes saved.'));
+        $this->redirect('/past-papers?grade=' . $grade);
+    }
+
     /** POST /past-papers/{id}/status  (publish | draft | archive | answers_on | answers_off) */
     public function status(string $id): void
     {

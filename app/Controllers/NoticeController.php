@@ -130,6 +130,34 @@ class NoticeController extends BaseController
         $this->redirect('/notices');
     }
 
+    /**
+     * Put a notice right after it was written. Who it goes to stays as it
+     * was, and nobody is told a second time; the time can be changed until
+     * it has gone out.
+     */
+    public function update(string $id): void
+    {
+        $notice = $this->managedNotice((int) $id);
+        verifyCsrfToken();
+        $title = trim((string) ($_POST['title'] ?? ''));
+        $body = trim((string) ($_POST['body'] ?? ''));
+        $at = trim((string) ($_POST['publish_at'] ?? ''));
+        $ts = $at !== '' ? strtotime($at) : null;
+        if ($title === '' || $body === '' || $ts === false) {
+            $this->flash('error', t('Write a title and message, and choose who should see it.'));
+            $this->redirect('/notices');
+        }
+        $when = $notice['notified_at'] === null && isset($_POST['publish_at'])
+            ? ($ts !== null ? date('Y-m-d H:i:s', $ts) : null)
+            : $notice['publish_at'];
+
+        $this->db->prepare("UPDATE notices SET title = :t, body = :b, publish_at = :p WHERE id = :id")
+            ->execute([':t' => mb_substr($title, 0, 255), ':b' => $body, ':p' => $when, ':id' => (int) $notice['id']]);
+        $this->audit('update_notice', (int) $notice['id']);
+        $this->flash('success', t('Changes saved.'));
+        $this->redirect('/notices');
+    }
+
     public function archive(string $id): void
     {
         $notice = $this->managedNotice((int) $id);

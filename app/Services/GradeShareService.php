@@ -111,6 +111,31 @@ class GradeShareService
     }
 
     /**
+     * The rows one change should reach: the one being edited, or every
+     * class it was shared with, when that is asked for and allowed.
+     *
+     * @param array{id: int|string, shared_batch: ?string} $row
+     * @return list<int>
+     */
+    public function rowsToChange(string $table, array $row, bool $everyClass): array
+    {
+        if (!$everyClass || empty($row['shared_batch']) || !in_array($table, ['recordings', 'class_materials'], true)) {
+            return [(int) $row['id']];
+        }
+        $stmt = $this->db->prepare("SELECT id, class_id FROM $table WHERE shared_batch = :b AND status <> 'archived'");
+        $stmt->execute([':b' => $row['shared_batch']]);
+        $scope = BranchScope::current();
+        $ids = [(int) $row['id']];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if ($scope->allowsClass((int) $r['class_id'])) {
+                $ids[] = (int) $r['id'];
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
      * How many classes a batch reaches, for the line shown on the list.
      */
     public function batchSize(string $table, string $batch): int

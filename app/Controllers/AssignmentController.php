@@ -138,6 +138,44 @@ class AssignmentController extends BaseController
         ]);
     }
 
+    /** Put the homework itself right. Nobody is told a second time. */
+    public function update(string $classId, string $id): void
+    {
+        $class = $this->requireClass((int) $classId, true);
+        verifyCsrfToken();
+        $assignment = $this->requireAssignment((int) $id, (int) $class['id']);
+        $back = '/classes/' . (int) $class['id'] . '/assignments/' . (int) $assignment['id'];
+
+        $title = trim((string) ($_POST['title'] ?? ''));
+        $dueTs = strtotime(trim((string) ($_POST['due_at'] ?? '')));
+        $marks = (float) ($_POST['total_marks'] ?? 0);
+        if ($title === '' || $dueTs === false || $marks <= 0 || $marks > 1000) {
+            $this->flash('error', t('Give the assignment a title, a due date and marks between 1 and 1000.'));
+            $this->redirect($back);
+        }
+        $given = $this->db->prepare('SELECT MAX(marks) FROM assignment_submissions WHERE assignment_id = :a');
+        $given->execute([':a' => (int) $assignment['id']]);
+        $highest = (float) $given->fetchColumn();
+        if ($marks < $highest) {
+            $this->flash('error', t('Somebody already has {n} marks, so it cannot be out of less than that.', ['n' => $highest]));
+            $this->redirect($back);
+        }
+
+        $this->db->prepare(
+            'UPDATE assignments SET title = :t, instructions = :i, due_at = :d, total_marks = :m, allow_file = :f WHERE id = :id'
+        )->execute([
+            ':t'  => mb_substr($title, 0, 255),
+            ':i'  => trim((string) ($_POST['instructions'] ?? '')) ?: null,
+            ':d'  => date('Y-m-d H:i:s', $dueTs),
+            ':m'  => $marks,
+            ':f'  => isset($_POST['allow_file']) ? 1 : 0,
+            ':id' => (int) $assignment['id'],
+        ]);
+        $this->audit('update_assignment', (int) $assignment['id']);
+        $this->flash('success', t('Changes saved.'));
+        $this->redirect($back);
+    }
+
     public function publish(string $classId, string $id): void
     {
         $class = $this->requireClass((int) $classId, true);

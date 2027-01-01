@@ -65,6 +65,41 @@ $letters = ['a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D'];
                 <input type="hidden" name="quiz_status" value="draft">
                 <button type="submit" class="btn btn--ghost"><?= te('Pull back to draft') ?></button>
             <?php endif; ?>
+            <button type="button" class="btn btn--ghost" onclick="var b=document.getElementById('editQuiz'); b.hidden=!b.hidden;"><?= te('Edit') ?></button>
+        </form>
+    </div>
+    <div id="editQuiz" hidden class="card__body" style="border-top:1px dashed var(--border);">
+        <form method="POST" action="<?= BASE_URL ?>/classes/<?= $classId ?>/quizzes/<?= $quizId ?>/update" style="display:grid; gap:.85rem;">
+            <?= csrfField() ?>
+            <?php $qv = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); ?>
+            <label class="form-label" style="margin:0;"><?= te('Title') ?> *
+                <input type="text" name="title" class="form-control" maxlength="255" required value="<?= $qv($quiz['title']) ?>"></label>
+            <label class="form-label" style="margin:0;"><?= te('Description') ?>
+                <input type="text" name="description" class="form-control" maxlength="500" value="<?= $qv($quiz['description'] ?? '') ?>"></label>
+            <label class="form-label" style="margin:0;"><?= te('Instructions') ?>
+                <textarea name="instructions" class="form-control" rows="2"><?= $qv($quiz['instructions'] ?? '') ?></textarea></label>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.85rem;">
+                <label class="form-label" style="margin:0;"><?= te('Opens') ?> *
+                    <input type="datetime-local" name="opens_at" class="form-control" required value="<?= date('Y-m-d\TH:i', strtotime((string) $quiz['opens_at'])) ?>"></label>
+                <label class="form-label" style="margin:0;"><?= te('Closes') ?> *
+                    <input type="datetime-local" name="closes_at" class="form-control" required value="<?= date('Y-m-d\TH:i', strtotime((string) $quiz['closes_at'])) ?>"></label>
+                <label class="form-label" style="margin:0;"><?= te('Time limit (minutes)') ?>
+                    <input type="number" name="time_limit_minutes" class="form-control" min="1" max="300" value="<?= $qv($quiz['time_limit_minutes'] ?? '') ?>"></label>
+                <label class="form-label" style="margin:0;"><?= te('Pass mark (%)') ?>
+                    <input type="number" name="pass_mark" class="form-control" min="0" max="100" step="0.5" value="<?= $quiz['pass_mark'] === null ? '' : (float) $quiz['pass_mark'] ?>"></label>
+                <label class="form-label" style="margin:0;"><?= te('Attempts allowed') ?>
+                    <input type="number" name="max_attempts" class="form-control" min="1" max="5" value="<?= (int) $quiz['max_attempts'] ?>"></label>
+                <?php if (empty($started)): ?>
+                <label class="form-label" style="margin:0;"><?= te("Counts against which month's fee") ?>
+                    <input type="month" name="month_year" class="form-control" value="<?= substr((string) $quiz['month_year'], 0, 7) ?>"></label>
+                <?php endif; ?>
+            </div>
+            <label style="display:flex; gap:.5rem; align-items:center;"><input type="checkbox" name="shuffle_questions" value="1" <?= (int) $quiz['shuffle_questions'] === 1 ? 'checked' : '' ?>> <?= te('Shuffle the question order for each student') ?></label>
+            <label style="display:flex; gap:.5rem; align-items:center;"><input type="checkbox" name="show_answers_after" value="1" <?= (int) $quiz['show_answers_after'] === 1 ? 'checked' : '' ?>> <?= te('Show the correct answers once the quiz closes') ?></label>
+            <?php if (!empty($started)): ?>
+                <p class="text-xs text-muted" style="margin:0;"><?= te('Somebody has already started this quiz. A paper that is open keeps the time it was given.') ?></p>
+            <?php endif; ?>
+            <div><button type="submit" class="btn btn--primary btn--sm"><?= te('Save changes') ?></button></div>
         </form>
     </div>
 </div>

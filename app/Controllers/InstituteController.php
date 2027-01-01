@@ -283,6 +283,13 @@ class InstituteController extends BaseController
                 'public_show_fees' => isset($_POST['public_show_fees']) ? 1 : 0,
             ] : []));
 
+            // Ticked to take it off. A new one chosen at the same time wins.
+            if (isset($_POST['remove_photo'])) {
+                $this->instituteModel->removeMedia((int) $id, 'photo');
+            }
+            if (isset($_POST['remove_video']) && $videoUrl === '') {
+                $this->instituteModel->removeMedia((int) $id, 'video_url');
+            }
             if (!empty($_FILES['photo']['tmp_name']) && is_uploaded_file($_FILES['photo']['tmp_name'])) {
                 try {
                     $this->instituteModel->setPhoto((int) $id, $_FILES['photo']);

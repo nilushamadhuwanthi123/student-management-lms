@@ -278,6 +278,7 @@ $router->post('/classes/{id}/update-room', ['App\Controllers\ClassController', '
     $router->get('/past-papers', ['App\Controllers\PastPaperController', 'index']);
     $router->get('/past-papers/create', ['App\Controllers\PastPaperController', 'create']);
     $router->post('/past-papers', ['App\Controllers\PastPaperController', 'store']);
+    $router->post('/past-papers/{id}/update', ['App\Controllers\PastPaperController', 'update']);
     $router->post('/past-papers/{id}/status', ['App\Controllers\PastPaperController', 'status']);
     $router->get('/past-papers/{id}/file/{which}', ['App\Controllers\PastPaperController', 'file']);
     $router->get('/my/papers', ['App\Controllers\PastPaperController', 'mine']);
@@ -293,6 +294,7 @@ $router->post('/classes/{id}/update-room', ['App\Controllers\ClassController', '
     $router->get('/classes/{classId}/materials', ['App\Controllers\MaterialController', 'index']);
     $router->get('/classes/{classId}/materials/create', ['App\Controllers\MaterialController', 'create']);
     $router->post('/classes/{classId}/materials/create', ['App\Controllers\MaterialController', 'store']);
+    $router->post('/classes/{classId}/materials/{id}/update', ['App\Controllers\MaterialController', 'update']);
     $router->post('/classes/{classId}/materials/{id}/archive', ['App\Controllers\MaterialController', 'archive']);
     // Class Recordings -- kept separate from materials/homework/quizzes,
     // per the client's explicit request; same class/branch/grade targeting.
@@ -300,6 +302,7 @@ $router->post('/classes/{id}/update-room', ['App\Controllers\ClassController', '
     $router->get('/classes/{classId}/recordings/create', ['App\Controllers\RecordingController', 'create']);
     $router->post('/classes/{classId}/recordings/create', ['App\Controllers\RecordingController', 'store']);
     $router->post('/classes/{classId}/recordings/{id}/publish', ['App\Controllers\RecordingController', 'publish']);
+    $router->post('/classes/{classId}/recordings/{id}/update', ['App\Controllers\RecordingController', 'update']);
     $router->post('/classes/{classId}/recordings/{id}/archive', ['App\Controllers\RecordingController', 'archive']);
 
     // Downloads are flat: the file is served by its own id, and the
@@ -314,6 +317,7 @@ $router->post('/classes/{id}/update-room', ['App\Controllers\ClassController', '
     $router->get('/classes/{classId}/quizzes/{id}/results', ['App\Controllers\QuizController', 'results']);
     $router->post('/classes/{classId}/quizzes/{id}/questions', ['App\Controllers\QuizController', 'addQuestion']);
     $router->post('/classes/{classId}/quizzes/{id}/questions/{questionId}/delete', ['App\Controllers\QuizController', 'deleteQuestion']);
+    $router->post('/classes/{classId}/quizzes/{id}/update', ['App\Controllers\QuizController', 'update']);
     $router->post('/classes/{classId}/quizzes/{id}/publish', ['App\Controllers\QuizController', 'publish']);
 
     // Money and marks across every branch, for whoever owns the place.
@@ -397,6 +401,7 @@ $router->post('/classes/{id}/update-room', ['App\Controllers\ClassController', '
     $router->post('/classes/{classId}/assignments/create', ['App\Controllers\AssignmentController', 'store']);
     $router->get('/classes/{classId}/assignments/{id}', ['App\Controllers\AssignmentController', 'show']);
     $router->post('/classes/{classId}/assignments/{id}/publish', ['App\Controllers\AssignmentController', 'publish']);
+    $router->post('/classes/{classId}/assignments/{id}/update', ['App\Controllers\AssignmentController', 'update']);
     $router->post('/classes/{classId}/assignments/{id}/archive', ['App\Controllers\AssignmentController', 'archive']);
     $router->post('/classes/{classId}/assignments/{id}/mark', ['App\Controllers\AssignmentController', 'mark']);
     $router->get('/assignments/submissions/{id}/file', ['App\Controllers\AssignmentController', 'file']);
@@ -428,6 +433,7 @@ $router->post('/classes/{id}/update-room', ['App\Controllers\ClassController', '
     $router->get('/notices/create', ['App\Controllers\NoticeController', 'create']);
     $router->post('/notices/create', ['App\Controllers\NoticeController', 'store']);
     $router->post('/notices/{id}/publish', ['App\Controllers\NoticeController', 'publish']);
+    $router->post('/notices/{id}/update', ['App\Controllers\NoticeController', 'update']);
     $router->post('/notices/{id}/archive', ['App\Controllers\NoticeController', 'archive']);
     $router->get('/my/notices', ['App\Controllers\NoticeController', 'mine']);
     $router->get('/family/notices', ['App\Controllers\NoticeController', 'mine']);

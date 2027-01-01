@@ -44,6 +44,7 @@ $h = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                 <td style="white-space:nowrap;">
                     <a class="btn btn--ghost btn--sm" href="<?= BASE_URL ?>/past-papers/<?= (int) $p['id'] ?>/file/paper"><?= te('Paper') ?></a>
                     <?php if ($p['answers_path']): ?><a class="btn btn--ghost btn--sm" href="<?= BASE_URL ?>/past-papers/<?= (int) $p['id'] ?>/file/answers"><?= te('Marking scheme') ?></a><?php endif; ?>
+                    <button type="button" class="btn btn--ghost btn--sm" onclick="var b=document.getElementById('editPaper<?= (int) $p['id'] ?>'); b.hidden=!b.hidden;"><?= te('Edit') ?></button>
                     <?php
                     $actions = $p['status'] === 'published' ? ['draft' => te('Unpublish')] : ['publish' => te('Publish')];
                     if ($p['answers_path']) {
@@ -51,11 +52,33 @@ $h = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'
                     }
                     $actions['archive'] = te('Remove');
                     foreach ($actions as $to => $label): ?>
-                        <form method="POST" action="<?= BASE_URL ?>/past-papers/<?= (int) $p['id'] ?>/status" style="display:inline;">
+                        <form method="POST" action="<?= BASE_URL ?>/past-papers/<?= (int) $p['id'] ?>/status" style="display:inline;"<?= $to === 'archive' ? ' data-confirm="' . te('Remove this paper? Students will stop seeing it.') . '"' : '' ?>>
                             <?= csrfField() ?><input type="hidden" name="to" value="<?= $h($to) ?>">
                             <button type="submit" class="btn btn--ghost btn--sm"><?= $label ?></button>
                         </form>
                     <?php endforeach; ?>
+                </td>
+            </tr>
+            <tr id="editPaper<?= (int) $p['id'] ?>" hidden>
+                <td colspan="7" style="background:var(--surface-sunken);">
+                    <form method="POST" action="<?= BASE_URL ?>/past-papers/<?= (int) $p['id'] ?>/update" enctype="multipart/form-data" style="display:grid; gap:.75rem; max-width:min(720px, calc(100vw - 7rem)); position:sticky; left:1rem;">
+                        <?= csrfField() ?>
+                        <label class="form-label" style="margin:0;"><?= te('Title') ?> *
+                            <input type="text" name="title" class="form-control" maxlength="255" required value="<?= $h($p['title']) ?>"></label>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.75rem;">
+                            <label class="form-label" style="margin:0;"><?= te('Grade') ?>
+                                <input type="number" name="grade" class="form-control" min="1" max="13" required value="<?= (int) $p['grade'] ?>"></label>
+                            <label class="form-label" style="margin:0;"><?= te('Year') ?>
+                                <input type="number" name="year" class="form-control" min="1990" max="<?= (int) date('Y') + 1 ?>" required value="<?= (int) $p['year'] ?>"></label>
+                            <label class="form-label" style="margin:0;"><?= te('Paper type') ?>
+                                <select name="paper_type" class="form-control"><?php foreach (PastPaperController::TYPES as $k => $l): ?><option value="<?= $h($k) ?>" <?= $k === $p['paper_type'] ? 'selected' : '' ?>><?= te($l) ?></option><?php endforeach; ?></select></label>
+                            <label class="form-label" style="margin:0;"><?= te('Medium') ?>
+                                <select name="medium" class="form-control"><?php foreach (PastPaperController::MEDIA as $k => $l): ?><option value="<?= $h($k) ?>" <?= $k === $p['medium'] ? 'selected' : '' ?>><?= te($l) ?></option><?php endforeach; ?></select></label>
+                        </div>
+                        <label class="form-label" style="margin:0;"><?= $p['answers_path'] ? te('Put another marking scheme in its place') : te('Add the marking scheme') ?>
+                            <input type="file" name="answers_file" class="form-control" data-max-mb="15" accept=".pdf,.png,.jpg,.jpeg"></label>
+                        <div><button type="submit" class="btn btn--primary btn--sm"><?= te('Save changes') ?></button></div>
+                    </form>
                 </td>
             </tr>
         <?php endforeach; ?>

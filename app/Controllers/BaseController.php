@@ -121,6 +121,20 @@ class BaseController
     }
 
     /**
+     * A month from a form, as the first day of it. Some browsers show a
+     * plain text box for a month; what is not one goes back with a reason.
+     */
+    protected function postedMonth(string $typed, string $back): string
+    {
+        if (preg_match('/^(20\d{2}-(?:0[1-9]|1[0-2]))(?:-01)?$/', trim($typed), $m) !== 1) {
+            $this->flash('error', t('Type the month as year-month, for example {month}.', ['month' => date('Y-m')]));
+            $this->redirect($back);
+        }
+
+        return $m[1] . '-01';
+    }
+
+    /**
      * Set a flash message for the next request.
      */
     protected function flash(string $type, string $message): void
