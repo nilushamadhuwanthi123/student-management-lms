@@ -210,12 +210,12 @@ class SeminarController extends BaseController
             'seminar'    => $seminar,
             'isEdit'     => true,
             'canEditAudience' => $seminar['status'] === 'draft',
-            'institutes' => $scope->isTeacher() ? [] : $this->db->query(
+            'institutes' => $scope->isTeacher() ? [] : $this->withCurrent($this->db->query(
                 "SELECT id, name FROM institutes WHERE status = 'active'" . $scope->instituteSql('id') . " ORDER BY name"
-            )->fetchAll(PDO::FETCH_ASSOC),
-            'classes'    => $this->db->query(
+            )->fetchAll(PDO::FETCH_ASSOC), 'institutes', [$seminar['institute_id'] ?? 0]),
+            'classes'    => $this->withCurrent($this->db->query(
                 "SELECT id, class_name FROM classes WHERE status = 'active'" . $scope->classSql('id') . " ORDER BY grade, class_name"
-            )->fetchAll(PDO::FETCH_ASSOC),
+            )->fetchAll(PDO::FETCH_ASSOC), 'classes', [$seminar['class_id'] ?? 0]),
             'grades'     => $this->db->query("SELECT DISTINCT SUBSTRING_INDEX(grade, ' (', 1) AS g FROM classes WHERE grade IS NOT NULL AND grade <> '' ORDER BY CAST(SUBSTRING(g, 7) AS UNSIGNED), g")->fetchAll(PDO::FETCH_COLUMN),
             'isGlobal'   => $scope->isGlobal(),
             'canTargetGrade' => !$scope->isTeacher(),

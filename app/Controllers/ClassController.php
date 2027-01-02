@@ -431,8 +431,9 @@ class ClassController extends BaseController
 
         $institutes = $this->instituteModel->getActiveInstitutes();
         $institutes = array_values(array_filter($institutes, static fn (array $i): bool => BranchScope::current()->allowsInstitute((int) $i['id'])));
-        $teachers   = $this->userModel->getByRole('teacher');
-        $staff      = $this->userModel->getByRole('staff');
+        $institutes = $this->withCurrent($institutes, 'institutes', [$class['institute_id'] ?? 0]);
+        $teachers   = $this->withCurrent($this->userModel->getByRole('teacher'), 'users', [$class['teacher_id'] ?? 0]);
+        $staff      = $this->withCurrent($this->userModel->getByRole('staff'), 'users', [$class['staff_id'] ?? 0]);
 
         $scheduleDays = [];
         if (!empty($class['schedule_days'])) {

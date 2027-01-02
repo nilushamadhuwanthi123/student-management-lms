@@ -142,6 +142,8 @@ Band 'photos are checked when they are picked'
 & $php tests\photos_checked_when_picked.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'what was posted can be put right'
 & $php tests\edit_after_posting.php 2>&1 | Select-String 'FAILED|checks,'
+Band 'an edit form keeps a closed branch or class'
+& $php tests\edit_keeps_closed_choices.php 2>&1 | Select-String 'FAILED|checks,'
 Band 'deploy'
 & $php tests\deploy_check.php 2>&1 | Select-String 'BLOCKERS|WARNINGS :'
 Remove-Item 'storage\testing.lock' -ErrorAction SilentlyContinue

@@ -121,6 +121,33 @@ class BaseController
     }
 
     /**
+     * The choices on an edit form, with what the record already has kept
+     * among them. A branch, class or person that has since been made
+     * inactive is not in the usual list; left out, the browser picks another
+     * and saving any other change moves the record.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @param array<int, int|string|null>      $ids  what the record has now
+     * @return array<int, array<string, mixed>>
+     */
+    protected function withCurrent(array $rows, string $table, array $ids): array
+    {
+        $label = ['institutes' => 'name', 'classes' => 'class_name', 'users' => 'full_name'][$table] ?? null;
+        $ids = array_filter(array_unique(array_map('intval', $ids)), static fn (int $i): bool => $i > 0);
+        $missing = array_diff($ids, array_map('intval', array_column($rows, 'id')));
+        if ($label === null || $missing === [] || !$this->db) {
+            return $rows;
+        }
+        $in = implode(',', $missing);
+        foreach ($this->db->query("SELECT * FROM {$table} WHERE id IN ({$in})")->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $row[$label] .= ' (' . t('Inactive') . ')';
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
      * A month from a form, as the first day of it. Some browsers show a
      * plain text box for a month; what is not one goes back with a reason.
      */

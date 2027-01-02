@@ -353,6 +353,8 @@ class UserController extends BaseController
         $branchStmt = $this->db->prepare("SELECT institute_id FROM user_institutes WHERE user_id = :u");
         $branchStmt->execute([':u' => (int) $id]);
         $assignedBranches = array_map('intval', $branchStmt->fetchAll(\PDO::FETCH_COLUMN));
+        $institutes = $this->withCurrent($institutes, 'institutes', $assignedBranches);
+        $classes = $this->withCurrent($classes, 'classes', array_filter($assignedClasses, static fn ($c): bool => $scope->allowsClass((int) $c)));
 
         $this->view('users/edit', [
             'pageTitle'       => t('Edit User') . ' - ' . ($user['full_name'] ?? ''),

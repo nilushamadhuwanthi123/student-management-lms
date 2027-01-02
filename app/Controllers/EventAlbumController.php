@@ -109,7 +109,7 @@ class EventAlbumController extends BaseController
             'album'      => $album,
             'photos'     => $this->albums->photos((int) $id),
             'types'      => EventAlbumService::TYPES,
-            'institutes' => $this->institutes(),
+            'institutes' => $this->withCurrent($this->institutes(), 'institutes', [$album['institute_id'] ?? 0]),
         ]);
     }
 
