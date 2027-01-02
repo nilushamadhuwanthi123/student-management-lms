@@ -265,6 +265,22 @@ $again = $db->prepare("SELECT COUNT(*) FROM attendance WHERE student_id = :s AND
 $again->execute([':s' => $orphanId]);
 ok('it does not become two visits', (int) $again->fetchColumn() === 1);
 
+ok('and the desk is warned again, not shown an error', ($r['json']['status'] ?? '') === 'red_flag', 'HTTP ' . $r['http']);
+
+// ---- a row is there already, and it does not say present ----------------
+echo "\nThe child the day already knows about\n";
+$db->prepare("UPDATE students SET status = 'active' WHERE id = :i")->execute([':i' => $orphanId]);
+$day = $db->prepare("SELECT GROUP_CONCAT(status) FROM attendance WHERE student_id = :s AND date = CURDATE()");
+$r = scan($BASE, $sid, $orphanDisplay, $classId, $token);
+$day->execute([':s' => $orphanId]);
+ok('the fee is paid and the card read again: present',
+   ($r['json']['status'] ?? '') === 'present' && $day->fetchColumn() === 'present', 'HTTP ' . $r['http']);
+$db->prepare("UPDATE attendance SET status = 'absent', scan_method = 'manual' WHERE student_id = :s AND date = CURDATE()")->execute([':s' => $orphanId]);
+$r = scan($BASE, $sid, $orphanDisplay, $classId, $token);
+$day->execute([':s' => $orphanId]);
+ok('marked absent, then comes in late: present',
+   ($r['json']['status'] ?? '') === 'present' && $day->fetchColumn() === 'present', 'HTTP ' . $r['http']);
+
 // ---- the two refusals ----------------------------------------------------
 echo "\nThe refusals that protect the register\n";
 $noToken = scan($BASE, $sid, (string) $kid['student_id_display'], $classId, null);

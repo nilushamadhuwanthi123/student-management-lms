@@ -76,7 +76,10 @@ class Attendance extends BaseModel
             $insertSql = "INSERT INTO {$this->table} 
                             (student_id, class_id, date, check_in_time, status, flagged_reason, scan_method, marked_by, created_at)
                           VALUES 
-                            (:sid, :cid, :dt, :tm, 'red_flag', :reason, 'qr_scan', :mb, NOW())";
+                            (:sid, :cid, :dt, :tm, 'red_flag', :reason, 'qr_scan', :mb, NOW())
+                          ON DUPLICATE KEY UPDATE
+                            status = IF(status IN ('present', 'late'), status, 'red_flag'),
+                            flagged_reason = VALUES(flagged_reason)";
 
             $reason = 'Deactivated account (Unpaid monthly fees exceeding grace period threshold)';
             $this->query($insertSql, [
@@ -146,11 +149,16 @@ class Attendance extends BaseModel
             ];
         }
 
-        // Insert Present record
+        // Insert Present record. One row a day for each class: a child the
+        // register has as absent, or flagged at the door before the fee was
+        // paid, already has it, and it becomes present.
         $insertSql = "INSERT INTO {$this->table} 
                         (student_id, class_id, date, check_in_time, status, scan_method, marked_by, created_at)
                       VALUES 
-                        (:sid, :cid, :dt, :tm, 'present', 'qr_scan', :mb, NOW())";
+                        (:sid, :cid, :dt, :tm, 'present', 'qr_scan', :mb, NOW())
+                      ON DUPLICATE KEY UPDATE
+                        status = 'present', check_in_time = VALUES(check_in_time), flagged_reason = NULL,
+                        scan_method = 'qr_scan', marked_by = VALUES(marked_by)";
 
         $this->query($insertSql, [
             ':sid' => $student['id'],
