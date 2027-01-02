@@ -685,6 +685,13 @@ class ClassController extends BaseController
             $this->redirect('/classes');
         }
 
+        // Deleting the class takes its fees, attendance and marks with it, and
+        // those belong to the children who were in it, not to the class.
+        if ($this->classModel->hasRecords($classId)) {
+            $this->flash('error', t('"{name}" cannot be deleted: it has fee, attendance or marks records of its students. Make the class inactive instead, and the records are kept.', ['name' => $class['class_name']]));
+            $this->redirect('/classes');
+        }
+
         $this->classModel->delete($classId);
         $this->logAudit('delete_class', 'class', $classId, ['name' => $class['class_name']]);
 

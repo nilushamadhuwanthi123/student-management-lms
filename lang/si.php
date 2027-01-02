@@ -3836,4 +3836,5 @@ return [
     'Add the marking scheme' => 'ලකුණු දීමේ පටිපාටිය එක් කරන්න',
     'Archive this notice? It leaves the board and cannot be brought back.' => 'මෙම දැන්වීම සංරක්ෂණය කරන්නද? එය පුවරුවෙන් ඉවත් වන අතර නැවත ගත නොහැක.',
     'For example 0771234567' => 'උදා: 0771234567',
+    '"{name}" cannot be deleted: it has fee, attendance or marks records of its students. Make the class inactive instead, and the records are kept.' => '"{name}" මැකිය නොහැක: එහි සිසුන්ගේ ගාස්තු, පැමිණීම හෝ ලකුණු වාර්තා ඇත. ඒ වෙනුවට පන්තිය අක්‍රිය කරන්න, එවිට වාර්තා සුරැකේ.',
 ];

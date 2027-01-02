@@ -151,6 +151,21 @@ class ClassModel extends BaseModel
     }
 
     /**
+     * Whether children have fees, attendance, homework or quiz marks in
+     * this class, whoever is in it now.
+     */
+    public function hasRecords(int $classId): bool
+    {
+        return (bool) $this->query(
+            'SELECT EXISTS (SELECT 1 FROM payments WHERE class_id = :c1)
+                 OR EXISTS (SELECT 1 FROM attendance WHERE class_id = :c2)
+                 OR EXISTS (SELECT 1 FROM quiz_attempts qa JOIN quizzes q ON q.id = qa.quiz_id WHERE q.class_id = :c3)
+                 OR EXISTS (SELECT 1 FROM assignment_submissions s JOIN assignments a ON a.id = s.assignment_id WHERE a.class_id = :c4)',
+            [':c1' => $classId, ':c2' => $classId, ':c3' => $classId, ':c4' => $classId]
+        )->fetchColumn();
+    }
+
+    /**
      * Toggle class status.
      */
     public function toggleStatus(int $id): string

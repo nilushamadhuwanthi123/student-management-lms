@@ -8,6 +8,9 @@ declare(strict_types=1);
  * of the list, the browser picks another and changing the fee of a class moved
  * it to another branch.
  *
+ * And a class everybody has left keeps its fees: it can be made inactive, not
+ * deleted, because deleting it took the children's records with it.
+ *
  * Makes its own rows and takes them away. Run:  php tests/edit_keeps_closed_choices.php
  */
 
@@ -56,6 +59,17 @@ $add = static function (string $table, string $sql) use ($db, &$made): int {
 
     return $id;
 };
+$press = static function (string $path) use ($base, $sid, $get): string {
+    preg_match('/name="_csrf_token" value="([^"]+)"/', $get('/classes/create'), $m);
+    $ch = curl_init($base . $path);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_POST => true, CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_POSTFIELDS => http_build_query(['_csrf_token' => $m[1] ?? '']),
+        CURLOPT_COOKIE => 'STUDENT_MGMT_SESSID=' . $sid . '; lms_lang=en']);
+    $body = (string) curl_exec($ch);
+    curl_close($ch);
+
+    return $body;
+};
 $tag = 'ZZ' . substr((string) time(), -7);
 
 try {
@@ -78,7 +92,18 @@ try {
     $ok('a person keeps a closed branch', preg_match('/name="branches\[\]" value="' . $branch . '"\s*checked/', $page) === 1);
     $ok('and a closed class', preg_match('/name="classes\[\]" value="' . $class . '"\s*checked/', $page) === 1);
     $ok('a new class is not offered any of them', !str_contains($get('/classes/create'), $tag));
+
+    $child  = $add('students', "INSERT INTO students (student_id_display, full_name, password_hash, status) VALUES ('{$tag}C', '{$tag} child', 'x', 'active')");
+    $enrol  = $add('enrollments', "INSERT INTO enrollments (student_id, class_id, scholarship_type, enrollment_status, enrolled_at, updated_at) VALUES ($child, $class, 'full_payment', 'inactive', NOW(), NOW())");
+    $fee    = $add('payments', "INSERT INTO payments (enrollment_id, student_id, class_id, month_year, amount_due, amount_paid, scholarship_type, payment_status) VALUES ($enrol, $child, $class, '2031-01-01', 1000, 1000, 'full_payment', 'paid')");
+    $page = $press("/classes/$class/delete");
+    $there = static fn (string $t, int $id): bool => (int) $db->query("SELECT COUNT(*) FROM $t WHERE id = $id")->fetchColumn() === 1;
+    $ok('a class with fees in it is not deleted, though everybody has left', $there('classes', $class) && $there('payments', $fee) && str_contains($page, 'cannot be deleted'));
+    $empty = $add('classes', "INSERT INTO classes (class_name, subject, institute_id, status) VALUES ('{$tag} empty', 'Science', $branch, 'active')");
+    $press("/classes/$empty/delete");
+    $ok('one made by mistake still is', !$there('classes', $empty));
 } finally {
+    $db->exec("DELETE FROM audit_log WHERE action = 'delete_class' AND entity_id = " . (int) ($empty ?? 0));
     if (isset($staff)) {
         $db->exec("DELETE FROM user_institutes WHERE user_id = $staff");
         $db->exec("DELETE FROM user_classes WHERE user_id = $staff");
