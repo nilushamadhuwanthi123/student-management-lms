@@ -30,7 +30,12 @@ $val = function (string $key) use ($old, $student, $guardian): string {
     );
 };
 
-$enrolledClassIds   = array_column($enrollments, 'class_id');
+// Only the classes the child is in now. One they have left keeps its row, and
+// ticking it here put them back into it on the next save of anything.
+$enrolledClassIds   = array_column(
+    array_filter($enrollments, static fn (array $e): bool => ($e['enrollment_status'] ?? 'active') === 'active'),
+    'class_id'
+);
 $scholarshipByClass = [];
 foreach ($enrollments as $enr) {
     $scholarshipByClass[$enr['class_id']] = $enr['scholarship_type'] ?? 'full_payment';

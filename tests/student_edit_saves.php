@@ -199,6 +199,14 @@ try {
         isset($enr[(int) $classA['id']]) && $enr[(int) $classA['id']]['enrollment_status'] === 'inactive',
         (string) ($enr[(int) $classA['id']]['enrollment_status'] ?? 'row gone'));
 
+    // Opened again, the class the child left must not be ticked: it was, and
+    // the next save of anything at all put them back into it.
+    $again = cmsReq($base . '/students/' . $studentId . '/edit', $sid, $ua);
+    say('the class they left is offered, and not ticked',
+        preg_match('/name="class_ids\[\]" value="' . (int) $classA['id'] . '"\s*>/', $again['body']) === 1);
+    say('the class they are in still is',
+        preg_match('/name="class_ids\[\]" value="' . (int) $classB['id'] . '"[^>]*checked/', $again['body']) === 1);
+
     // A class the page never offered must survive a save.
     $third = $db->query(
         "SELECT id FROM classes WHERE status = 'active' AND id NOT IN (" . (int) $classA['id'] . ',' . (int) $classB['id'] . ") ORDER BY id LIMIT 1"
