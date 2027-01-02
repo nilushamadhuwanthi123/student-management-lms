@@ -251,6 +251,21 @@ class SeminarService
         return true;
     }
 
+    /** Give the free seats to those waiting, longest first. For when the organiser adds seats. */
+    public function seatTheWaiting(int $seminarId): void
+    {
+        $next = $this->db->prepare(
+            "UPDATE seminar_registrations SET status = 'registered'
+              WHERE seminar_id = :sid AND status = 'waitlisted' ORDER BY registered_at ASC, id ASC LIMIT 1"
+        );
+        while ($this->hasFreeCapacity($seminarId)) {
+            $next->execute([':sid' => $seminarId]);
+            if ($next->rowCount() === 0) {
+                return;
+            }
+        }
+    }
+
     /** Whether registering one more person would still fit under max_capacity (always true when unlimited). */
     private function hasFreeCapacity(int $seminarId): bool
     {

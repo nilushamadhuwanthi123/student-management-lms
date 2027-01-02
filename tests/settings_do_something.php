@@ -87,6 +87,50 @@ try {
 }
 $db->rollBack();
 
+// ---- switched off for unpaid months, and let back in by the office -----
+$db->beginTransaction();
+try {
+    $db->exec("INSERT INTO students (student_id_display, full_name, password_hash, status, created_at, updated_at) VALUES ('ZZTSET2', 'ZZ Nights', '-', 'active', NOW(), NOW())");
+    $student = (int) $db->lastInsertId();
+    $db->exec("INSERT INTO enrollments (student_id, class_id, enrollment_status, scholarship_type) VALUES ($student, $class, 'active', 'full_payment')");
+    $enrolment = (int) $db->lastInsertId();
+    $db->exec("INSERT INTO deactivation_settings (setting_key, setting_value) VALUES ('auto_deactivation_on', '1') ON DUPLICATE KEY UPDATE setting_value = '1'");
+    $risk = new FeeRisk();
+    for ($i = 2; $i < 2 + $risk->limits()['auto']; $i++) {
+        $month = date('Y-m-01', strtotime("first day of -{$i} month"));
+        $db->exec("INSERT INTO payments (student_id, class_id, enrollment_id, month_year, amount_due, amount_paid, payment_status) VALUES ($student, $class, $enrolment, '$month', 1000, 0, 'pending')");
+    }
+    $status = static fn (): string => (string) $db->query("SELECT status FROM students WHERE id = $student")->fetchColumn();
+    $risk->checkAndUpdateRiskStates();
+    $ok('the limit is reached: switched off', $status() === 'deactivated', $status());
+    $risk->checkAndUpdateRiskStates();
+    (new Student())->reactivate($student);
+    $risk->checkAndUpdateRiskStates();
+    $ok('the office lets them back in, and the next night leaves them in', $status() === 'active', $status());
+} catch (Throwable $e) {
+    $ok('switched off and back', false, $e->getMessage());
+}
+$db->rollBack();
+
+// ---- a seminar with more seats, and a quiz with one question fewer -----
+$db->beginTransaction();
+try {
+    $by = (int) $db->query("SELECT id FROM users WHERE role = 'super_admin' ORDER BY id LIMIT 1")->fetchColumn();
+    $db->exec("INSERT INTO seminars (title, event_date, target_scope, registration_required, max_capacity, status, created_by) VALUES ('ZZ seats', '2031-01-01', 'all', 1, 1, 'published', $by)");
+    $seminar = (int) $db->lastInsertId();
+    $seats = new App\Services\SeminarService($db);
+    foreach ([1, 2, 3] as $who) { $seats->register($seminar, 'student', 99000000 + $who); }
+    $db->exec("UPDATE seminars SET max_capacity = 2 WHERE id = $seminar");
+    $seats->seatTheWaiting($seminar);
+    $ok('one more seat goes to the one who waited longest', $seats->registrationCount($seminar) === 2 && $seats->waitlistCount($seminar) === 1
+        && $seats->registrationStatus($seminar, 'student', 99000002) === 'registered');
+    $ok('and the seminar form does that', str_contains($read('app/Controllers/SeminarController.php'), '->seatTheWaiting('));
+    $ok('an answer to a question taken out is not a database error', str_contains($read('app/Services/QuizService.php'), 'This question is not in the quiz any more.'));
+} catch (Throwable $e) {
+    $ok('seats', false, $e->getMessage());
+}
+$db->rollBack();
+
 // ---- a job is run by one visitor, once --------------------------------
 $db->beginTransaction();
 try {

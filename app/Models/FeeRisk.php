@@ -212,8 +212,16 @@ class FeeRisk extends BaseModel
         }
 
         $known = [];
-        foreach ($this->query("SELECT student_id, class_id, risk_state, temp_access_until FROM {$this->table}" . ($studentId !== null ? " WHERE student_id = {$studentId}" : ''))->fetchAll() as $row) {
+        foreach ($this->query("SELECT fr.student_id, fr.class_id, fr.risk_state, fr.temp_access_until, s.status
+                                 FROM {$this->table} fr INNER JOIN students s ON s.id = fr.student_id"
+                . ($studentId !== null ? " WHERE fr.student_id = {$studentId}" : ''))->fetchAll() as $row) {
             $known[$row['student_id'] . ':' . $row['class_id']] = $row;
+            // Nothing is counted for a child who is switched off, which is
+            // not the same as owing nothing. Written down as safe, they were
+            // switched off again the night after the office let them back in.
+            if ($row['risk_state'] === 'deactivated' && $row['status'] !== 'active') {
+                continue;
+            }
             $now[$row['student_id'] . ':' . $row['class_id']] ??= 'safe';
         }
 

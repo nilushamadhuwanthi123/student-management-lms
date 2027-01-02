@@ -146,6 +146,13 @@ class QuizService
             throw new RuntimeException('Your time ran out. The quiz was submitted automatically.');
         }
 
+        // The teacher may have taken the question out while the paper is open.
+        $there = $this->db->prepare('SELECT 1 FROM quiz_questions WHERE id = :q AND quiz_id = :z');
+        $there->execute([':q' => $questionId, ':z' => (int) $attempt['quiz_id']]);
+        if ($there->fetchColumn() === false) {
+            throw new RuntimeException('This question is not in the quiz any more. Go on to the next one.');
+        }
+
         $sql = "INSERT INTO quiz_answers (attempt_id, question_id, selected_option, answer_text)
                 VALUES (:attempt_id, :question_id, :selected_option, :answer_text)
                 ON DUPLICATE KEY UPDATE

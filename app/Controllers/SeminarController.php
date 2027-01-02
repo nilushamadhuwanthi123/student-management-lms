@@ -290,6 +290,7 @@ class SeminarController extends BaseController
         }
 
         $this->db->prepare('UPDATE seminars SET ' . implode(', ', $sets) . ' WHERE id = :id')->execute($params);
+        (new SeminarService($this->db))->seatTheWaiting((int) $seminar['id']);
         $this->audit('update_seminar', (int) $seminar['id']);
         $this->flash('success', t('Seminar updated.'));
         $this->redirect('/seminars/' . (int) $seminar['id']);
