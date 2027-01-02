@@ -131,6 +131,28 @@ try {
 }
 $db->rollBack();
 
+// ---- an approval whose approver has gone, and a parent's reset code ----
+$db->beginTransaction();
+try {
+    $boss = (int) $db->query("SELECT id FROM users WHERE role = 'super_admin' AND status = 'active' ORDER BY id LIMIT 1")->fetchColumn();
+    $db->exec("INSERT INTO users (user_id_display, role, full_name, password_hash, status) VALUES ('ZZTSET4', 'coordinator', 'ZZ Gone', 'x', 'active')");
+    $gone = (int) $db->lastInsertId();
+    $flow = new Workflow();
+    $ok('the one it waits for may answer, the super admin may not yet', $flow->mayDecide($gone, $gone) && !$flow->mayDecide($gone, $boss));
+    $db->exec("UPDATE users SET status = 'inactive' WHERE id = $gone");
+    $ok('switched off: the super admin answers instead', $flow->mayDecide($gone, $boss));
+    $db->exec("DELETE FROM users WHERE id = $gone");
+    $ok('deleted: the same', $flow->mayDecide($gone, $boss) && !$flow->mayDecide($gone, $gone + 1));
+    $db->exec("INSERT INTO students (student_id_display, full_name, password_hash, status, created_at, updated_at) VALUES ('ZZTSET3', 'ZZ Mail', '-', 'active', NOW(), NOW())");
+    $kid = (int) $db->lastInsertId();
+    $db->exec("INSERT INTO parents (student_id, parent_name, phone1, email, password_hash, status) VALUES ($kid, 'ZZ Mum', '0709999931', 'zz-mum@example.invalid', 'x', 'active')");
+    $to = (new App\Services\AccountService($db))->recoveryTarget('0709999931');
+    $ok('a parent with an email address can be sent the code there', ($to['email'] ?? null) === 'zz-mum@example.invalid');
+} catch (Throwable $e) {
+    $ok('approvals and codes', false, $e->getMessage());
+}
+$db->rollBack();
+
 // ---- a job is run by one visitor, once --------------------------------
 $db->beginTransaction();
 try {

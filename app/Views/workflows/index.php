@@ -44,7 +44,7 @@ $baseUrl      = defined('BASE_URL') ? BASE_URL : '';
                 <?php endif; ?>
                 <?php // Only the person whose turn it is can decide; for anyone else the
                       // buttons did nothing but answer "you may not be the approver". ?>
-                <?php if ((int) ($wf['current_approver_id'] ?? 0) === (int) ($myId ?? 0)): ?>
+                <?php if (!empty($wf['can_decide'])): ?>
                 <div class="approval-card__actions">
                     <form method="POST" action="<?= $baseUrl ?>/workflows/<?= (int) $wf['id'] ?>/approve" style="display:inline;">
                         <?php if (function_exists('csrfField')): ?><?= csrfField() ?><?php endif; ?>

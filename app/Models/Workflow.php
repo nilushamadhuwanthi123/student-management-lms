@@ -92,12 +92,31 @@ class Workflow extends BaseModel
     // ─── Approve / Reject ────────────────────────────────────────────
 
     /**
+     * The person a step waits for, or the super admin in the place of one who
+     * has been switched off or deleted since: nobody could answer those, and
+     * the student could not be asked about again either.
+     */
+    public function mayDecide(int $waitsFor, int $userId): bool
+    {
+        if ($waitsFor === $userId) {
+            return true;
+        }
+        $row = $this->query(
+            "SELECT (SELECT status FROM users WHERE id = :a) AS waits_for,
+                    (SELECT role FROM users WHERE id = :b AND status = 'active') AS mine",
+            [':a' => $waitsFor, ':b' => $userId]
+        )->fetch();
+
+        return ($row['mine'] ?? null) === 'super_admin' && in_array($row['waits_for'] ?? null, [null, 'inactive'], true);
+    }
+
+    /**
      * Approve the current step. If it's the last step, mark workflow as completed.
      */
     public function approve(int $workflowId, int $approverId, string $reason = ''): bool
     {
         $currentStep = $this->getCurrentStep($workflowId);
-        if (!$currentStep || (int) $currentStep['approver_id'] !== $approverId) {
+        if (!$currentStep || !$this->mayDecide((int) $currentStep['approver_id'], $approverId)) {
             return false;
         }
 
@@ -158,7 +177,7 @@ class Workflow extends BaseModel
     public function reject(int $workflowId, int $approverId, string $reason = ''): bool
     {
         $currentStep = $this->getCurrentStep($workflowId);
-        if (!$currentStep || (int) $currentStep['approver_id'] !== $approverId) {
+        if (!$currentStep || !$this->mayDecide((int) $currentStep['approver_id'], $approverId)) {
             return false;
         }
 

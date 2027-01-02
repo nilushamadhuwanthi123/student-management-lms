@@ -298,7 +298,6 @@ final class AccountService
         // The email is fetched as well as the phone: staff accounts are
         // routinely created with an address and no mobile, and an
         // SMS-only recovery left those with no self-service route at all.
-        // The parents table has no email column, so that one is null.
         $sql = match ($type) {
             'user' => "SELECT full_name AS name, status, NULLIF(email, '') AS email,
                               COALESCE(NULLIF(whatsapp, ''), NULLIF(phone1, '')) AS phone
@@ -306,7 +305,7 @@ final class AccountService
             'student' => "SELECT full_name AS name, status, NULLIF(email, '') AS email,
                                  COALESCE(NULLIF(whatsapp, ''), NULLIF(phone1, '')) AS phone
                             FROM students WHERE id = :id",
-            'parent' => "SELECT parent_name AS name, status, NULL AS email,
+            'parent' => "SELECT parent_name AS name, status, NULLIF(email, '') AS email,
                                 COALESCE(NULLIF(whatsapp, ''), NULLIF(phone1, '')) AS phone
                            FROM parents WHERE id = :id",
             default => null,

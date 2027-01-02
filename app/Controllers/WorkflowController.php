@@ -56,6 +56,11 @@ class WorkflowController extends BaseController
                 || ($w['entity_type'] ?? 'student') !== 'student' || $scope->allowsStudent((int) ($w['entity_id'] ?? 0))));
         }
 
+        foreach ($pendingWorkflows as &$w) {
+            $w['can_decide'] = $this->workflowModel->mayDecide((int) ($w['current_approver_id'] ?? 0), $userId);
+        }
+        unset($w);
+
         $this->view('workflows/index', [
             'pageTitle' => 'Pending Approvals',
             'workflows' => $pendingWorkflows,
